@@ -585,6 +585,69 @@ body.nohelp .qm{display:none}
   .anc9 button{width:22px;height:22px;padding:0;border-radius:4px;border:1px solid #444;background:transparent;position:relative;cursor:pointer}
   .anc9 button::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#666}
   .anc9 button.on{border-color:#E6212F}.anc9 button.on::after{background:#E6212F;width:8px;height:8px;margin:-4px}
+
+/* ---------- STUDIO tab (src/4_studio.js) ---------- */
+.mtabs{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex:none}
+.mtabs button{height:24px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.mtabs button:hover{color:var(--text)}
+.mtabs button.on{background:#2a2a30;color:var(--text)}
+.mtabs button[data-mode="studio"].on{background:var(--accent);color:#fff}
+body.studio #main,body.studio #layerTabs,body.studio #layerBar,body.studio #compChip,body.studio #btnUndo,body.studio #btnRedo,body.studio #btnHelp,body.studio #btnAI,body.studio #btnDefaults,body.studio #btnLib,body.studio #btnClear,body.studio #btnExportVidTop,body.studio #btnBuild,body.studio .top>.vsep{display:none!important}
+body:not(.studio) #studio{display:none!important}
+#studio{display:grid;grid-template-columns:304px minmax(0,1fr);min-height:0;height:100%;overflow:hidden}
+.st-side{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;min-height:0}
+.st-sec{border-bottom:1px solid var(--line)}
+.st-sec-h{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 12px;cursor:pointer;min-height:38px}
+.st-sec-h .tt{flex:1;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-sec-h .car{width:10px;color:var(--dim);font-size:9px;transition:transform .12s}
+.st-sec.closed .st-sec-h .car{transform:rotate(-90deg)}
+.st-sec.off .st-sec-h .tt{color:var(--dim)}
+.st-sec-b{display:grid;gap:8px;padding:2px 12px 13px}
+.st-sec.closed .st-sec-b{display:none}
+.st-sec.off .st-sec-b{opacity:.45}
+.st-ib{width:24px;height:24px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.st-ib:hover{color:var(--text);background:var(--field)}
+.st-ib.on{color:var(--warn);border-color:rgba(255,180,77,.35);background:rgba(255,180,77,.08)}
+.st-sw{position:relative;width:30px;height:17px;border-radius:9px;background:var(--line2);border:0;cursor:pointer;flex:none;padding:0}
+.st-sw::after{content:'';position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#bbb;transition:left .12s}
+.st-sw.on{background:var(--accent)}.st-sw.on::after{left:15px;background:#fff}
+.st-f{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px}
+.st-f>.lbl{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-f .seg button{font-size:11px;padding:0 5px}
+.st-f input[type=range]{width:100%;accent-color:var(--accent)}
+.st-f .rv{display:flex;align-items:center;gap:6px}.st-f .rv span{min-width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.st-f .num{height:26px}
+.st-pal{display:flex;gap:4px;flex-wrap:wrap}
+.st-pal button{width:26px;height:20px;border-radius:5px;border:1px solid var(--line2);cursor:pointer;padding:0;overflow:hidden;display:flex}
+.st-pal button i{flex:1;display:block;height:100%}
+.st-pal button.on{outline:2px solid var(--text);outline-offset:1px}
+.st-pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.st-pgrid button{height:22px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--muted);font:inherit;font-size:10.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.st-pgrid button:hover{color:var(--text)}
+.st-pgrid button.on{background:#3b3b42;color:var(--text);border-color:var(--line2)}
+.st-center{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-width:0;min-height:0}
+.st-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap;min-width:0}
+.st-bar .btn.st-rand{height:32px;padding:0 14px;font-size:13px}
+.st-chips{display:flex;gap:4px;flex-wrap:wrap;min-width:0;order:10;flex-basis:100%}
+.st-bar>.vsep{display:none}
+.st-chip{height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font:inherit;font-size:11px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.st-chip:hover{color:var(--text);border-color:var(--accent)}
+.st-chip.mine{border-style:dashed}
+.st-chip .x{opacity:.5;font-size:10px}.st-chip .x:hover{opacity:1;color:var(--accent)}
+.st-stage{position:relative;min-height:0;background:#0c0c0e;overflow:hidden}
+.st-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.st-recipe{position:absolute;left:10px;bottom:9px;font-size:11px;color:#c9c9d0;background:rgba(0,0,0,.6);padding:4px 9px;border-radius:6px;pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-size{position:absolute;right:10px;top:9px;font-size:11px;color:var(--muted);background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums}
+.st-tp{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.st-tp input[type=range]{flex:1;min-width:60px;accent-color:var(--accent)}
+.st-tp .tc{font-variant-numeric:tabular-nums;color:var(--muted);min-width:118px;font-size:11.5px}
+.st-vars{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel);overflow-x:auto;align-items:center;min-height:0}
+.st-var{flex:none;border:1px solid var(--line);border-radius:7px;overflow:hidden;cursor:pointer;background:#000;position:relative;padding:0}
+.st-var:hover{border-color:var(--accent)}
+.st-var canvas{display:block}
+.st-var span{position:absolute;left:4px;bottom:3px;font-size:9.5px;color:#ddd;background:rgba(0,0,0,.6);padding:0 4px;border-radius:3px;pointer-events:none;max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#studio [hidden],#stExpModal [hidden]{display:none!important}
+.st-vars .lab{flex:none;color:var(--dim);font-size:10.5px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -595,6 +658,7 @@ body.nohelp .qm{display:none}
       <div class="mark"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><rect width="5" height="5"/><rect x="7" width="5" height="5" opacity=".55"/><rect y="7" width="12" height="5"/></svg></div>
       <span>Grid Blocks</span>
     </div>
+    <div class="mtabs" id="modeTabs"><button data-mode="builder" class="on" title="The full builder: hand-made walks, camera, song sync, After Effects build">Builder</button><button data-mode="studio" title="One-click video assets: randomised loops, overlays, HUD and transitions">Studio</button></div>
     <div class="ltabs" id="layerTabs"><button data-ltab="main" title="Edit layer 1 — the first walk">Layer 1</button><button data-ltab="l2" title="Edit layer 2 — a second walk over or under layer 1">Layer 2</button></div>
     <div class="lbar" id="layerBar" hidden>
       <label class="lchk" title="Show layer 2 in the preview and include it in the export"><input type="checkbox" id="l2On"> Show layer 2</label>
@@ -1768,6 +1832,43 @@ body.nohelp .qm{display:none}
       </div>
     </aside>
   </main>
+  <section id="studio">
+    <aside class="st-side" id="stSide"></aside>
+    <div class="st-center">
+      <div class="st-bar">
+        <button class="btn primary st-rand" id="stRand" title="New random look — locked sections stay as they are (R)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2.5"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg>Randomize <kbd>R</kbd></button>
+        <button class="btn" id="stShuffle" title="Same settings, new layout (S)">Shuffle layout <kbd>S</kbd></button>
+        <button class="btn icon ghost" id="stBack" title="Previous look (⌘Z)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
+        <button class="btn icon ghost" id="stFwd" title="Next look (⇧⌘Z)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
+        <div class="vsep"></div>
+        <div class="st-chips" id="stPresets"></div>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="stSaveLook" title="Keep this look as a chip you can come back to">★ Save look</button>
+        <button class="btn primary" id="stExport" title="Save the loop as MP4, MOV with transparency, or a PNG frame (E)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="3.5" width="9.5" height="9" rx="1.5"/><path d="M11 6.5l3.5-2v7l-3.5-2"/></svg>Export</button>
+      </div>
+      <div class="st-stage" id="stStage"><canvas id="stCv"></canvas><div class="st-size" id="stSizeTag"></div><div class="st-recipe" id="stRecipe"></div></div>
+      <div class="st-tp">
+        <button class="btn icon" id="stPlay" title="Play / pause (Space)"><svg id="stIcoPlay" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+        <span class="tc" id="stTc">0.00s</span>
+        <input type="range" id="stScrub" min="0" max="179" step="1" value="0">
+        <label class="check" title="Show a checkerboard where the background is clear"><input type="checkbox" id="stChecker" checked> Checker</label>
+      </div>
+      <div class="st-vars" id="stVars"></div>
+    </div>
+  </section>
+</div>
+<div class="modal" id="stExpModal" hidden>
+  <div class="sheet" style="max-width:460px">
+    <div class="sheet-h"><h3>Export loop</h3><div class="spacer"></div><button class="btn icon ghost" data-sx="cancel" title="Close">✕</button></div>
+    <div style="display:grid;gap:11px;padding:14px 16px">
+      <div class="field stack"><span class="lbl">Format</span><div class="seg" id="stxFmt"><button data-v="mov" title="QuickTime with transparency (PNG frames). Drops straight into After Effects or Premiere over other footage">MOV with alpha</button><button data-v="mp4" title="H.264 video. No transparency: a clear background comes out black">MP4</button><button data-v="png" title="The frame at the playhead, as a PNG">PNG frame</button></div></div>
+      <div class="field2"><div class="field stack"><span class="lbl">Size</span><div class="seg" id="stxSize"><button data-v="1">100%</button><button data-v="0.5">50%</button><button data-v="0.25">25%</button></div></div>
+        <div class="field stack" id="stxLoopsF"><span class="lbl">Loops in the file</span><div class="seg" id="stxLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button></div></div></div>
+      <div class="note" id="stxInfo"></div>
+      <div class="expbar" id="stxBar" hidden><div></div></div>
+    </div>
+    <div class="sheet-f"><button class="btn" data-sx="cancel" id="stxCancel">Cancel</button><div class="spacer"></div><button class="btn primary" data-sx="go" id="stxGo">Export</button></div>
+  </div>
 </div>
 
 <div class="modal" id="mPickM" hidden>

@@ -6105,6 +6105,7 @@ $('#zAll').onclick=()=>{fitView('all');render();};
 /* ------------------------------------------------------------------ keyboard */
 document.addEventListener('pointerdown',e=>{const a=document.activeElement; if(a&&a!==document.body&&e.target&&e.target.tagName==='CANVAS'&&a.blur) a.blur();},true);
 document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('studio')) return;   /* the Studio tab has its own keys */
   const t=e.target;
   const typing=t.matches&&t.matches('input:not([type=checkbox]):not([type=color]):not([type=range]),textarea,select');
   const mod=e.metaKey||e.ctrlKey, k=e.key, kl=k.length===1?k.toLowerCase():k;
@@ -8023,6 +8024,29 @@ async function init(){
   if(!inAE) checkBrandFonts(); else renderFontStatus();
   window.__gbReady=true;
   if(SAFE) setTimeout(()=>toast('Safe mode: started fresh — your last scene was not loaded (it is still saved). Open the normal Grid Blocks panel next time.','ok'),800);
+  try{ if(window.__gbStudio) window.__gbStudio(studioAPI()); }catch(e){ console.error('studio',e); if(window.__gbShowErr) window.__gbShowErr('studio: '+(e&&(e.stack||e.message)||e)); }
+}
+/* ================================================================ STUDIO bridge
+   The Studio tab (src/4_studio.js) has its own scene engine. From here it borrows the Text HUD generator
+   (with the Content tab's look, but its own density / size / seed / timing), file saving and the toast. */
+function studioAPI(){
+  const looks=new Map();
+  const lookFor=o=>{ const k=JSON.stringify(o); let F=looks.get(k); if(F) return F;
+    const gs=o.gap&&D.fill.gap&&D.fill.gap.style&&typeof D.fill.gap.style==='object'?D.fill.gap.style:null, base=gs?Object.assign({},D.fill,gs):D.fill;
+    F=Object.assign({},base,{on:true,target:'all',per:{},outlinePct:0,skipText:false,seed:o.seed|0,density:o.density||base.density,size:o.size||base.size,textColor:o.textColor||base.textColor,
+      anim:Object.assign({},D.fill.anim,{anchor:'block',outMode:'typeoff',hold:99999,live:!!o.live})});
+    looks.set(k,F); if(looks.size>200) looks.clear(); return F; };
+  const swap=(o,fn)=>{ const f0=D.fill, fps0=D.comp.fps, g0=GAPV, z0=ZK; D.fill=lookFor(o); D.comp.fps=o.fps||30; GAPV=!!o.gap; ZK=null;
+    try{ return fn(); } finally{ D.fill=f0; D.comp.fps=fps0; GAPV=g0; ZK=z0; } };
+  return {
+    inAE, PALETTE, BRAND,
+    hudItems:(vb,rect,o)=>swap(o,()=>fillItems(null,Object.assign({num:false},vb),rect,false)),
+    drawHud:(g,items,base,tf,alpha,tEnd,o)=>swap(o,()=>drawFillItems(g,items,0,0,base,tf,alpha,tEnd)),
+    hudReset:()=>{ looks.clear(); fillCache.clear(); fontCW={}; },
+    expSink, projFile, toast,
+    builderPause:()=>{ try{ if(U.playing) stopPlay(); }catch(e){} },
+    builderShow:()=>{ try{ resize(); }catch(e){} }
+  };
 }
 /* ================================================================ VIDEO EXPORT (MP4 / MOV with alpha) */
 let EXP=null;   // while exporting: what to leave out {hide:{main,l2}, noContent, noMedia, noEcho, noTrans, noRef}
