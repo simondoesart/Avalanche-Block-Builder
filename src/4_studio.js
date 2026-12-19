@@ -58,6 +58,8 @@ const CT_DEF={builder:false,kinds:{text:true,graph:true,micro:true,combo:true,ic
   micros:onSet(LIST.MICROS,LIST.MICROS.map(m=>m[0]).filter(k=>k!=='globe')),mtype:'all',mirror:'flip',
   combos:onSet(LIST.COMBOS,['stat','badge','iconrow','labelgraph']),pats:onSet(LIST.PATTERNS,['dots','cross'])};
 const AN_DEF={inMode:'type',cps:69,buildDur:12,steps:0,stagger:4,delay:0,outMode:'typeoff',outDur:12,liveRate:6,count:true,scramble:true};
+/* colours and sizes for each part of the HUD ('text' = same as the text). Sizes are at 1080 and scale with the canvas */
+const LOOK_DEF={gcol:'text',icol:'text',ncol:'text',pcol:'text',gsize:100,isize:24,lw:1.5,psp:8};
 
 /* ------------------------------------------------------------------ the look: canvas, squares and mirror for the scene, then a stack of layers (first = bottom) */
 const FILLS=[['solid','Solid'],['outline','Outline'],['corners','Corners'],['mix','Mix'],['none','None']];
@@ -66,10 +68,10 @@ const GRID_ANIMS=[['none','None'],['draw','Draw on'],['build','Build'],['scan','
 const PERG={pulse:1,flicker:1,blink:1,fade:1,twinkle:1};          // grid animations that act on each line / cross / dot / cell
 const LT={            // layer types and what each one holds (opacity, blend, time offset, mirror and squares are common)
   blocks:{name:'Blocks',c:'#E6212F',d:{walk:{pattern:'walk',bw:3,bh:1,mix:false,wMin:1,wMax:5,hMin:1,hMax:2,square:false,lines:1,dir:'ltr',cycle:'onoff',cycles:1,pace:36,order:'walk',appear:'wipe',exit:'wipe',exitOrder:'same',fill:'solid',color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false},
-    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,lift:0,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
+    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,lift:0,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF,look:LOOK_DEF}}},
   cubes:{name:'Cubes',c:'#FF7F7B',d:{cubes:{mode:'hop',count:14,size:2,scale:100,mix:false,style:'solid',motion:'smooth',speed:1,trail:0,tgap:1.5,spin:'none',depth:30,color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false}}},
   grid:{name:'Grid',c:'#A2AFB2',d:{grid:{style:'lines',color:'#3B484B',lw:1,mark:18,dot:4,round:false,cell:22,every:1,anim:'none',speed:1,amt:100,str:70,sync:false,hl:'auto'}}},
-  text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
+  text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF,look:LOOK_DEF}}},
   trans:{name:'Transition',c:'#3176D3',d:{trans:{pattern:'wipeR',place:'through',len:70,cell:1,appear:'pop',color:'red'}}}
 };
 const LCOM={on:true,lock:false,op:100,blend:'normal',z:0,offset:0,speed:1,mirror:'scene',sqm:'scene',sq:{rows:14,gap:1,edge:'bleed'},keys:[],kback:true,io:{in:{p:'none',dur:.6,at:0,ap:'wipe',cell:1},out:{p:'none',dur:.6,at:0,ap:'wipe',cell:1}}};
@@ -475,8 +477,11 @@ function sceneIO(M,t){ const sc=M.S.io||{}, fps=M.fps, G=M.G, r={};
 const hudO=(M,gap,color)=>{ const H=M.S.hud, an=Object.assign({},AN_DEF,H.an||{}), sec=M.N/M.fps;
   an.liveRate=Math.round(Math.max(24,Math.round(sec*(+an.liveRate||6)/24)*24)/sec*1000)/1000;     // whole cycles of the live frames a loop, so it loops
   delete an.delay; if(!(+an.steps>1)) delete an.steps;
-  return {seed:M.S.seed%9973,density:gap?M.S.gap.density:M.S.hud.density,size:Math.round(clamp(+M.S.hud.size||9,4,40)*M.G.k*10)/10,textColor:color,fps:M.fps,live:!!M.S.hud.live,gap:!!gap,
-    ct:H.ct&&!H.ct.builder?H.ct:null,an}; };
+  const K=Object.assign({},LOOK_DEF,H.look||{}), k=M.G.k, pc=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'text';
+  const look={gfxColor:pc(K.gcol),iconColor:pc(K.icol),numColor:pc(K.ncol),patColor:pc(K.pcol),gfxScale:clamp(+K.gsize||100,25,400),
+    iconSize:Math.max(6,Math.round(clamp(+K.isize||24,6,400)*k)),graphW:Math.round(clamp(+K.lw||1.5,.25,24)*k*100)/100,dotSpacing:Math.round(clamp(+K.psp||8,2,200)*k*10)/10};
+  return {seed:M.S.seed%9973,density:gap?M.S.gap.density:M.S.hud.density,size:Math.round(clamp(+M.S.hud.size||9,4,80)*M.G.k*10)/10,textColor:color,fps:M.fps,live:!!M.S.hud.live,gap:!!gap,
+    ct:H.ct&&!H.ct.builder?H.ct:null,an,look}; };
 const bgOf=S=>S.canvas.bg==='none'?'#1F1F1F':S.canvas.bg;
 function textCol(M,e){ const c=M.S.hud.color; if(c==='auto') return e.fill==='solid'?contrast(e.col):e.col; if(e.fill==='solid'&&Math.abs(lum(c)-lum(e.col))<.12) return contrast(e.col); return c; }
 /* where a thing sits across the frame (0..1), folded at the centre when the layer mirrors left / right — so a wave runs symmetrically */
@@ -1079,6 +1084,26 @@ const CTG=(blocks)=>({t:'Content',show:blocks?L=>!!L.hud.on:null,sum:L=>ctSum(L.
   {p:'hud.ct.pats',t:'Patterns',type:'chips',opts:LIST.PATTERNS,show:ctOn('pat'),more:true},
   {p:'hud.seed',t:'Seed',type:'num',min:0,max:9972,step:1,unit:'',tip:'Which words, numbers and graphics — same places, new content (T is +1)'},
   {p:'hud.ct.builder',t:'',type:'check',label:'Use the Builder’s Text HUD picks instead',more:true}]});
+/* colours and sizes: the text, and each part that can differ from it (graphics, icons, numbers, patterns). Every swatch row also takes any colour */
+const ctMay=k=>L=>!!(L.hud.ct&&(L.hud.ct.builder||L.hud.ct.kinds[k]));     // the Builder's picks may have it too
+const SW_COLS=[['#EBF0FA','White'],['#E6212F','Red'],['#FF7F7B','Coral'],['#A2AFB2','Slate'],['#3B484B','Steel'],['#121212','Black'],['#0061E2','Blue']];
+const SW_PART=[['text','Same as the text']].concat(SW_COLS);
+const colName=v=>{ const o=SW_COLS.concat(COLS_TXT).find(x=>String(x[0]).toUpperCase()===String(v).toUpperCase()); return o?o[1]:v==='auto'?'Auto':String(v).toUpperCase(); };
+const csSum=(L,blocks)=>{ const K=Object.assign({},LOOK_DEF,L.hud.look||{}), t=blocks?L.hud.color:L.gap.color, parts=[['gcol','graphics'],['icol','icons'],['ncol','numbers'],['pcol','patterns']].filter(p=>K[p[0]]&&K[p[0]]!=='text');
+  return [colName(t)+(parts.length?' · '+parts.map(p=>p[1]+' '+colName(K[p[0]]).toLowerCase()).join(', '):''),(+L.hud.size||9)+' px',+K.gsize!==100?'graphics '+K.gsize+'%':''].filter(Boolean).join(' · '); };
+const CSG=(blocks)=>({t:'Colours & sizes',show:blocks?L=>!!L.hud.on:null,sum:L=>csSum(L,blocks),f:[
+  blocks?{p:'hud.color',t:'Text',type:'swatch',opts:[['auto','Auto: reads on its block']].concat(SW_COLS),tip:'The colour of the type. Auto picks one that reads on each block'}
+        :{p:'gap.color',t:'Text',type:'swatch',opts:COLS_TXT.concat([['#FF7F7B','Coral'],['#0061E2','Blue']]),tip:'The colour of the type'},
+  {p:'hud.look.gcol',t:'Graphics',type:'swatch',opts:SW_PART,tip:'Graphs, micrographics, bars, frames and rules. Aa: same as the text'},
+  {p:'hud.look.icol',t:'Icons',type:'swatch',opts:SW_PART,show:ctMay('icon'),tip:'Pixel and line icons, the ring and the logo. Aa: same as the text'},
+  {p:'hud.look.ncol',t:'Numbers',type:'swatch',opts:SW_PART,more:true,tip:'Readouts and counters: the numbers in micrographics, stats and counters. Aa: same as the text'},
+  {p:'hud.look.pcol',t:'Patterns',type:'swatch',opts:SW_PART,more:true,tip:'Dots, crosses and hatching. Aa: same as the text'},
+  {p:'hud.size',t:'Text size',type:'range',min:6,max:24,tmax:80,step:1,unit:'px',tip:'At 1080 — scales with the canvas'},
+  {p:'hud.look.gsize',t:'Graphic size',type:'range',min:40,max:250,tmax:400,step:5,unit:'%',tip:'Micrographics (with their type) and graphs, against the text size. Bigger ones need roomier blocks'},
+  {p:'hud.look.isize',t:'Icon size',type:'range',min:12,max:96,tmax:400,step:1,unit:'px',show:ctMay('icon'),tip:'At 1080 — scales with the canvas. Pixel icons snap to 12 px steps so they stay crisp'},
+  {p:'hud.look.lw',t:'Line weight',type:'range',min:.5,max:6,tmax:24,step:.25,unit:'px',more:true,tip:'Graphs, micrographics, frames and hatching. At 1080 — scales with the canvas'},
+  {p:'hud.look.psp',t:'Pattern spacing',type:'range',min:3,max:40,tmax:200,step:1,unit:'px',show:ctMay('pat'),more:true,tip:'Distance between dots, crosses and lines. At 1080 — scales with the canvas'},
+  {note:'On a solid block, a colour too close to the block’s own swaps for one that reads on it.',more:true}]});
 const ANG={t:'Content animation',sum:L=>{ const A=L.hud.an; return [nameOf([['type','Type on'],['fade','Fade'],['cut','Cut']],A.inMode),+A.steps>1?A.steps+' steps':'',+A.delay?'+'+A.delay+'s':''].filter(Boolean).join(' · '); },f:[
   {p:'hud.an.inMode',t:'Appear',type:'seg',opts:[['type','Type / build'],['fade','Fade'],['cut','Cut']],tip:'Type / build: text types on, graphs and graphics draw on'},
   {p:'hud.an.cps',t:'Type speed',type:'range',min:10,max:240,step:1,unit:'/s',show:L=>L.hud.an.inMode==='type',tip:'Letters a second'},
@@ -1168,12 +1193,11 @@ const LG={
       {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,custom:{min:.5,max:60,step:.5,ph:'s'},tip:'Swap in new text every few seconds (it still loops)'},
       {btn:'newtext',t:'New text ↻',tip:'Same blocks, new words and numbers (T)'},
       {p:'hud.lift',t:'Lift',type:'range',min:0,max:100,tmax:200,step:1,unit:'',tip:'Lifts the text off its blocks towards the camera, as its own depth layer (turns on Scene › Depth). In a file per layer export it can be its own file'},
-      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,tmax:80,step:1,unit:'px',more:true,tip:'At 1080 — scales with the canvas'},
-      {p:'hud.color',t:'Colour',type:'seg',opts:[['auto','Auto'],['#EBF0FA','White'],['#121212','Black'],['#E6212F','Red'],['#A2AFB2','Slate']],more:true},
+      {note:'Colours and sizes of the text, graphics and icons: Colours & sizes, below.',more:true},
       {p:'hud.op',t:'Opacity',type:'range',min:5,max:100,step:1,unit:'%',more:true},
       {p:'hud.follow',t:'',type:'check',label:'Flickers with its block',more:true},
       ...FXF('hud',true,'Text flicker')]},
-    CTG(true),Object.assign({},ANG,{show:L=>!!L.hud.on}),IOG,
+    CTG(true),CSG(true),Object.assign({},ANG,{show:L=>!!L.hud.on}),IOG,
     LAYERG],
   cubes:[
     {t:'Cubes',sum:L=>nameOf(CUBE_MODES,L.cubes.mode)+' ×'+L.cubes.count,f:[
@@ -1217,11 +1241,9 @@ const LG={
       {p:'gap.timing',t:'Timing',type:'seg',opts:[['follow','With blocks'],['blink','Blink'],['on','Always on']],tip:'With blocks: comes and goes like the first block layer. Blink: each area on and off. Always on: stays (try Refresh)'},
       {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,custom:{min:.5,max:60,step:.5,ph:'s'},tip:'Swap in new text every few seconds (it still loops)'},
       {btn:'newtext',t:'New text ↻',tip:'Same places, new words and numbers (T)'},
-      {p:'gap.color',t:'Colour',type:'swatch',opts:COLS_TXT},
       {p:'gap.density',t:'Amount',type:'seg',opts:[['light','Light'],['medium','Medium'],['busy','Busy']],more:true},
-      {p:'gap.size',t:'Area size',type:'seg',opts:[['s','Small'],['m','Medium'],['l','Large']],more:true},
-      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,step:1,unit:'px',more:true}]},
-    CTG(false),ANG,
+      {p:'gap.size',t:'Area size',type:'seg',opts:[['s','Small'],['m','Medium'],['l','Large']],more:true}]},
+    CTG(false),CSG(false),ANG,
     {t:'Flicker & pulse',sum:L=>fxSum(L.hud)||'Steady',f:FXF('hud',false,'')},
     IOG,LAYERG],
   trans:[
@@ -1255,7 +1277,8 @@ function fieldHTML(f){
     (f.custom?`<input class="segc" type="text" inputmode="decimal" spellcheck="false" data-sc="${f.p}" placeholder="${esc(f.custom.ph||'#')}" title="Type any value (${f.custom.min}–${f.custom.max}), then Enter">`:'')+`</div>`;
   else if(f.type==='grid') c=`<div class="st-pgrid" data-p="${f.p}" style="grid-template-columns:repeat(${f.cols||4},minmax(0,1fr))">${f.opts.map(o=>`<button data-v="${esc(o[0])}" title="${esc(o[1])}">${esc(o[1])}</button>`).join('')}</div>`;
   else if(f.type==='pal') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}">${PALS[o[0]].slice(0,4).map(h=>`<i style="background:${h}"></i>`).join('')}</button>`).join('')}</div>`;
-  else if(f.type==='swatch') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}"${o[0]==='auto'?' class="auto"':''}><i${o[0]==='auto'?'':` style="background:${o[0]}"`}></i></button>`).join('')}</div>`;
+  else if(f.type==='swatch') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}"${o[0]==='auto'?' class="auto"':o[0]==='text'?' class="same"':''}>${o[0]==='text'?'<i>Aa</i>':`<i${o[0]==='auto'?'':` style="background:${o[0]}"`}></i>`}</button>`).join('')}`+
+    `<label class="st-swc" title="Any colour"><input type="color" data-swc="${f.p}"></label></div>`;
   else if(f.type==='num') c=`<div class="num"><button data-d="-1">−</button><input type="number" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><span class="unit">${esc(f.unit||'')}</span><button data-d="1">+</button></div>`;
   else if(f.type==='pair') c=`<div class="st-pair">${f.pair.map(p=>`<div class="num"><button data-d="-1">−</button><input type="number" data-p="${p}" min="${f.min}" max="${f.max}" step="${f.step}"><button data-d="1">+</button></div>`).join('<span>to</span>')}</div>`;
   else if(f.type==='range') c=`<div class="rv"><input type="range" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><input class="rvt" type="text" inputmode="decimal" spellcheck="false" data-rv="${f.p}" title="Type a value, then Enter"><span class="rvu">${esc(String(f.unit||'').trim())}</span></div>`;
@@ -1335,7 +1358,9 @@ function syncField(el,f,o,mk,def){
   const v=getP(o,f.p);
   if(f.type==='chips'){ const m=v||{}; $$(`[data-pc="${f.p}"] [data-k]`,el).forEach(b=>b.classList.toggle('on',!!m[b.dataset.k])); return mr; }
   if(f.type==='seg'||f.type==='grid'||f.type==='pal'||f.type==='swatch'){ const sv=String(v); let hit=false; $$(`[data-p="${f.p}"] [data-v]`,el).forEach(b=>{ const on=b.dataset.v===sv; if(on) hit=true; b.classList.toggle('on',on); });
-    if(f.custom){ const ci=el.querySelector(`[data-sc="${f.p}"]`); if(ci){ ci.classList.toggle('on',!hit); if(document.activeElement!==ci) ci.value=hit?'':fmtN(v); } } }
+    if(f.custom){ const ci=el.querySelector(`[data-sc="${f.p}"]`); if(ci){ ci.classList.toggle('on',!hit); if(document.activeElement!==ci) ci.value=hit?'':fmtN(v); } }
+    if(f.type==='swatch'){ const pi=el.querySelector(`[data-swc="${f.p}"]`); if(pi){ const hx=/^#[0-9a-f]{6}$/i.test(sv), own=!hit&&hx, lb=pi.parentElement;      // a colour of your own: the picker shows it
+        lb.classList.toggle('on',own); lb.style.background=own?sv:''; lb.title=own?'Your colour '+sv.toUpperCase()+' — click to change':'Any colour'; if(hx&&document.activeElement!==pi) pi.value=sv.toLowerCase(); } } }
   else { const inp=el.querySelector(`[data-p="${f.p}"]`); if(!inp) return mr;
     if(f.type==='range'){ const ti=inp.parentElement.querySelector('.rvt'); if(ti&&document.activeElement!==ti) ti.value=fmtN(v); }
     if(document.activeElement===inp) return mr; if(f.type==='check') inp.checked=!!v; else inp.value=v==null?'':v; }
@@ -1474,6 +1499,7 @@ function sideEvents(){ const side=$('#stSide');
       if(t.dataset.kf==='t'){ K.t=clamp(Math.round(v*M.fps)/N,0,(N-1)/N); K.d=Math.min(+K.d||0,Math.max(0,1-K.t-1/N)); T.t=Math.min(M.TL-1,Math.floor(T.t/N)*N+Math.round(K.t*N)); play(false); }
       else { K.d=clamp(Math.round(v*M.fps)/N,0,1-K.t); if(K.ease==='cut'&&K.d>0) K.ease='io'; }
       const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtT((t.dataset.kf==='t'?K.t:K.d)*sec); changed(); return; }
+    if(t.dataset.swc){ const c=ctxOf(t); if(c) setVal(c.o,t.dataset.swc,String(t.value).toUpperCase()); return; }
     if(!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p];
     if(f&&f.type==='range'){ setVal(c.o,p,typed(f,t.value,cur(c.o,p))); const ti=t.parentElement.querySelector('.rvt'); if(ti) ti.value=fmtN(cur(c.o,p)); } });
   side.addEventListener('change',e=>{ const t=e.target; if(!t.dataset) return;

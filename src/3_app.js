@@ -61,7 +61,7 @@ const DEF={
   trans:{in:{on:false,mode:'clear',start:0,atEnd:false,dur:24,pattern:'walkon',withWalk:true,wEnd:null,blockColors:false,dir:'fwd',w:0,h:0,len:8,appear:'wipe',curve:[0.33,0,0.67,1],cover:false,color:'#E6212F',output:'blocks',seed:3,jitter:0,preset:'walkon',behind:false,world:true,solid:true,solidFade:8,solidAt:null},
          out:{on:false,mode:'build',start:72,atEnd:false,dur:24,pattern:'walkoff',withWalk:true,wEnd:null,blockColors:false,dir:'fwd',w:0,h:0,len:8,appear:'wipe',curve:[0.33,0,0.67,1],cover:false,color:'#E6212F',output:'blocks',seed:5,jitter:0,preset:'walkoff',behind:false,world:true,solid:true,solidFade:8,solidAt:null}},
   fill:{on:true,target:'all',per:{},seed:7,density:'medium',family:'Aeonik Fono',style:'Regular',font:'AeonikFono-Regular',size:8,leading:100,caps:'upper',
-        textColor:'#121212',outlinePct:0,outlineW:2,skipText:true,textPct:60,patternPct:40,dotSpacing:8,iconPct:20,iconSize:24,iconLib:'pixel',buildDur:12,graphW:1.5,look:'custom',
+        textColor:'#121212',gfxColor:'text',iconColor:'text',patColor:'text',numColor:'text',gfxScale:100,outlinePct:0,outlineW:2,skipText:true,textPct:60,patternPct:40,dotSpacing:8,iconPct:20,iconSize:24,iconLib:'pixel',buildDur:12,graphW:1.5,look:'custom',
         mix:{text:45,graph:30,combo:25,micro:25},micros:{},microType:'all',graphs:{line:true,step:false,area:true,bars:true,hist:false,candles:true,meter:true,heat:true,network:true,wave:false,depth:false},
         combos:{stat:true,badge:true,iconrow:true,labelgraph:true,frame:false},pats:{cross:true,hatch:false,scan:false},
         pxSet:{cube:true,blocks:true,chain:true,lock:true,key:false,shield:true,bolt:true,check:true,hash:true,server:true,network:true,globe:true,wallet:false,db:true,chart:true,transfer:true,clock:true,pulse:true,snow:true,peak:true,term:true,stack:true,view:true,token:true,coin:false,doc:false,bank:false,up:true},
@@ -655,7 +655,8 @@ function microPrims(type,B,rnd,sw,X){
   const dot=(x,y,s,extra)=>Object.assign({t:'r',x:x-s/2,y:y-s/2,w:s,h:s,f:1},extra||{});
   const ring=(x,y,r,extra)=>Object.assign({t:'p',pts:arcPts(x,y,r,0,TAU,circN(r)),closed:true,sw:thin},extra||{});
   const line=(x0,y0,x1,y1,extra)=>Object.assign({t:'p',pts:[[x0,y0],[x1,y1]],sw:thin},extra||{});
-  /* type: k = size against the HUD text, y = its top; r:1 marks a readout (kept when type is "readouts only") */
+  /* type: k = size against the HUD text, y = its top; r:1 marks a readout (kept when type is "readouts only", and drawn in the Numbers colour);
+     keep:1 a label the graphic can't do without (kept with the readouts, in the text colour) */
   const M=X&&X.met, cw=M?M.cw:0, lh=M?M.lh:0, KS=.78;
   const T=(s,x,y,al,k,e)=>{ if(X) X.tx.push(Object.assign({lines:String(s).split('\n'),x,y,al:al||'l',k:k||1},e||{})); };
   const tw=(s,k)=>String(s).length*cw*(k||1), th=k=>lh*(k||1);
@@ -842,7 +843,7 @@ function microPrims(type,B,rnd,sw,X){
       P.push(dot(cx,cy,Math.max(2,hw*2),{a:.6,b:.6}));
       const ta=[...Array(n).keys()].map(s=>TAU*s/n/3);
       [0,1,2].forEach(j=>{ const a0=TAU*j/3; P.push({t:'p',pts:arcPts(cx,cy,R*.46,a0+ta[0],a0+ta[0]+.7,8),sw:hw,o:.8,a:.5,b:.9,lv:{n,pts:ta.map(t=>arcPts(cx,cy,R*.46,a0+t,a0+t+.7,8))}}); });
-      if(R>lh*2.6){ T('LOCK',x0+R*.12,y0+R*.12,'l',KS,{r:1,seq:[...Array(n).keys()].map(s=>s%6<4?'LOCK':'')});
+      if(R>lh*2.6){ T('LOCK',x0+R*.12,y0+R*.12,'l',KS,{keep:1,seq:[...Array(n).keys()].map(s=>s%6<4?'LOCK':'')});
         const bx=Math.floor(rnd()*9000)+500, by=Math.floor(rnd()*9000)+500, seq=br.map((d,s)=>'X '+String(bx+Math.round(Math.sin(s*.9)*7)).padStart(4,'0')+'\nY '+String(by+Math.round(Math.cos(s*1.3)*5)).padStart(4,'0'));
         T(seq[0],x1-R*.1,y1-R*.1-th(KS)*2,'r',KS,{o:.85,seq}); }
       else rd('TGT '+String(1+Math.floor(rnd()*40)).padStart(2,'0'),pickR(rnd,['LOCKED','ACQUIRE','TRACKING']));
@@ -936,7 +937,7 @@ function microPrims(type,B,rnd,sw,X){
         if(sw2>cw*5){ const nn=clamp(Math.round(sw2/5),8,32), vals=series(rnd,nn,'walk'), bx={x:sx,y:y+lh*.12,w:sw2,h:lh*.8};
           P.push({t:'p',pts:ptsFrom(vals,nn,0,bx,false),sw:thin,trim:1,a:b,b:q16(b+.4),live:{vals,n:nn,x:bx.x,y:bx.y,w:bx.w,h:bx.h}},line(sx,y+lh*.92,sx+sw2,y+lh*.92,{o:.2,dash:[1,2],a:b,b})); }
         if(r<rows-1) P.push(line(B.x,y+rh-lh*.24,B.x+B.w,y+rh-lh*.24,{o:.18,a:b,b})); });
-      T(set.join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,r:1}); T(seq[0],B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,seq});
+      T(set.join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,keep:1}); T(seq[0],B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,seq});
       break; }
     case 'spec':{
       const tab=pickR(rnd,['SPEC','NODE','UNIT','BLOCK','L1','RELAY'])+' / '+String(1+Math.floor(rnd()*99)).padStart(2,'0'), th0=lh*1.3, tabW=tw(tab)+cw*1.4;
@@ -946,7 +947,7 @@ function microPrims(type,B,rnd,sw,X){
       const rh=lh*1.3, rows=clamp(Math.floor((B.h-th0-lh*.4)/rh),1,4), kv=MICRO_SETS.spec.slice().sort(()=>rnd()-.5).slice(0,rows), y0=B.y+th0+lh*.4;
       kv.forEach((q,r)=>{ const y=y0+r*rh+lh*.62, xa=B.x+tw(q[0])+cw*.7, xb=B.x+B.w-tw(q[1])-cw*.7; if(xb-xa>cw) P.push(line(xa,y,xb,y,{o:.5,dash:[1,2.4],trim:1,a:q16(.3+r*.1),b:q16(.6+r*.1)})); });
       P.push(line(B.x-cw*.6,y0,B.x-cw*.6,y0+rows*rh-lh*.3,{o:.4,trim:1,a:.2,b:.5}));
-      T(kv.map(q=>q[0]).join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,o:.8,r:1}); T(kv.map(q=>q[1]).join('\n'),B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,type:1});
+      T(kv.map(q=>q[0]).join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,o:.8,keep:1}); T(kv.map(q=>q[1]).join('\n'),B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,type:1});
       break; }
     case 'split':{
       const k=3+Math.floor(rnd()*2), raw=[...Array(k)].map(()=>.3+rnd()), tot=raw.reduce((a,b)=>a+b,0), pc=raw.map(v=>Math.round(v/tot*100)); pc[0]+=100-pc.reduce((a,b)=>a+b,0);
@@ -971,14 +972,14 @@ function microPrims(type,B,rnd,sw,X){
       const lx=dcx+r+cw*1.6, lw=B.x+B.w-lx, rh=lh*1.35;
       if(X&&lw>Math.max(...names.map(s=>tw(s)))+tw('00%')+cw*3&&B.h>=rh*k*.95){ const ly=dcy-rh*k/2, sz=lh*.55;
         names.forEach((s,i)=>P.push({t:'r',x:lx,y:ly+i*rh+(lh-sz)/2,w:sz,h:sz,f:1,o:ops[i],a:q16(.3+i*.1),b:q16(.3+i*.1)}));
-        T(names.join('\n'),lx+sz+cw*.7,ly,'l',1,{lk:rh/lh,type:1,r:1}); T(pc.map(p=>p+'%').join('\n'),B.x+B.w,ly,'r',1,{lk:rh/lh,r:1}); }
+        T(names.join('\n'),lx+sz+cw*.7,ly,'l',1,{lk:rh/lh,type:1,keep:1}); T(pc.map(p=>p+'%').join('\n'),B.x+B.w,ly,'r',1,{lk:rh/lh,r:1}); }
       break; }
     case 'callout':{
       const pr=Math.max(2.5,Math.min(B.h*.12,lh*.9)), px=B.x+pr*2.2, py=B.y+B.h*.74, ex=px+B.h*.36, ey=B.y+B.h*.36, x2=B.x+B.w;
       P.push(ring(px,py,pr,{sw:hw,a:0,b:.2}),dot(px,py,Math.max(1.5,pr*.45),{a:0,b:0}),{t:'p',pts:arcPts(px,py,pr*2,0,TAU,16),closed:true,sw:thin,dash:[1.5,2],o:.6,a:.1,b:.3,lv:{n,o:[...Array(n).keys()].map(s=>s%8<4?1:.15)}});
       P.push({t:'p',pts:[[px+pr*.75,py-pr*.75],[ex,ey],[x2,ey]],sw:thin,trim:1,a:.2,b:.75},line(x2,ey-lh*.3,x2,ey+lh*.3,{sw:hw,a:.75,b:.75}));
       const L=pickR(rnd,STAT_LABELS), to=L[1]+(L[2]-L[1])*rnd(), f=statFmt(L), lab=pickR(rnd,MICRO_LABELS).replace('#',String(1+Math.floor(rnd()*9))), kb=B.y+B.h-(ey+lh*.25)>=lh*1.5?1.4:1;
-      T(lab+' · '+L[0],ex+cw*.6,ey-lh*1.08,'l',KS*1.1,{type:1,o:.85,r:1}); T(f(to),ex+cw*.6,ey+lh*.25,'l',kb,{r:1,count:{line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}});
+      T(lab+' · '+L[0],ex+cw*.6,ey-lh*1.08,'l',KS*1.1,{type:1,o:.85,keep:1}); T(f(to),ex+cw*.6,ey+lh*.25,'l',kb,{r:1,count:{line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}});
       break; }
     case 'timeline':{
       const ay=B.y+B.h*.5, ne=clamp(Math.floor(B.w/Math.max(1,cw*9.5)),3,6), ds=Math.max(3,Math.min(lh*.55,B.h*.14)), xs=[];
@@ -1000,7 +1001,7 @@ function microPrims(type,B,rnd,sw,X){
       for(let i=0;i<nf;i++){ const x=B.x+i*(bw+ga), b=q16(i/nf*.7);
         P.push({t:'r',x,y,w:bw,h:bh,sw:thin,a:b,b:q16(b+.15)},{t:'r',x,y,w:bw,h:bh,f:1,o:.2,a:b,b:q16(b+.15),lv:{n,o:[...Array(n).keys()].map(s=>Math.floor(s/per)===i?1:0)}});
         if(i<nf-1){ const xa=x+bw+ga*.18, xb=x+bw+ga*.82, ah=Math.max(2,ga*.2); P.push(line(xa,my,xb-ah,my,{trim:1,a:q16(b+.1),b:q16(b+.25)}),{t:'p',pts:[[xb-ah*1.6,my-ah],[xb,my],[xb-ah*1.6,my+ah]],closed:true,f:1,a:q16(b+.25),b:q16(b+.25)}); }
-        T(steps[i],x+bw/2,my-th(KS)/2,'c',KS,{type:1,r:1}); }
+        T(steps[i],x+bw/2,my-th(KS)/2,'c',KS,{type:1,keep:1}); }
       const ry=y+bh+Math.max(2,lh*.35); P.push(line(B.x,ry,B.x+B.w,ry,{o:.3,dash:[1,2],a:.5,b:.5}));
       const pk=Math.max(2,hw*2), xs=[...Array(n).keys()].map(s=>B.x+(B.w-pk)*s/(n-1)); P.push({t:'r',x:xs[0],y:ry-pk/2,w:pk,h:pk,f:1,a:.6,b:.6,lv:{n,xy:xs.map(x=>[x-xs[0],0])}});
       break; }
@@ -1056,10 +1057,11 @@ const MICRO_MIN={table:[2,16],spec:[2.6,18],split:[2,12],donut:[2.6,8],callout:[
 function microItems(kind,S,rnd,met,color,inv){
   const lh=met.lh, cw=met.cw, out=[], right=S.ax==='r', bottom=S.ay==='b', mt=D.fill.microType||'all', info=MICROS.find(m=>m[0]===kind)||[];
   const X=mt==='none'?null:{met,tx:[],read:null};
-  const add=(t)=>{ if(mt==='read'&&!t.r) return; const ex={}; if(t.k&&t.k!==1) ex.sz=met.size*t.k; if(t.lk) ex.lk=t.lk; if(t.o!=null&&t.o<1) ex.o=t.o; if(t.count) ex.count=t.count; if(t.seq) ex.seq=t.seq.map(fillCase); if(t.type) ex.type=true; if(t.scr) ex.scr=true;
+  const SZ=k=>met.k||(k&&k!==1)?met.size*(k||1):0;     // met.k: Graphic size scales the whole graphic, its type too
+  const add=(t)=>{ if(mt==='read'&&!t.r&&!t.keep) return; const ex={}, z=SZ(t.k); if(z) ex.sz=z; if(t.r) ex.r=1; if(t.lk) ex.lk=t.lk; if(t.o!=null&&t.o<1) ex.o=t.o; if(t.count) ex.count=t.count; if(t.seq) ex.seq=t.seq.map(fillCase); if(t.type) ex.type=true; if(t.scr) ex.scr=true;
     out.push(textIt(t.lines,t.x,t.y,t.al,t.color==='inv'?(inv||color):color,ex)); };
   if(MICRO_SQ[kind]){
-    const sz=Math.min(S.h,S.w,Math.max(lh*2.4,Math.min(S.w*.45,lh*8))); if(sz<lh*1.8) return [];
+    const sz=Math.min(S.h,S.w,Math.max(lh*2.4,Math.min(S.w*(met.k>1?.6:.45),lh*8))); if(sz<lh*1.8) return [];
     const y=bottom?S.y+S.h-sz:S.y, x=right?S.x+S.w-sz:S.x;
     out.push(microItem(kind,{x,y,w:sz,h:sz,ax:right?'r':'l'},rnd,color,X)); if(X) X.tx.forEach(add);
     if(X&&S.w-sz-cw*1.5>cw*9){ const R0=X.read, tx=right?x-cw*1.2:x+sz+cw*1.2, al=right?'r':'l', room=S.w-sz-cw*1.5;
@@ -1067,13 +1069,14 @@ function microItems(kind,S,rnd,met,color,inv){
       if(R0){ lab=R0.lab; s=R0.s; if(R0.seq) ex.seq=R0.seq.map(fillCase); if(R0.count) ex.count=R0.count; }
       else { lab=pickR(rnd,MICRO_LABELS).replace('#',String(1+Math.floor(rnd()*9))); const L=pickR(rnd,STAT_LABELS), to=L[1]+(L[2]-L[1])*rnd(); s=(L[4]==='$'?'$':'')+fmtNum(to,L[3])+(L[4]==='$'?'':L[4]); ex.count={line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}; }
       const k=sz>=lh*3.4&&room>String(s).length*cw*1.5?1.5:1, H=lh*(1.1+k)+lh*.5, ty=y+Math.max(0,(sz-H)/2), ry=ty+lh*1.1+lh*k+lh*.3, rw=Math.min(room,Math.max(String(s).length*cw*k,String(lab).length*cw));
-      if(mt==='all') out.push(textIt([lab],tx,ty,al,color,{type:true,o:.75}));
-      if(k!==1) ex.sz=met.size*k;
+      if(mt==='all') out.push(textIt([lab],tx,ty,al,color,Object.assign({type:true,o:.75},SZ(1)?{sz:SZ(1)}:{})));
+      const z=SZ(k); if(z) ex.sz=z; ex.r=1;
       out.push(textIt([s],tx,ty+lh*1.1,al,color,ex));
       if(mt==='all') out.push(shapeItem('Micro rule',[{t:'r',x:right?tx-rw:tx,y:ry,w:rw,h:Math.max(1,(+D.fill.graphW||1.5)*.5),f:1,o:.5,trimX:1,a:0,b:.8},{t:'r',x:right?tx-rw-2:tx+rw-2,y:ry-1,w:3,h:3,f:1,a:.8,b:.8}],color)); }
     return out; }
   const mn=MICRO_MIN[kind]; if(mn&&(S.h<lh*mn[0]||S.w<cw*mn[1])) return [];
   if(!X&&MICRO_TYPE[kind]) return [];   // made of type: nothing to draw without it
+  if(met.k<1){ const w=Math.min(S.w,Math.max(S.w*met.k,cw*((mn&&mn[1])||10))); S=Object.assign({},S,{x:right?S.x+S.w-w:S.x,w}); }   // smaller: narrower too, against its side
   let gh=Math.min(S.h,Math.max(lh*1.6,lh*(MICRO_H[kind]||3.4)));
   if(kind==='scope'||kind==='plot'||kind==='levels') gh=Math.min(S.h,Math.max(lh*2,lh*(S.h>lh*6?5:3.4)));
   /* header bar: a small square, the graphic's name, a dashed rule and a tag */
@@ -1280,6 +1283,18 @@ function fillMetrics(){
   return {size,cw:size*fontCW[k],lh:size*(Math.max(80,+F.leading||100)/100)};
 }
 const fillCache=new Map();
+/* each part of the HUD can have its own colour (D.fill.gfxColor / iconColor / patColor / numColor; 'text' = same as the text):
+   graphics = graphs, micrographics, bars, frames and rules · icons = pixel / line icons, ring, logo · patterns = dots, crosses, hatching ·
+   numbers = readouts and counters. Only what is drawn in the text colour changes (type knocked out of a badge keeps its colour).
+   On a solid block a colour too close to the block's own swaps for one that reads on it */
+const PART_HEX=/^#[0-9a-f]{6}$/i;
+const colDist=(a,b)=>{ const x=hexRgb(a), y=hexRgb(b); return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]); };
+function partColors(items,F,color,under,isEcho){ if(isEcho||!items.length) return;
+  const pc=k=>{ const v=F[k]; if(!v||!PART_HEX.test(v)) return null; return under&&PART_HEX.test(under)&&colDist(v,under)<.18?contrast(under):v; };
+  const cg=pc('gfxColor'), ci=pc('iconColor'), cp=pc('patColor'), cn=pc('numColor'); if(!cg&&!ci&&!cp&&!cn) return;
+  items.forEach(it=>{ if(it.color!==color) return;
+    const c=it.kind==='text'?(it.r||it.count?cn:null):(it.icon||it.kind==='icon'||it.kind==='ring'||it.kind==='logo')?ci:(it.pat||it.kind==='dots')?cp:it.kind==='shape'?cg:null;
+    if(c) it.color=c; }); }
 /* items for one block/echo rect: corners for text, the middle for a pattern */
 function fillItems(G,b,rect,isEcho){
   const F=D.fill; if(!F||(!F.on&&!GAPV)) return [];
@@ -1297,6 +1312,8 @@ function fillItems(G,b,rect,isEcho){
   const rnd=rng(fillHash(b.id+(isEcho?77777:0),(F.seed|0)+(b.fillSeed||0)*131));
   const met=fillMetrics(), pad=Math.max(8,Math.min(28,Math.min(rect.w,rect.h)*.08));
   const W=rect.w-2*pad, H=rect.h-2*pad; if(W<met.cw*5||H<met.lh) {fillCache.set(key,[]);return [];}
+  /* Graphic size: micrographics (with their type) and graphs, against the HUD text */
+  const gs=clamp((+F.gfxScale||100)/100,.25,4), metG=gs===1?met:{size:met.size*gs,cw:met.cw*gs,lh:met.lh*gs,k:gs};
   const two=W>met.cw*30, tall=H>met.lh*6;
   const nb=!isEcho&&!GAPV&&numOn(b)?numLayout(rect,numStr(88)):null, nW=nb?nb.w+met.cw*2:0;
   const slots=[{x:0,y:0,w:two?W*.46:Math.max(0,W-nW),h:tall?H*.45:H,ax:'l',ay:'t'}];
@@ -1322,13 +1339,14 @@ function fillItems(G,b,rect,isEcho){
     let its=[];
     if(cat==='graph'){
       let gt=pickR(rnd,gOn); if(usedG[gt]&&gOn.length>1) gt=pickR(rnd,gOn); usedG[gt]=1;
-      const gh=Math.min(S.h,Math.max(met.lh*2,Math.min(S.h,met.lh*(tall?5:3.2)))), gy=S.ay==='b'?S.y+S.h-gh:S.y;
-      its=[graphItem(gt,{x:S.x,y:gy,w:S.w,h:gh},rnd,color)];
+      const gh=Math.min(S.h,Math.max(met.lh*2*Math.min(1,gs),met.lh*(tall?5:3.2)*gs)), gy=S.ay==='b'?S.y+S.h-gh:S.y;
+      const gw=gs<1?Math.min(S.w,Math.max(met.cw*8,S.w*gs)):S.w, gx=S.ax==='r'?S.x+S.w-gw:S.x;
+      its=[graphItem(gt,{x:gx,y:gy,w:gw,h:gh},rnd,color)];
     } else if(cat==='combo'){
       its=comboItems(pickR(rnd,cOn),S,rnd,met,color,inv);
     } else if(cat==='micro'){
       let mk=pickR(rnd,mOn); if(usedG['m:'+mk]&&mOn.length>1) mk=pickR(rnd,mOn); usedG['m:'+mk]=1;
-      its=microItems(mk,S,rnd,met,color,inv);
+      its=microItems(mk,S,rnd,metG,color,inv);
     }
     if(cat==='text'||!its.length){
       if(!textMods.length) return;
@@ -1364,6 +1382,7 @@ function fillItems(G,b,rect,isEcho){
       else { const it=patternItem(pk,free,sp,d,color,rect.x+pad,W); if(it){it.slot=idx++;items.push(it);} }
     }
   }
+  partColors(items,F,color,solid?b.color:null,isEcho);
   fillCache.set(key,items); if(fillCache.size>4000) fillCache.clear();
   return items;
 }
@@ -1397,7 +1416,7 @@ function freeRects(x0,y0,W,H,sp,items,met){
 function gapA(){ const GA=(D.fill.gap&&D.fill.gap.anim)||{}; if(GA.own===false) return D.fill.anim;
   return Object.assign({},D.fill.anim,{anchor:GA.anchor||'block',inMode:GA.inMode,cps:GA.cps,inDur:GA.inDur,buildDur:GA.buildDur,outMode:GA.outMode,hold:GA.hold,outDur:GA.outDur}); }
 /* Text between blocks can have its own look: the same settings as the Text HUD (what appears, mix, density, font, size, colour…) */
-const FILL_STYLE_KEYS=['family','style','font','size','leading','caps','textColor','textPct','patternPct','dotSpacing','iconPct','iconSize','iconLib','graphW','look','mix','graphs','combos','pats','pxSet','mods','iconSet','dotSize','dotShape','density','buildDur'];
+const FILL_STYLE_KEYS=['family','style','font','size','leading','caps','textColor','gfxColor','iconColor','patColor','numColor','gfxScale','micros','microType','textPct','patternPct','dotSpacing','iconPct','iconSize','iconLib','graphW','look','mix','graphs','combos','pats','pxSet','mods','iconSet','dotSize','dotShape','density','buildDur'];
 function gapOwnLook(){ return !!(D.fill&&D.fill.gap); }   /* text between blocks always has its own look (the Text HUD controls in its tab) */
 function gapStyleInit(){ const g=D.fill.gap; if(!g.style||typeof g.style!=='object'){ const s={}; FILL_STYLE_KEYS.forEach(k=>{ if(D.fill[k]!==undefined) s[k]=clone(D.fill[k]); }); s.textColor=g.color||s.textColor; s.look='custom'; g.style=s; }
   FILL_STYLE_KEYS.forEach(k=>{ if(g.style[k]===undefined&&D.fill[k]!==undefined) g.style[k]=clone(D.fill[k]); }); return g.style; }
@@ -5769,8 +5788,8 @@ function updPos(c){
 }
 
 /* ------------------------------------------------------------------ swatches */
-function swatchHTML(cur,key){
-  return (D.palette||PALETTE).map(c=>`<button class="swatch${c.toLowerCase()===String(cur).toLowerCase()?' on':''}" style="background:${c}" data-sw="${key}" data-c="${c}" title="${c}"></button>`).join('')
+function swatchHTML(cur,key,same){
+  return (same?`<button class="swatch same${String(cur)==='text'?' on':''}" data-sw="${key}" data-c="text" title="Same as the text">Aa</button>`:'')+(D.palette||PALETTE).map(c=>`<button class="swatch${c.toLowerCase()===String(cur).toLowerCase()?' on':''}" style="background:${c}" data-sw="${key}" data-c="${c}" title="${c}"></button>`).join('')
    +`<label class="colorbtn swatch custom" title="Pick any colour" style="width:20px;height:20px"><input type="color" data-swc="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#ff0000'}"></label>`;
 }
 /* content module checkboxes + icon set, generated from the lists */
@@ -5845,12 +5864,12 @@ function syncIconSet(){
   const mb=$('#mixBar'); if(mb){const M=FS().mix||{}, t=(+M.text||0)+(+M.graph||0)+(+M.combo||0)+(catKeys('micro').some(k=>catGet('micro',k))?(+M.micro||0):0)||1; mb.innerHTML=[['text','var(--muted)'],['graph','var(--accent)'],['combo','#0061E2'],['micro','#3FC7B5']].map(c=>`<i style="width:${(+M[c[0]]||0)/t*100}%;background:${c[1]}"></i>`).join('');}
 }
 function syncPalettes(){
-  $$('[data-pal]').forEach(el=>{el.innerHTML=swatchHTML(getP(el.dataset.pal),el.dataset.pal);});
+  $$('[data-pal]').forEach(el=>{el.innerHTML=swatchHTML(getP(el.dataset.pal),el.dataset.pal,el.dataset.same!=null);});
   const pe=$('#paletteEdit'); if(pe) pe.innerHTML=(D.palette||[]).map((c,i)=>`<button class="swatch" style="background:${c}" data-pal-i="${i}" title="${c} — click to use, Alt-click to remove"></button>`).join('');
 }
 let swPushed=null;
 function applySwatch(key,c,fromPicker){
-  c=c.toUpperCase();
+  c=c==='text'?c:c.toUpperCase();
   if(!fromPicker||swPushed!==key){pushHist(key.indexOf('block.')===0||key.indexOf('echo.')===0||key.indexOf('fill.')===0||key.indexOf('trans.')===0||key.indexOf('num.')===0||key.indexOf('lab.')===0);swPushed=fromPicker?key:null;}
   if(key.indexOf('echo.')===0||key.indexOf('fill.')===0||key.indexOf('trans.')===0||key.indexOf('num.')===0||key.indexOf('lab.')===0){ setP(key,c); fillCache.clear(); if(!fromPicker) syncPalettes(); syncInputs(); render(); return; }
   if(key.indexOf('block.')===0&&key!=='block.color'&&key!=='block.color2'){ setP(key,c); planCache.k=''; }
@@ -7215,6 +7234,9 @@ const HELP={
   'fill.density':'How many corners of each block get content.','fill.patternPct':'Chance a block gets a dot field, filling all the space the text and icon don’t use.',
   'fill.size':'Text size in pixels.','fill.leading':'Line spacing as % of the text size.','fill.dotSpacing':'Distance between dots in pixels.',
   'fill.caps':'Show content in capitals or as written.','fill.textColor':'Text colour on solid blocks.',
+  'fill.gfxColor':'Colour of graphs, micrographics, bars and frames (Aa = same as the text).','fill.iconColor':'Colour of icons, the ring and the logo (Aa = same as the text).',
+  'fill.patColor':'Colour of dot, cross and hatch patterns (Aa = same as the text).','fill.numColor':'Colour of readouts and counters (Aa = same as the text).',
+  'fill.gfxScale':'Size of micrographics (with their type) and graphs, against the text size.',
   'fill.outlinePct':'Share of blocks drawn as outlines (stroke only) with coloured text, like the reference.','fill.outlineW':'Outline thickness.',
   'fill.skipText':'Blocks where you typed your own text are left alone.',
   'fill.anim.inMode':'How content comes on once its block has appeared: types on letter by letter, fades in, or just cuts on.','fill.anim.typeAll':'Type on every line, not just logs, tags and dev text (others cut on).',
@@ -8580,6 +8602,7 @@ function studioAPI(){
     F=Object.assign({},base,{on:true,target:'all',per:{},outlinePct:0,skipText:false,seed:o.seed|0,density:o.density||base.density,size:o.size||base.size,textColor:o.textColor||base.textColor,
       anim:Object.assign({},D.fill.anim,{anchor:'block',outMode:'typeoff',hold:99999,live:!!o.live},o.an||{})});
     if(o.ct) ownCt(F,o.ct,base); if(o.an&&o.an.buildDur) F.buildDur=+o.an.buildDur;
+    if(o.look) Object.assign(F,o.look);       // the layer's colours and sizes: graphics / icons / patterns / numbers, graphic size, icon size, line weight, pattern spacing
     looks.set(k,F); if(looks.size>200) looks.clear(); return F; };
   const swap=(o,fn)=>{ const f0=D.fill, fps0=D.comp.fps, g0=GAPV, z0=ZK; D.fill=lookFor(o); D.comp.fps=o.fps||30; GAPV=!!o.gap; ZK=null;
     try{ return fn(); } finally{ D.fill=f0; D.comp.fps=fps0; GAPV=g0; ZK=z0; } };

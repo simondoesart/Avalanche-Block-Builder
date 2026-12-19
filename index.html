@@ -239,6 +239,8 @@ textarea{height:auto;min-height:64px;padding:7px 8px;resize:vertical;line-height
 .swatch{width:20px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.2);cursor:pointer;padding:0;flex:none}
 .swatch.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--text)}
 .swatch.custom{background:conic-gradient(#f33,#fd3,#3f6,#3df,#36f,#f3f,#f33)}
+.swatch.same{width:26px;background:transparent;color:var(--muted);font:600 10px/18px system-ui,sans-serif;text-align:center;border-style:dashed}
+.swatch.same.on{color:var(--text)}
 
 /* size picker */
 #left .pane.gapedit [data-blkonly]{display:none!important}
@@ -792,6 +794,12 @@ body:not(.studio) #studio{display:none!important}
 .st-ck{font-size:11.5px}
 .st-fbtn{height:26px;font-size:11.5px;justify-self:start}
 .st-pal button.auto i{background:repeating-linear-gradient(45deg,#5a5a62 0 3px,#2a2a2f 3px 6px)}
+.st-pal button.same{width:28px;border-style:dashed;background:transparent}
+.st-pal button.same i{display:flex;align-items:center;justify-content:center;font:600 9.5px/1 system-ui,sans-serif;font-style:normal;color:var(--muted)}
+.st-pal button.same.on i{color:var(--text)}
+.st-pal .st-swc{width:24px;height:20px;border-radius:5px;border:1px solid var(--line2);position:relative;overflow:hidden;cursor:pointer;flex:none;background:conic-gradient(#f33,#fd3,#3f6,#3df,#36f,#f3f,#f33)}
+.st-pal .st-swc input{position:absolute;left:-6px;top:-6px;width:40px;height:34px;opacity:0;cursor:pointer;border:0;padding:0}
+.st-pal .st-swc.on{outline:2px solid var(--text);outline-offset:1px}
 .st-empty{color:var(--dim);font-size:11.5px;padding:14px 6px;text-align:center}
 .st-hint{color:var(--dim);font-size:10.5px;padding:2px 14px 16px;line-height:1.45}
 .st-var.mix{border-style:dashed}
@@ -1292,6 +1300,8 @@ body:not(.studio) #studio{display:none!important}
               <details class="sub cat" data-sub="fw-micro"><summary>Micrographics <span class="cnt" data-cnt="micro"></span><span class="catbtns"><button class="mini" data-all="micro" title="All on / all off">All</button><button class="mini dice" data-dice="micro" title="Random set of micrographics">🎲</button></span></summary><div class="subbody">
                 <div class="chips" id="chipMicro"></div>
                 <div class="field stack"><span class="lbl" title="The type that goes with the micrographics: labels, tick numbers, header bars and the readouts that follow the graphics">Type</span><div class="seg" data-seg="fill.microType"><button data-v="all">Labels + readouts</button><button data-v="read">Readouts only</button><button data-v="none">No type</button></div></div>
+                <div class="field"><span class="lbl scrub" title="Micrographics (with their type) and graphs, against the text size">Size</span><div class="num"><button data-d="-1">−</button><input type="number" data-bind="fill.gfxScale" min="25" max="400" step="5"><span class="unit">%</span><button data-d="1">+</button></div></div>
+                <div class="field stack"><span class="lbl" title="Graphs, micrographics, bars, frames and rules (Aa = same as the text)">Colour</span><div class="swatches" data-pal="fill.gfxColor" data-same></div></div>
                 <div class="note">Instrument-style graphics with their own type: gauges, scopes, spark tables, spec sheets, timelines, radar, block chains. They move while content is live (Animate › Live), and their readouts move with them.</div>
               </div></details>
               <details class="sub cat" data-sub="fw-icons"><summary>Icons <span class="cnt" data-cnt="icons"></span><span class="catbtns"><button class="mini" data-all="icons" title="All on / all off">All</button><button class="mini dice" data-dice="icons" title="Random set of icons">🎲</button></span></summary><div class="subbody">
@@ -1302,6 +1312,7 @@ body:not(.studio) #studio{display:none!important}
                   <div class="field"><span class="lbl scrub" title="Chance a block gets an icon in its open space">Icons</span><div class="num"><input type="number" data-bind="fill.iconPct" min="0" max="100" step="5"><span class="unit">%</span></div></div>
                   <div class="field"><span class="lbl scrub" title="Pixel icons snap to 12 px steps so they stay crisp">Size</span><div class="num"><input type="number" data-bind="fill.iconSize" min="8" max="400" step="12"><span class="unit">px</span></div></div>
                 </div>
+                <div class="field stack"><span class="lbl" title="Icons, the ring and the logo (Aa = same as the text)">Colour</span><div class="swatches" data-pal="fill.iconColor" data-same></div></div>
                 <div class="checkgrid"><label class="check"><input type="checkbox" data-bind="fill.mods.logo"> Avalanche logo</label><label class="check"><input type="checkbox" data-bind="fill.mods.ring"> Ring</label></div>
               </div></details>
               <details class="sub cat" data-sub="fw-combo"><summary>Combos <span class="note">icon + Fono</span><span class="cnt" data-cnt="combo"></span><span class="catbtns"><button class="mini" data-all="combo" title="All on / all off">All</button><button class="mini dice" data-dice="combo" title="Random set of combos">🎲</button></span></summary><div class="subbody">
@@ -1316,6 +1327,7 @@ body:not(.studio) #studio{display:none!important}
                   <div class="field"><span class="lbl scrub" title="Dot diameter / mark weight">Dot size</span><div class="num"><input type="number" data-bind="fill.dotSize" min="0.5" max="40" step="0.2"><span class="unit">px</span></div></div>
                 </div>
                 <div class="seg" data-seg="fill.dotShape"><button data-v="circle">● Round dots</button><button data-v="square">■ Square dots</button></div>
+                <div class="field stack"><span class="lbl" title="Dots, crosses and hatching (Aa = same as the text)">Colour</span><div class="swatches" data-pal="fill.patColor" data-same></div></div>
               </div></details>
               </div></details>
               <details class="sub" data-sub="fill-amount"><summary>How much <span class="note">density</span></summary><div class="subbody">
@@ -1330,8 +1342,21 @@ body:not(.studio) #studio{display:none!important}
                 <div class="field"><span class="lbl scrub">Leading</span><div class="num"><input type="number" data-bind="fill.leading" min="80" max="300" step="5"></div></div>
               </div>
               <div class="field stack"><span class="lbl">Case</span><div class="seg" data-seg="fill.caps"><button data-v="upper">UPPERCASE</button><button data-v="none">As written</button></div></div>
+              </div></details>
+              <details class="sub" data-sub="fill-look"><summary>Colours &amp; sizes <span class="note">text, graphics, icons</span></summary><div class="subbody">
               <div class="field stack"><span class="lbl">Text on solid blocks</span><div class="swatches" data-pal="fill.textColor"></div></div>
-              <div class="note" data-blkonly>Text on outline blocks and echoes uses the block / echo colour.</div><div class="note gaponly">Between blocks: this is the colour of all its text, icons and patterns.</div>
+              <div class="note" data-blkonly>Text on outline blocks and echoes uses the block / echo colour.</div><div class="note gaponly">Between blocks: the colour of all its text, and of the parts below set to Aa.</div>
+              <div class="field stack"><span class="lbl" title="Graphs, micrographics, bars, frames and rules">Graphics</span><div class="swatches" data-pal="fill.gfxColor" data-same></div></div>
+              <div class="field stack"><span class="lbl" title="Pixel and line icons, the ring and the Avalanche logo">Icons</span><div class="swatches" data-pal="fill.iconColor" data-same></div></div>
+              <div class="field stack"><span class="lbl" title="Readouts and counters: the numbers in micrographics, stats and counters">Numbers</span><div class="swatches" data-pal="fill.numColor" data-same></div></div>
+              <div class="field stack"><span class="lbl" title="Dots, crosses and hatching">Patterns</span><div class="swatches" data-pal="fill.patColor" data-same></div></div>
+              <div class="note">Aa: same as the text. On a solid block, a colour too close to the block’s own swaps for one that reads on it.</div>
+              <div class="field3">
+                <div class="field"><span class="lbl scrub" title="Micrographics (with their type) and graphs, against the text size">Graphics</span><div class="num"><input type="number" data-bind="fill.gfxScale" min="25" max="400" step="5"><span class="unit">%</span></div></div>
+                <div class="field"><span class="lbl scrub" title="Pixel icons snap to 12 px steps so they stay crisp">Icons</span><div class="num"><input type="number" data-bind="fill.iconSize" min="8" max="400" step="12"><span class="unit">px</span></div></div>
+                <div class="field"><span class="lbl scrub" title="Line weight for graphs, micrographics, frames and hatching">Lines</span><div class="num"><input type="number" data-bind="fill.graphW" min="0.5" max="12" step="0.5"><span class="unit">px</span></div></div>
+              </div>
+              <div class="note">Text size: Text › Size. Pattern spacing and dot size: What appears › Patterns.</div>
               </div></details>
                             <details class="sub" data-sub="fill-extra" data-blkonly><summary>Extras &amp; effects <span class="note">outlines, pulses, tickers</span></summary><div class="subbody">
               <div class="field2">
@@ -3656,7 +3681,7 @@ const DEF={
   trans:{in:{on:false,mode:'clear',start:0,atEnd:false,dur:24,pattern:'walkon',withWalk:true,wEnd:null,blockColors:false,dir:'fwd',w:0,h:0,len:8,appear:'wipe',curve:[0.33,0,0.67,1],cover:false,color:'#E6212F',output:'blocks',seed:3,jitter:0,preset:'walkon',behind:false,world:true,solid:true,solidFade:8,solidAt:null},
          out:{on:false,mode:'build',start:72,atEnd:false,dur:24,pattern:'walkoff',withWalk:true,wEnd:null,blockColors:false,dir:'fwd',w:0,h:0,len:8,appear:'wipe',curve:[0.33,0,0.67,1],cover:false,color:'#E6212F',output:'blocks',seed:5,jitter:0,preset:'walkoff',behind:false,world:true,solid:true,solidFade:8,solidAt:null}},
   fill:{on:true,target:'all',per:{},seed:7,density:'medium',family:'Aeonik Fono',style:'Regular',font:'AeonikFono-Regular',size:8,leading:100,caps:'upper',
-        textColor:'#121212',outlinePct:0,outlineW:2,skipText:true,textPct:60,patternPct:40,dotSpacing:8,iconPct:20,iconSize:24,iconLib:'pixel',buildDur:12,graphW:1.5,look:'custom',
+        textColor:'#121212',gfxColor:'text',iconColor:'text',patColor:'text',numColor:'text',gfxScale:100,outlinePct:0,outlineW:2,skipText:true,textPct:60,patternPct:40,dotSpacing:8,iconPct:20,iconSize:24,iconLib:'pixel',buildDur:12,graphW:1.5,look:'custom',
         mix:{text:45,graph:30,combo:25,micro:25},micros:{},microType:'all',graphs:{line:true,step:false,area:true,bars:true,hist:false,candles:true,meter:true,heat:true,network:true,wave:false,depth:false},
         combos:{stat:true,badge:true,iconrow:true,labelgraph:true,frame:false},pats:{cross:true,hatch:false,scan:false},
         pxSet:{cube:true,blocks:true,chain:true,lock:true,key:false,shield:true,bolt:true,check:true,hash:true,server:true,network:true,globe:true,wallet:false,db:true,chart:true,transfer:true,clock:true,pulse:true,snow:true,peak:true,term:true,stack:true,view:true,token:true,coin:false,doc:false,bank:false,up:true},
@@ -4250,7 +4275,8 @@ function microPrims(type,B,rnd,sw,X){
   const dot=(x,y,s,extra)=>Object.assign({t:'r',x:x-s/2,y:y-s/2,w:s,h:s,f:1},extra||{});
   const ring=(x,y,r,extra)=>Object.assign({t:'p',pts:arcPts(x,y,r,0,TAU,circN(r)),closed:true,sw:thin},extra||{});
   const line=(x0,y0,x1,y1,extra)=>Object.assign({t:'p',pts:[[x0,y0],[x1,y1]],sw:thin},extra||{});
-  /* type: k = size against the HUD text, y = its top; r:1 marks a readout (kept when type is "readouts only") */
+  /* type: k = size against the HUD text, y = its top; r:1 marks a readout (kept when type is "readouts only", and drawn in the Numbers colour);
+     keep:1 a label the graphic can't do without (kept with the readouts, in the text colour) */
   const M=X&&X.met, cw=M?M.cw:0, lh=M?M.lh:0, KS=.78;
   const T=(s,x,y,al,k,e)=>{ if(X) X.tx.push(Object.assign({lines:String(s).split('\n'),x,y,al:al||'l',k:k||1},e||{})); };
   const tw=(s,k)=>String(s).length*cw*(k||1), th=k=>lh*(k||1);
@@ -4437,7 +4463,7 @@ function microPrims(type,B,rnd,sw,X){
       P.push(dot(cx,cy,Math.max(2,hw*2),{a:.6,b:.6}));
       const ta=[...Array(n).keys()].map(s=>TAU*s/n/3);
       [0,1,2].forEach(j=>{ const a0=TAU*j/3; P.push({t:'p',pts:arcPts(cx,cy,R*.46,a0+ta[0],a0+ta[0]+.7,8),sw:hw,o:.8,a:.5,b:.9,lv:{n,pts:ta.map(t=>arcPts(cx,cy,R*.46,a0+t,a0+t+.7,8))}}); });
-      if(R>lh*2.6){ T('LOCK',x0+R*.12,y0+R*.12,'l',KS,{r:1,seq:[...Array(n).keys()].map(s=>s%6<4?'LOCK':'')});
+      if(R>lh*2.6){ T('LOCK',x0+R*.12,y0+R*.12,'l',KS,{keep:1,seq:[...Array(n).keys()].map(s=>s%6<4?'LOCK':'')});
         const bx=Math.floor(rnd()*9000)+500, by=Math.floor(rnd()*9000)+500, seq=br.map((d,s)=>'X '+String(bx+Math.round(Math.sin(s*.9)*7)).padStart(4,'0')+'\nY '+String(by+Math.round(Math.cos(s*1.3)*5)).padStart(4,'0'));
         T(seq[0],x1-R*.1,y1-R*.1-th(KS)*2,'r',KS,{o:.85,seq}); }
       else rd('TGT '+String(1+Math.floor(rnd()*40)).padStart(2,'0'),pickR(rnd,['LOCKED','ACQUIRE','TRACKING']));
@@ -4531,7 +4557,7 @@ function microPrims(type,B,rnd,sw,X){
         if(sw2>cw*5){ const nn=clamp(Math.round(sw2/5),8,32), vals=series(rnd,nn,'walk'), bx={x:sx,y:y+lh*.12,w:sw2,h:lh*.8};
           P.push({t:'p',pts:ptsFrom(vals,nn,0,bx,false),sw:thin,trim:1,a:b,b:q16(b+.4),live:{vals,n:nn,x:bx.x,y:bx.y,w:bx.w,h:bx.h}},line(sx,y+lh*.92,sx+sw2,y+lh*.92,{o:.2,dash:[1,2],a:b,b})); }
         if(r<rows-1) P.push(line(B.x,y+rh-lh*.24,B.x+B.w,y+rh-lh*.24,{o:.18,a:b,b})); });
-      T(set.join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,r:1}); T(seq[0],B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,seq});
+      T(set.join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,keep:1}); T(seq[0],B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,seq});
       break; }
     case 'spec':{
       const tab=pickR(rnd,['SPEC','NODE','UNIT','BLOCK','L1','RELAY'])+' / '+String(1+Math.floor(rnd()*99)).padStart(2,'0'), th0=lh*1.3, tabW=tw(tab)+cw*1.4;
@@ -4541,7 +4567,7 @@ function microPrims(type,B,rnd,sw,X){
       const rh=lh*1.3, rows=clamp(Math.floor((B.h-th0-lh*.4)/rh),1,4), kv=MICRO_SETS.spec.slice().sort(()=>rnd()-.5).slice(0,rows), y0=B.y+th0+lh*.4;
       kv.forEach((q,r)=>{ const y=y0+r*rh+lh*.62, xa=B.x+tw(q[0])+cw*.7, xb=B.x+B.w-tw(q[1])-cw*.7; if(xb-xa>cw) P.push(line(xa,y,xb,y,{o:.5,dash:[1,2.4],trim:1,a:q16(.3+r*.1),b:q16(.6+r*.1)})); });
       P.push(line(B.x-cw*.6,y0,B.x-cw*.6,y0+rows*rh-lh*.3,{o:.4,trim:1,a:.2,b:.5}));
-      T(kv.map(q=>q[0]).join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,o:.8,r:1}); T(kv.map(q=>q[1]).join('\n'),B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,type:1});
+      T(kv.map(q=>q[0]).join('\n'),B.x,y0,'l',1,{lk:rh/lh,type:1,o:.8,keep:1}); T(kv.map(q=>q[1]).join('\n'),B.x+B.w,y0,'r',1,{lk:rh/lh,r:1,type:1});
       break; }
     case 'split':{
       const k=3+Math.floor(rnd()*2), raw=[...Array(k)].map(()=>.3+rnd()), tot=raw.reduce((a,b)=>a+b,0), pc=raw.map(v=>Math.round(v/tot*100)); pc[0]+=100-pc.reduce((a,b)=>a+b,0);
@@ -4566,14 +4592,14 @@ function microPrims(type,B,rnd,sw,X){
       const lx=dcx+r+cw*1.6, lw=B.x+B.w-lx, rh=lh*1.35;
       if(X&&lw>Math.max(...names.map(s=>tw(s)))+tw('00%')+cw*3&&B.h>=rh*k*.95){ const ly=dcy-rh*k/2, sz=lh*.55;
         names.forEach((s,i)=>P.push({t:'r',x:lx,y:ly+i*rh+(lh-sz)/2,w:sz,h:sz,f:1,o:ops[i],a:q16(.3+i*.1),b:q16(.3+i*.1)}));
-        T(names.join('\n'),lx+sz+cw*.7,ly,'l',1,{lk:rh/lh,type:1,r:1}); T(pc.map(p=>p+'%').join('\n'),B.x+B.w,ly,'r',1,{lk:rh/lh,r:1}); }
+        T(names.join('\n'),lx+sz+cw*.7,ly,'l',1,{lk:rh/lh,type:1,keep:1}); T(pc.map(p=>p+'%').join('\n'),B.x+B.w,ly,'r',1,{lk:rh/lh,r:1}); }
       break; }
     case 'callout':{
       const pr=Math.max(2.5,Math.min(B.h*.12,lh*.9)), px=B.x+pr*2.2, py=B.y+B.h*.74, ex=px+B.h*.36, ey=B.y+B.h*.36, x2=B.x+B.w;
       P.push(ring(px,py,pr,{sw:hw,a:0,b:.2}),dot(px,py,Math.max(1.5,pr*.45),{a:0,b:0}),{t:'p',pts:arcPts(px,py,pr*2,0,TAU,16),closed:true,sw:thin,dash:[1.5,2],o:.6,a:.1,b:.3,lv:{n,o:[...Array(n).keys()].map(s=>s%8<4?1:.15)}});
       P.push({t:'p',pts:[[px+pr*.75,py-pr*.75],[ex,ey],[x2,ey]],sw:thin,trim:1,a:.2,b:.75},line(x2,ey-lh*.3,x2,ey+lh*.3,{sw:hw,a:.75,b:.75}));
       const L=pickR(rnd,STAT_LABELS), to=L[1]+(L[2]-L[1])*rnd(), f=statFmt(L), lab=pickR(rnd,MICRO_LABELS).replace('#',String(1+Math.floor(rnd()*9))), kb=B.y+B.h-(ey+lh*.25)>=lh*1.5?1.4:1;
-      T(lab+' · '+L[0],ex+cw*.6,ey-lh*1.08,'l',KS*1.1,{type:1,o:.85,r:1}); T(f(to),ex+cw*.6,ey+lh*.25,'l',kb,{r:1,count:{line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}});
+      T(lab+' · '+L[0],ex+cw*.6,ey-lh*1.08,'l',KS*1.1,{type:1,o:.85,keep:1}); T(f(to),ex+cw*.6,ey+lh*.25,'l',kb,{r:1,count:{line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}});
       break; }
     case 'timeline':{
       const ay=B.y+B.h*.5, ne=clamp(Math.floor(B.w/Math.max(1,cw*9.5)),3,6), ds=Math.max(3,Math.min(lh*.55,B.h*.14)), xs=[];
@@ -4595,7 +4621,7 @@ function microPrims(type,B,rnd,sw,X){
       for(let i=0;i<nf;i++){ const x=B.x+i*(bw+ga), b=q16(i/nf*.7);
         P.push({t:'r',x,y,w:bw,h:bh,sw:thin,a:b,b:q16(b+.15)},{t:'r',x,y,w:bw,h:bh,f:1,o:.2,a:b,b:q16(b+.15),lv:{n,o:[...Array(n).keys()].map(s=>Math.floor(s/per)===i?1:0)}});
         if(i<nf-1){ const xa=x+bw+ga*.18, xb=x+bw+ga*.82, ah=Math.max(2,ga*.2); P.push(line(xa,my,xb-ah,my,{trim:1,a:q16(b+.1),b:q16(b+.25)}),{t:'p',pts:[[xb-ah*1.6,my-ah],[xb,my],[xb-ah*1.6,my+ah]],closed:true,f:1,a:q16(b+.25),b:q16(b+.25)}); }
-        T(steps[i],x+bw/2,my-th(KS)/2,'c',KS,{type:1,r:1}); }
+        T(steps[i],x+bw/2,my-th(KS)/2,'c',KS,{type:1,keep:1}); }
       const ry=y+bh+Math.max(2,lh*.35); P.push(line(B.x,ry,B.x+B.w,ry,{o:.3,dash:[1,2],a:.5,b:.5}));
       const pk=Math.max(2,hw*2), xs=[...Array(n).keys()].map(s=>B.x+(B.w-pk)*s/(n-1)); P.push({t:'r',x:xs[0],y:ry-pk/2,w:pk,h:pk,f:1,a:.6,b:.6,lv:{n,xy:xs.map(x=>[x-xs[0],0])}});
       break; }
@@ -4651,10 +4677,11 @@ const MICRO_MIN={table:[2,16],spec:[2.6,18],split:[2,12],donut:[2.6,8],callout:[
 function microItems(kind,S,rnd,met,color,inv){
   const lh=met.lh, cw=met.cw, out=[], right=S.ax==='r', bottom=S.ay==='b', mt=D.fill.microType||'all', info=MICROS.find(m=>m[0]===kind)||[];
   const X=mt==='none'?null:{met,tx:[],read:null};
-  const add=(t)=>{ if(mt==='read'&&!t.r) return; const ex={}; if(t.k&&t.k!==1) ex.sz=met.size*t.k; if(t.lk) ex.lk=t.lk; if(t.o!=null&&t.o<1) ex.o=t.o; if(t.count) ex.count=t.count; if(t.seq) ex.seq=t.seq.map(fillCase); if(t.type) ex.type=true; if(t.scr) ex.scr=true;
+  const SZ=k=>met.k||(k&&k!==1)?met.size*(k||1):0;     // met.k: Graphic size scales the whole graphic, its type too
+  const add=(t)=>{ if(mt==='read'&&!t.r&&!t.keep) return; const ex={}, z=SZ(t.k); if(z) ex.sz=z; if(t.r) ex.r=1; if(t.lk) ex.lk=t.lk; if(t.o!=null&&t.o<1) ex.o=t.o; if(t.count) ex.count=t.count; if(t.seq) ex.seq=t.seq.map(fillCase); if(t.type) ex.type=true; if(t.scr) ex.scr=true;
     out.push(textIt(t.lines,t.x,t.y,t.al,t.color==='inv'?(inv||color):color,ex)); };
   if(MICRO_SQ[kind]){
-    const sz=Math.min(S.h,S.w,Math.max(lh*2.4,Math.min(S.w*.45,lh*8))); if(sz<lh*1.8) return [];
+    const sz=Math.min(S.h,S.w,Math.max(lh*2.4,Math.min(S.w*(met.k>1?.6:.45),lh*8))); if(sz<lh*1.8) return [];
     const y=bottom?S.y+S.h-sz:S.y, x=right?S.x+S.w-sz:S.x;
     out.push(microItem(kind,{x,y,w:sz,h:sz,ax:right?'r':'l'},rnd,color,X)); if(X) X.tx.forEach(add);
     if(X&&S.w-sz-cw*1.5>cw*9){ const R0=X.read, tx=right?x-cw*1.2:x+sz+cw*1.2, al=right?'r':'l', room=S.w-sz-cw*1.5;
@@ -4662,13 +4689,14 @@ function microItems(kind,S,rnd,met,color,inv){
       if(R0){ lab=R0.lab; s=R0.s; if(R0.seq) ex.seq=R0.seq.map(fillCase); if(R0.count) ex.count=R0.count; }
       else { lab=pickR(rnd,MICRO_LABELS).replace('#',String(1+Math.floor(rnd()*9))); const L=pickR(rnd,STAT_LABELS), to=L[1]+(L[2]-L[1])*rnd(); s=(L[4]==='$'?'$':'')+fmtNum(to,L[3])+(L[4]==='$'?'':L[4]); ex.count={line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}; }
       const k=sz>=lh*3.4&&room>String(s).length*cw*1.5?1.5:1, H=lh*(1.1+k)+lh*.5, ty=y+Math.max(0,(sz-H)/2), ry=ty+lh*1.1+lh*k+lh*.3, rw=Math.min(room,Math.max(String(s).length*cw*k,String(lab).length*cw));
-      if(mt==='all') out.push(textIt([lab],tx,ty,al,color,{type:true,o:.75}));
-      if(k!==1) ex.sz=met.size*k;
+      if(mt==='all') out.push(textIt([lab],tx,ty,al,color,Object.assign({type:true,o:.75},SZ(1)?{sz:SZ(1)}:{})));
+      const z=SZ(k); if(z) ex.sz=z; ex.r=1;
       out.push(textIt([s],tx,ty+lh*1.1,al,color,ex));
       if(mt==='all') out.push(shapeItem('Micro rule',[{t:'r',x:right?tx-rw:tx,y:ry,w:rw,h:Math.max(1,(+D.fill.graphW||1.5)*.5),f:1,o:.5,trimX:1,a:0,b:.8},{t:'r',x:right?tx-rw-2:tx+rw-2,y:ry-1,w:3,h:3,f:1,a:.8,b:.8}],color)); }
     return out; }
   const mn=MICRO_MIN[kind]; if(mn&&(S.h<lh*mn[0]||S.w<cw*mn[1])) return [];
   if(!X&&MICRO_TYPE[kind]) return [];   // made of type: nothing to draw without it
+  if(met.k<1){ const w=Math.min(S.w,Math.max(S.w*met.k,cw*((mn&&mn[1])||10))); S=Object.assign({},S,{x:right?S.x+S.w-w:S.x,w}); }   // smaller: narrower too, against its side
   let gh=Math.min(S.h,Math.max(lh*1.6,lh*(MICRO_H[kind]||3.4)));
   if(kind==='scope'||kind==='plot'||kind==='levels') gh=Math.min(S.h,Math.max(lh*2,lh*(S.h>lh*6?5:3.4)));
   /* header bar: a small square, the graphic's name, a dashed rule and a tag */
@@ -4875,6 +4903,18 @@ function fillMetrics(){
   return {size,cw:size*fontCW[k],lh:size*(Math.max(80,+F.leading||100)/100)};
 }
 const fillCache=new Map();
+/* each part of the HUD can have its own colour (D.fill.gfxColor / iconColor / patColor / numColor; 'text' = same as the text):
+   graphics = graphs, micrographics, bars, frames and rules · icons = pixel / line icons, ring, logo · patterns = dots, crosses, hatching ·
+   numbers = readouts and counters. Only what is drawn in the text colour changes (type knocked out of a badge keeps its colour).
+   On a solid block a colour too close to the block's own swaps for one that reads on it */
+const PART_HEX=/^#[0-9a-f]{6}$/i;
+const colDist=(a,b)=>{ const x=hexRgb(a), y=hexRgb(b); return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]); };
+function partColors(items,F,color,under,isEcho){ if(isEcho||!items.length) return;
+  const pc=k=>{ const v=F[k]; if(!v||!PART_HEX.test(v)) return null; return under&&PART_HEX.test(under)&&colDist(v,under)<.18?contrast(under):v; };
+  const cg=pc('gfxColor'), ci=pc('iconColor'), cp=pc('patColor'), cn=pc('numColor'); if(!cg&&!ci&&!cp&&!cn) return;
+  items.forEach(it=>{ if(it.color!==color) return;
+    const c=it.kind==='text'?(it.r||it.count?cn:null):(it.icon||it.kind==='icon'||it.kind==='ring'||it.kind==='logo')?ci:(it.pat||it.kind==='dots')?cp:it.kind==='shape'?cg:null;
+    if(c) it.color=c; }); }
 /* items for one block/echo rect: corners for text, the middle for a pattern */
 function fillItems(G,b,rect,isEcho){
   const F=D.fill; if(!F||(!F.on&&!GAPV)) return [];
@@ -4892,6 +4932,8 @@ function fillItems(G,b,rect,isEcho){
   const rnd=rng(fillHash(b.id+(isEcho?77777:0),(F.seed|0)+(b.fillSeed||0)*131));
   const met=fillMetrics(), pad=Math.max(8,Math.min(28,Math.min(rect.w,rect.h)*.08));
   const W=rect.w-2*pad, H=rect.h-2*pad; if(W<met.cw*5||H<met.lh) {fillCache.set(key,[]);return [];}
+  /* Graphic size: micrographics (with their type) and graphs, against the HUD text */
+  const gs=clamp((+F.gfxScale||100)/100,.25,4), metG=gs===1?met:{size:met.size*gs,cw:met.cw*gs,lh:met.lh*gs,k:gs};
   const two=W>met.cw*30, tall=H>met.lh*6;
   const nb=!isEcho&&!GAPV&&numOn(b)?numLayout(rect,numStr(88)):null, nW=nb?nb.w+met.cw*2:0;
   const slots=[{x:0,y:0,w:two?W*.46:Math.max(0,W-nW),h:tall?H*.45:H,ax:'l',ay:'t'}];
@@ -4917,13 +4959,14 @@ function fillItems(G,b,rect,isEcho){
     let its=[];
     if(cat==='graph'){
       let gt=pickR(rnd,gOn); if(usedG[gt]&&gOn.length>1) gt=pickR(rnd,gOn); usedG[gt]=1;
-      const gh=Math.min(S.h,Math.max(met.lh*2,Math.min(S.h,met.lh*(tall?5:3.2)))), gy=S.ay==='b'?S.y+S.h-gh:S.y;
-      its=[graphItem(gt,{x:S.x,y:gy,w:S.w,h:gh},rnd,color)];
+      const gh=Math.min(S.h,Math.max(met.lh*2*Math.min(1,gs),met.lh*(tall?5:3.2)*gs)), gy=S.ay==='b'?S.y+S.h-gh:S.y;
+      const gw=gs<1?Math.min(S.w,Math.max(met.cw*8,S.w*gs)):S.w, gx=S.ax==='r'?S.x+S.w-gw:S.x;
+      its=[graphItem(gt,{x:gx,y:gy,w:gw,h:gh},rnd,color)];
     } else if(cat==='combo'){
       its=comboItems(pickR(rnd,cOn),S,rnd,met,color,inv);
     } else if(cat==='micro'){
       let mk=pickR(rnd,mOn); if(usedG['m:'+mk]&&mOn.length>1) mk=pickR(rnd,mOn); usedG['m:'+mk]=1;
-      its=microItems(mk,S,rnd,met,color,inv);
+      its=microItems(mk,S,rnd,metG,color,inv);
     }
     if(cat==='text'||!its.length){
       if(!textMods.length) return;
@@ -4959,6 +5002,7 @@ function fillItems(G,b,rect,isEcho){
       else { const it=patternItem(pk,free,sp,d,color,rect.x+pad,W); if(it){it.slot=idx++;items.push(it);} }
     }
   }
+  partColors(items,F,color,solid?b.color:null,isEcho);
   fillCache.set(key,items); if(fillCache.size>4000) fillCache.clear();
   return items;
 }
@@ -4992,7 +5036,7 @@ function freeRects(x0,y0,W,H,sp,items,met){
 function gapA(){ const GA=(D.fill.gap&&D.fill.gap.anim)||{}; if(GA.own===false) return D.fill.anim;
   return Object.assign({},D.fill.anim,{anchor:GA.anchor||'block',inMode:GA.inMode,cps:GA.cps,inDur:GA.inDur,buildDur:GA.buildDur,outMode:GA.outMode,hold:GA.hold,outDur:GA.outDur}); }
 /* Text between blocks can have its own look: the same settings as the Text HUD (what appears, mix, density, font, size, colour…) */
-const FILL_STYLE_KEYS=['family','style','font','size','leading','caps','textColor','textPct','patternPct','dotSpacing','iconPct','iconSize','iconLib','graphW','look','mix','graphs','combos','pats','pxSet','mods','iconSet','dotSize','dotShape','density','buildDur'];
+const FILL_STYLE_KEYS=['family','style','font','size','leading','caps','textColor','gfxColor','iconColor','patColor','numColor','gfxScale','micros','microType','textPct','patternPct','dotSpacing','iconPct','iconSize','iconLib','graphW','look','mix','graphs','combos','pats','pxSet','mods','iconSet','dotSize','dotShape','density','buildDur'];
 function gapOwnLook(){ return !!(D.fill&&D.fill.gap); }   /* text between blocks always has its own look (the Text HUD controls in its tab) */
 function gapStyleInit(){ const g=D.fill.gap; if(!g.style||typeof g.style!=='object'){ const s={}; FILL_STYLE_KEYS.forEach(k=>{ if(D.fill[k]!==undefined) s[k]=clone(D.fill[k]); }); s.textColor=g.color||s.textColor; s.look='custom'; g.style=s; }
   FILL_STYLE_KEYS.forEach(k=>{ if(g.style[k]===undefined&&D.fill[k]!==undefined) g.style[k]=clone(D.fill[k]); }); return g.style; }
@@ -9364,8 +9408,8 @@ function updPos(c){
 }
 
 /* ------------------------------------------------------------------ swatches */
-function swatchHTML(cur,key){
-  return (D.palette||PALETTE).map(c=>`<button class="swatch${c.toLowerCase()===String(cur).toLowerCase()?' on':''}" style="background:${c}" data-sw="${key}" data-c="${c}" title="${c}"></button>`).join('')
+function swatchHTML(cur,key,same){
+  return (same?`<button class="swatch same${String(cur)==='text'?' on':''}" data-sw="${key}" data-c="text" title="Same as the text">Aa</button>`:'')+(D.palette||PALETTE).map(c=>`<button class="swatch${c.toLowerCase()===String(cur).toLowerCase()?' on':''}" style="background:${c}" data-sw="${key}" data-c="${c}" title="${c}"></button>`).join('')
    +`<label class="colorbtn swatch custom" title="Pick any colour" style="width:20px;height:20px"><input type="color" data-swc="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#ff0000'}"></label>`;
 }
 /* content module checkboxes + icon set, generated from the lists */
@@ -9440,12 +9484,12 @@ function syncIconSet(){
   const mb=$('#mixBar'); if(mb){const M=FS().mix||{}, t=(+M.text||0)+(+M.graph||0)+(+M.combo||0)+(catKeys('micro').some(k=>catGet('micro',k))?(+M.micro||0):0)||1; mb.innerHTML=[['text','var(--muted)'],['graph','var(--accent)'],['combo','#0061E2'],['micro','#3FC7B5']].map(c=>`<i style="width:${(+M[c[0]]||0)/t*100}%;background:${c[1]}"></i>`).join('');}
 }
 function syncPalettes(){
-  $$('[data-pal]').forEach(el=>{el.innerHTML=swatchHTML(getP(el.dataset.pal),el.dataset.pal);});
+  $$('[data-pal]').forEach(el=>{el.innerHTML=swatchHTML(getP(el.dataset.pal),el.dataset.pal,el.dataset.same!=null);});
   const pe=$('#paletteEdit'); if(pe) pe.innerHTML=(D.palette||[]).map((c,i)=>`<button class="swatch" style="background:${c}" data-pal-i="${i}" title="${c} — click to use, Alt-click to remove"></button>`).join('');
 }
 let swPushed=null;
 function applySwatch(key,c,fromPicker){
-  c=c.toUpperCase();
+  c=c==='text'?c:c.toUpperCase();
   if(!fromPicker||swPushed!==key){pushHist(key.indexOf('block.')===0||key.indexOf('echo.')===0||key.indexOf('fill.')===0||key.indexOf('trans.')===0||key.indexOf('num.')===0||key.indexOf('lab.')===0);swPushed=fromPicker?key:null;}
   if(key.indexOf('echo.')===0||key.indexOf('fill.')===0||key.indexOf('trans.')===0||key.indexOf('num.')===0||key.indexOf('lab.')===0){ setP(key,c); fillCache.clear(); if(!fromPicker) syncPalettes(); syncInputs(); render(); return; }
   if(key.indexOf('block.')===0&&key!=='block.color'&&key!=='block.color2'){ setP(key,c); planCache.k=''; }
@@ -10810,6 +10854,9 @@ const HELP={
   'fill.density':'How many corners of each block get content.','fill.patternPct':'Chance a block gets a dot field, filling all the space the text and icon don’t use.',
   'fill.size':'Text size in pixels.','fill.leading':'Line spacing as % of the text size.','fill.dotSpacing':'Distance between dots in pixels.',
   'fill.caps':'Show content in capitals or as written.','fill.textColor':'Text colour on solid blocks.',
+  'fill.gfxColor':'Colour of graphs, micrographics, bars and frames (Aa = same as the text).','fill.iconColor':'Colour of icons, the ring and the logo (Aa = same as the text).',
+  'fill.patColor':'Colour of dot, cross and hatch patterns (Aa = same as the text).','fill.numColor':'Colour of readouts and counters (Aa = same as the text).',
+  'fill.gfxScale':'Size of micrographics (with their type) and graphs, against the text size.',
   'fill.outlinePct':'Share of blocks drawn as outlines (stroke only) with coloured text, like the reference.','fill.outlineW':'Outline thickness.',
   'fill.skipText':'Blocks where you typed your own text are left alone.',
   'fill.anim.inMode':'How content comes on once its block has appeared: types on letter by letter, fades in, or just cuts on.','fill.anim.typeAll':'Type on every line, not just logs, tags and dev text (others cut on).',
@@ -12175,6 +12222,7 @@ function studioAPI(){
     F=Object.assign({},base,{on:true,target:'all',per:{},outlinePct:0,skipText:false,seed:o.seed|0,density:o.density||base.density,size:o.size||base.size,textColor:o.textColor||base.textColor,
       anim:Object.assign({},D.fill.anim,{anchor:'block',outMode:'typeoff',hold:99999,live:!!o.live},o.an||{})});
     if(o.ct) ownCt(F,o.ct,base); if(o.an&&o.an.buildDur) F.buildDur=+o.an.buildDur;
+    if(o.look) Object.assign(F,o.look);       // the layer's colours and sizes: graphics / icons / patterns / numbers, graphic size, icon size, line weight, pattern spacing
     looks.set(k,F); if(looks.size>200) looks.clear(); return F; };
   const swap=(o,fn)=>{ const f0=D.fill, fps0=D.comp.fps, g0=GAPV, z0=ZK; D.fill=lookFor(o); D.comp.fps=o.fps||30; GAPV=!!o.gap; ZK=null;
     try{ return fn(); } finally{ D.fill=f0; D.comp.fps=fps0; GAPV=g0; ZK=z0; } };
@@ -12380,6 +12428,8 @@ const CT_DEF={builder:false,kinds:{text:true,graph:true,micro:true,combo:true,ic
   micros:onSet(LIST.MICROS,LIST.MICROS.map(m=>m[0]).filter(k=>k!=='globe')),mtype:'all',mirror:'flip',
   combos:onSet(LIST.COMBOS,['stat','badge','iconrow','labelgraph']),pats:onSet(LIST.PATTERNS,['dots','cross'])};
 const AN_DEF={inMode:'type',cps:69,buildDur:12,steps:0,stagger:4,delay:0,outMode:'typeoff',outDur:12,liveRate:6,count:true,scramble:true};
+/* colours and sizes for each part of the HUD ('text' = same as the text). Sizes are at 1080 and scale with the canvas */
+const LOOK_DEF={gcol:'text',icol:'text',ncol:'text',pcol:'text',gsize:100,isize:24,lw:1.5,psp:8};
 
 /* ------------------------------------------------------------------ the look: canvas, squares and mirror for the scene, then a stack of layers (first = bottom) */
 const FILLS=[['solid','Solid'],['outline','Outline'],['corners','Corners'],['mix','Mix'],['none','None']];
@@ -12388,10 +12438,10 @@ const GRID_ANIMS=[['none','None'],['draw','Draw on'],['build','Build'],['scan','
 const PERG={pulse:1,flicker:1,blink:1,fade:1,twinkle:1};          // grid animations that act on each line / cross / dot / cell
 const LT={            // layer types and what each one holds (opacity, blend, time offset, mirror and squares are common)
   blocks:{name:'Blocks',c:'#E6212F',d:{walk:{pattern:'walk',bw:3,bh:1,mix:false,wMin:1,wMax:5,hMin:1,hMax:2,square:false,lines:1,dir:'ltr',cycle:'onoff',cycles:1,pace:36,order:'walk',appear:'wipe',exit:'wipe',exitOrder:'same',fill:'solid',color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false},
-    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,lift:0,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
+    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,lift:0,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF,look:LOOK_DEF}}},
   cubes:{name:'Cubes',c:'#FF7F7B',d:{cubes:{mode:'hop',count:14,size:2,scale:100,mix:false,style:'solid',motion:'smooth',speed:1,trail:0,tgap:1.5,spin:'none',depth:30,color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false}}},
   grid:{name:'Grid',c:'#A2AFB2',d:{grid:{style:'lines',color:'#3B484B',lw:1,mark:18,dot:4,round:false,cell:22,every:1,anim:'none',speed:1,amt:100,str:70,sync:false,hl:'auto'}}},
-  text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
+  text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF,look:LOOK_DEF}}},
   trans:{name:'Transition',c:'#3176D3',d:{trans:{pattern:'wipeR',place:'through',len:70,cell:1,appear:'pop',color:'red'}}}
 };
 const LCOM={on:true,lock:false,op:100,blend:'normal',z:0,offset:0,speed:1,mirror:'scene',sqm:'scene',sq:{rows:14,gap:1,edge:'bleed'},keys:[],kback:true,io:{in:{p:'none',dur:.6,at:0,ap:'wipe',cell:1},out:{p:'none',dur:.6,at:0,ap:'wipe',cell:1}}};
@@ -12797,8 +12847,11 @@ function sceneIO(M,t){ const sc=M.S.io||{}, fps=M.fps, G=M.G, r={};
 const hudO=(M,gap,color)=>{ const H=M.S.hud, an=Object.assign({},AN_DEF,H.an||{}), sec=M.N/M.fps;
   an.liveRate=Math.round(Math.max(24,Math.round(sec*(+an.liveRate||6)/24)*24)/sec*1000)/1000;     // whole cycles of the live frames a loop, so it loops
   delete an.delay; if(!(+an.steps>1)) delete an.steps;
-  return {seed:M.S.seed%9973,density:gap?M.S.gap.density:M.S.hud.density,size:Math.round(clamp(+M.S.hud.size||9,4,40)*M.G.k*10)/10,textColor:color,fps:M.fps,live:!!M.S.hud.live,gap:!!gap,
-    ct:H.ct&&!H.ct.builder?H.ct:null,an}; };
+  const K=Object.assign({},LOOK_DEF,H.look||{}), k=M.G.k, pc=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'text';
+  const look={gfxColor:pc(K.gcol),iconColor:pc(K.icol),numColor:pc(K.ncol),patColor:pc(K.pcol),gfxScale:clamp(+K.gsize||100,25,400),
+    iconSize:Math.max(6,Math.round(clamp(+K.isize||24,6,400)*k)),graphW:Math.round(clamp(+K.lw||1.5,.25,24)*k*100)/100,dotSpacing:Math.round(clamp(+K.psp||8,2,200)*k*10)/10};
+  return {seed:M.S.seed%9973,density:gap?M.S.gap.density:M.S.hud.density,size:Math.round(clamp(+M.S.hud.size||9,4,80)*M.G.k*10)/10,textColor:color,fps:M.fps,live:!!M.S.hud.live,gap:!!gap,
+    ct:H.ct&&!H.ct.builder?H.ct:null,an,look}; };
 const bgOf=S=>S.canvas.bg==='none'?'#1F1F1F':S.canvas.bg;
 function textCol(M,e){ const c=M.S.hud.color; if(c==='auto') return e.fill==='solid'?contrast(e.col):e.col; if(e.fill==='solid'&&Math.abs(lum(c)-lum(e.col))<.12) return contrast(e.col); return c; }
 /* where a thing sits across the frame (0..1), folded at the centre when the layer mirrors left / right — so a wave runs symmetrically */
@@ -13401,6 +13454,26 @@ const CTG=(blocks)=>({t:'Content',show:blocks?L=>!!L.hud.on:null,sum:L=>ctSum(L.
   {p:'hud.ct.pats',t:'Patterns',type:'chips',opts:LIST.PATTERNS,show:ctOn('pat'),more:true},
   {p:'hud.seed',t:'Seed',type:'num',min:0,max:9972,step:1,unit:'',tip:'Which words, numbers and graphics — same places, new content (T is +1)'},
   {p:'hud.ct.builder',t:'',type:'check',label:'Use the Builder’s Text HUD picks instead',more:true}]});
+/* colours and sizes: the text, and each part that can differ from it (graphics, icons, numbers, patterns). Every swatch row also takes any colour */
+const ctMay=k=>L=>!!(L.hud.ct&&(L.hud.ct.builder||L.hud.ct.kinds[k]));     // the Builder's picks may have it too
+const SW_COLS=[['#EBF0FA','White'],['#E6212F','Red'],['#FF7F7B','Coral'],['#A2AFB2','Slate'],['#3B484B','Steel'],['#121212','Black'],['#0061E2','Blue']];
+const SW_PART=[['text','Same as the text']].concat(SW_COLS);
+const colName=v=>{ const o=SW_COLS.concat(COLS_TXT).find(x=>String(x[0]).toUpperCase()===String(v).toUpperCase()); return o?o[1]:v==='auto'?'Auto':String(v).toUpperCase(); };
+const csSum=(L,blocks)=>{ const K=Object.assign({},LOOK_DEF,L.hud.look||{}), t=blocks?L.hud.color:L.gap.color, parts=[['gcol','graphics'],['icol','icons'],['ncol','numbers'],['pcol','patterns']].filter(p=>K[p[0]]&&K[p[0]]!=='text');
+  return [colName(t)+(parts.length?' · '+parts.map(p=>p[1]+' '+colName(K[p[0]]).toLowerCase()).join(', '):''),(+L.hud.size||9)+' px',+K.gsize!==100?'graphics '+K.gsize+'%':''].filter(Boolean).join(' · '); };
+const CSG=(blocks)=>({t:'Colours & sizes',show:blocks?L=>!!L.hud.on:null,sum:L=>csSum(L,blocks),f:[
+  blocks?{p:'hud.color',t:'Text',type:'swatch',opts:[['auto','Auto: reads on its block']].concat(SW_COLS),tip:'The colour of the type. Auto picks one that reads on each block'}
+        :{p:'gap.color',t:'Text',type:'swatch',opts:COLS_TXT.concat([['#FF7F7B','Coral'],['#0061E2','Blue']]),tip:'The colour of the type'},
+  {p:'hud.look.gcol',t:'Graphics',type:'swatch',opts:SW_PART,tip:'Graphs, micrographics, bars, frames and rules. Aa: same as the text'},
+  {p:'hud.look.icol',t:'Icons',type:'swatch',opts:SW_PART,show:ctMay('icon'),tip:'Pixel and line icons, the ring and the logo. Aa: same as the text'},
+  {p:'hud.look.ncol',t:'Numbers',type:'swatch',opts:SW_PART,more:true,tip:'Readouts and counters: the numbers in micrographics, stats and counters. Aa: same as the text'},
+  {p:'hud.look.pcol',t:'Patterns',type:'swatch',opts:SW_PART,more:true,tip:'Dots, crosses and hatching. Aa: same as the text'},
+  {p:'hud.size',t:'Text size',type:'range',min:6,max:24,tmax:80,step:1,unit:'px',tip:'At 1080 — scales with the canvas'},
+  {p:'hud.look.gsize',t:'Graphic size',type:'range',min:40,max:250,tmax:400,step:5,unit:'%',tip:'Micrographics (with their type) and graphs, against the text size. Bigger ones need roomier blocks'},
+  {p:'hud.look.isize',t:'Icon size',type:'range',min:12,max:96,tmax:400,step:1,unit:'px',show:ctMay('icon'),tip:'At 1080 — scales with the canvas. Pixel icons snap to 12 px steps so they stay crisp'},
+  {p:'hud.look.lw',t:'Line weight',type:'range',min:.5,max:6,tmax:24,step:.25,unit:'px',more:true,tip:'Graphs, micrographics, frames and hatching. At 1080 — scales with the canvas'},
+  {p:'hud.look.psp',t:'Pattern spacing',type:'range',min:3,max:40,tmax:200,step:1,unit:'px',show:ctMay('pat'),more:true,tip:'Distance between dots, crosses and lines. At 1080 — scales with the canvas'},
+  {note:'On a solid block, a colour too close to the block’s own swaps for one that reads on it.',more:true}]});
 const ANG={t:'Content animation',sum:L=>{ const A=L.hud.an; return [nameOf([['type','Type on'],['fade','Fade'],['cut','Cut']],A.inMode),+A.steps>1?A.steps+' steps':'',+A.delay?'+'+A.delay+'s':''].filter(Boolean).join(' · '); },f:[
   {p:'hud.an.inMode',t:'Appear',type:'seg',opts:[['type','Type / build'],['fade','Fade'],['cut','Cut']],tip:'Type / build: text types on, graphs and graphics draw on'},
   {p:'hud.an.cps',t:'Type speed',type:'range',min:10,max:240,step:1,unit:'/s',show:L=>L.hud.an.inMode==='type',tip:'Letters a second'},
@@ -13490,12 +13563,11 @@ const LG={
       {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,custom:{min:.5,max:60,step:.5,ph:'s'},tip:'Swap in new text every few seconds (it still loops)'},
       {btn:'newtext',t:'New text ↻',tip:'Same blocks, new words and numbers (T)'},
       {p:'hud.lift',t:'Lift',type:'range',min:0,max:100,tmax:200,step:1,unit:'',tip:'Lifts the text off its blocks towards the camera, as its own depth layer (turns on Scene › Depth). In a file per layer export it can be its own file'},
-      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,tmax:80,step:1,unit:'px',more:true,tip:'At 1080 — scales with the canvas'},
-      {p:'hud.color',t:'Colour',type:'seg',opts:[['auto','Auto'],['#EBF0FA','White'],['#121212','Black'],['#E6212F','Red'],['#A2AFB2','Slate']],more:true},
+      {note:'Colours and sizes of the text, graphics and icons: Colours & sizes, below.',more:true},
       {p:'hud.op',t:'Opacity',type:'range',min:5,max:100,step:1,unit:'%',more:true},
       {p:'hud.follow',t:'',type:'check',label:'Flickers with its block',more:true},
       ...FXF('hud',true,'Text flicker')]},
-    CTG(true),Object.assign({},ANG,{show:L=>!!L.hud.on}),IOG,
+    CTG(true),CSG(true),Object.assign({},ANG,{show:L=>!!L.hud.on}),IOG,
     LAYERG],
   cubes:[
     {t:'Cubes',sum:L=>nameOf(CUBE_MODES,L.cubes.mode)+' ×'+L.cubes.count,f:[
@@ -13539,11 +13611,9 @@ const LG={
       {p:'gap.timing',t:'Timing',type:'seg',opts:[['follow','With blocks'],['blink','Blink'],['on','Always on']],tip:'With blocks: comes and goes like the first block layer. Blink: each area on and off. Always on: stays (try Refresh)'},
       {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,custom:{min:.5,max:60,step:.5,ph:'s'},tip:'Swap in new text every few seconds (it still loops)'},
       {btn:'newtext',t:'New text ↻',tip:'Same places, new words and numbers (T)'},
-      {p:'gap.color',t:'Colour',type:'swatch',opts:COLS_TXT},
       {p:'gap.density',t:'Amount',type:'seg',opts:[['light','Light'],['medium','Medium'],['busy','Busy']],more:true},
-      {p:'gap.size',t:'Area size',type:'seg',opts:[['s','Small'],['m','Medium'],['l','Large']],more:true},
-      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,step:1,unit:'px',more:true}]},
-    CTG(false),ANG,
+      {p:'gap.size',t:'Area size',type:'seg',opts:[['s','Small'],['m','Medium'],['l','Large']],more:true}]},
+    CTG(false),CSG(false),ANG,
     {t:'Flicker & pulse',sum:L=>fxSum(L.hud)||'Steady',f:FXF('hud',false,'')},
     IOG,LAYERG],
   trans:[
@@ -13577,7 +13647,8 @@ function fieldHTML(f){
     (f.custom?`<input class="segc" type="text" inputmode="decimal" spellcheck="false" data-sc="${f.p}" placeholder="${esc(f.custom.ph||'#')}" title="Type any value (${f.custom.min}–${f.custom.max}), then Enter">`:'')+`</div>`;
   else if(f.type==='grid') c=`<div class="st-pgrid" data-p="${f.p}" style="grid-template-columns:repeat(${f.cols||4},minmax(0,1fr))">${f.opts.map(o=>`<button data-v="${esc(o[0])}" title="${esc(o[1])}">${esc(o[1])}</button>`).join('')}</div>`;
   else if(f.type==='pal') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}">${PALS[o[0]].slice(0,4).map(h=>`<i style="background:${h}"></i>`).join('')}</button>`).join('')}</div>`;
-  else if(f.type==='swatch') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}"${o[0]==='auto'?' class="auto"':''}><i${o[0]==='auto'?'':` style="background:${o[0]}"`}></i></button>`).join('')}</div>`;
+  else if(f.type==='swatch') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}"${o[0]==='auto'?' class="auto"':o[0]==='text'?' class="same"':''}>${o[0]==='text'?'<i>Aa</i>':`<i${o[0]==='auto'?'':` style="background:${o[0]}"`}></i>`}</button>`).join('')}`+
+    `<label class="st-swc" title="Any colour"><input type="color" data-swc="${f.p}"></label></div>`;
   else if(f.type==='num') c=`<div class="num"><button data-d="-1">−</button><input type="number" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><span class="unit">${esc(f.unit||'')}</span><button data-d="1">+</button></div>`;
   else if(f.type==='pair') c=`<div class="st-pair">${f.pair.map(p=>`<div class="num"><button data-d="-1">−</button><input type="number" data-p="${p}" min="${f.min}" max="${f.max}" step="${f.step}"><button data-d="1">+</button></div>`).join('<span>to</span>')}</div>`;
   else if(f.type==='range') c=`<div class="rv"><input type="range" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><input class="rvt" type="text" inputmode="decimal" spellcheck="false" data-rv="${f.p}" title="Type a value, then Enter"><span class="rvu">${esc(String(f.unit||'').trim())}</span></div>`;
@@ -13657,7 +13728,9 @@ function syncField(el,f,o,mk,def){
   const v=getP(o,f.p);
   if(f.type==='chips'){ const m=v||{}; $$(`[data-pc="${f.p}"] [data-k]`,el).forEach(b=>b.classList.toggle('on',!!m[b.dataset.k])); return mr; }
   if(f.type==='seg'||f.type==='grid'||f.type==='pal'||f.type==='swatch'){ const sv=String(v); let hit=false; $$(`[data-p="${f.p}"] [data-v]`,el).forEach(b=>{ const on=b.dataset.v===sv; if(on) hit=true; b.classList.toggle('on',on); });
-    if(f.custom){ const ci=el.querySelector(`[data-sc="${f.p}"]`); if(ci){ ci.classList.toggle('on',!hit); if(document.activeElement!==ci) ci.value=hit?'':fmtN(v); } } }
+    if(f.custom){ const ci=el.querySelector(`[data-sc="${f.p}"]`); if(ci){ ci.classList.toggle('on',!hit); if(document.activeElement!==ci) ci.value=hit?'':fmtN(v); } }
+    if(f.type==='swatch'){ const pi=el.querySelector(`[data-swc="${f.p}"]`); if(pi){ const hx=/^#[0-9a-f]{6}$/i.test(sv), own=!hit&&hx, lb=pi.parentElement;      // a colour of your own: the picker shows it
+        lb.classList.toggle('on',own); lb.style.background=own?sv:''; lb.title=own?'Your colour '+sv.toUpperCase()+' — click to change':'Any colour'; if(hx&&document.activeElement!==pi) pi.value=sv.toLowerCase(); } } }
   else { const inp=el.querySelector(`[data-p="${f.p}"]`); if(!inp) return mr;
     if(f.type==='range'){ const ti=inp.parentElement.querySelector('.rvt'); if(ti&&document.activeElement!==ti) ti.value=fmtN(v); }
     if(document.activeElement===inp) return mr; if(f.type==='check') inp.checked=!!v; else inp.value=v==null?'':v; }
@@ -13796,6 +13869,7 @@ function sideEvents(){ const side=$('#stSide');
       if(t.dataset.kf==='t'){ K.t=clamp(Math.round(v*M.fps)/N,0,(N-1)/N); K.d=Math.min(+K.d||0,Math.max(0,1-K.t-1/N)); T.t=Math.min(M.TL-1,Math.floor(T.t/N)*N+Math.round(K.t*N)); play(false); }
       else { K.d=clamp(Math.round(v*M.fps)/N,0,1-K.t); if(K.ease==='cut'&&K.d>0) K.ease='io'; }
       const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtT((t.dataset.kf==='t'?K.t:K.d)*sec); changed(); return; }
+    if(t.dataset.swc){ const c=ctxOf(t); if(c) setVal(c.o,t.dataset.swc,String(t.value).toUpperCase()); return; }
     if(!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p];
     if(f&&f.type==='range'){ setVal(c.o,p,typed(f,t.value,cur(c.o,p))); const ti=t.parentElement.querySelector('.rvt'); if(ti) ti.value=fmtN(cur(c.o,p)); } });
   side.addEventListener('change',e=>{ const t=e.target; if(!t.dataset) return;
