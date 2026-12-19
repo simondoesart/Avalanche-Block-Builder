@@ -29,6 +29,7 @@ The zip has the working tree. It leaves out the 1.1 GB `.git` history, so clone 
 | `src/1_head.html` | All HTML and CSS: panels, modals (build options `bldModal`, media picker `mPickM`, lock ask `lockAsk`, export `expModal`) and the media library UI. |
 | `src/0_mux.js` | `GBMux`: an MP4/MOV muxer for WebCodecs H.264 + AAC. `GBSvgCtx`: a fake canvas that records drawing calls into SVG (used for still SVG export). |
 | `src/3_app.js` | The whole app (~8k lines) inside `window.__gbMain`: engine, render, UI, export and payload. |
+| `src/4_studio.js` | The Studio tab (`window.__gbStudio`), with its own small scene engine. It borrows the Text HUD generator, file saving and toasts from `studioAPI()` in `3_app.js`. See "Studio" below. |
 | `src/2_host.jsx` | The ExtendScript AE builder (ES3, so no modern JS). Main function `GB_build(payload)`. Also media relink, file dialogs and save helpers. |
 | `build.sh` | Concatenates everything into `index.html` and `host.jsx`. |
 | `package.sh` | Builds the Mac and Windows zips (with fonts) into the project root and `downloads/`. |
@@ -82,6 +83,15 @@ Workflow each round: edit `src/`, run `bash build.sh`, test, bump the manifest v
   - **"Centre the column rules"** (`ruleCentring`, `EXP.shiftX`) nudges the frame sideways by up to half a rule gap so the margins from each edge to the nearest rule are equal.
   - In AE, exports are written to disk through node `fs` (`expSink`).
 - **File naming.** `projName()` / `projFile(kind, ext)` create auto-numbered names (`D.projName`, `D.saveN`). Saves go to the folder chosen in `saveDir()`.
+
+## Studio (`src/4_studio.js`)
+
+- **A look** is `{v:2, seed, canvas, sq, sym, lock:{sq,sym}, layers:[…]}`, with layers listed bottom first. A layer has a `type` (`blocks`, `cubes`, `grid`, `text` or `trans`) plus common fields: `on`, `lock`, `op`, `blend`, `offset` (% of the loop), `mirror` (`'scene'` or a mode), `sqm` (`'scene'`, `'h2'` = 2× bigger, `'x2'` = ½, `'x3'` = ⅓, or `'custom'` with its own `sq`), `seed` and `name`.
+- **`layerS(S, L)`** turns one layer into the older single-look shape (`walk`, `hud`, `gap`, `cubes`, `grid`, `trans`), so the schedule and draw functions work per layer. `model(S)` builds one cached sub-model per layer. Text layers keep clear of every visible blocks layer's rects, in pixels.
+- **Old looks** (v1, one of each thing) become a stack in `fromV1()`, keeping the old draw order and seed.
+- **Seamless loops.** Everything is periodic in the loop length N: speeds are whole laps, flicker and pulse (`act()`) use whole beats a loop, and HUD refresh splits the loop into whole segments.
+- **Side panel** is built from `SG` (scene groups) and `LG` (groups per layer type). A field with `more:true` sits under "More options". Field paths are relative to the layer.
+- **Testing:** `window.__gbStudioT` exposes `model`, `paint`, `randomize`, `norm`, `mkLayer`, `setLook`, `applyPreset` and more, for checks in a real browser.
 
 ## Testing (headless, node)
 

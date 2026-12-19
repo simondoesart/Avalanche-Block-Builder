@@ -594,8 +594,8 @@ body.nohelp .qm{display:none}
 .mtabs button[data-mode="studio"].on{background:var(--accent);color:#fff}
 body.studio #main,body.studio #layerTabs,body.studio #layerBar,body.studio #compChip,body.studio #btnUndo,body.studio #btnRedo,body.studio #btnHelp,body.studio #btnAI,body.studio #btnDefaults,body.studio #btnLib,body.studio #btnClear,body.studio #btnExportVidTop,body.studio #btnBuild,body.studio .top>.vsep{display:none!important}
 body:not(.studio) #studio{display:none!important}
-#studio{display:grid;grid-template-columns:304px minmax(0,1fr);min-height:0;height:100%;overflow:hidden}
-.st-side{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;min-height:0}
+#studio{display:grid;grid-template-columns:336px minmax(0,1fr);min-height:0;height:100%;overflow:hidden}
+.st-side{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;overflow-x:hidden;min-height:0}
 .st-sec{border-bottom:1px solid var(--line)}
 .st-sec-h{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 12px;cursor:pointer;min-height:38px}
 .st-sec-h .tt{flex:1;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -617,8 +617,8 @@ body:not(.studio) #studio{display:none!important}
 .st-f input[type=range]{width:100%;accent-color:var(--accent)}
 .st-f .rv{display:flex;align-items:center;gap:6px}.st-f .rv span{min-width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
 .st-f .num{height:26px}
-.st-pal{display:flex;gap:4px;flex-wrap:wrap}
-.st-pal button{width:26px;height:20px;border-radius:5px;border:1px solid var(--line2);cursor:pointer;padding:0;overflow:hidden;display:flex}
+.st-pal{display:flex;gap:3px;flex-wrap:wrap}
+.st-pal button{width:24px;height:20px;border-radius:5px;border:1px solid var(--line2);cursor:pointer;padding:0;overflow:hidden;display:flex}
 .st-pal button i{flex:1;display:block;height:100%}
 .st-pal button.on{outline:2px solid var(--text);outline-offset:1px}
 .st-pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
@@ -647,6 +647,78 @@ body:not(.studio) #studio{display:none!important}
 .st-var canvas{display:block}
 .st-var span{position:absolute;left:4px;bottom:3px;font-size:9.5px;color:#ddd;background:rgba(0,0,0,.6);padding:0 4px;border-radius:3px;pointer-events:none;max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #studio [hidden],#stExpModal [hidden]{display:none!important}
+/* studio side panel: scene groups, then a stack of layer cards, each of twirldown groups with a "More options" fold */
+.st-scene{border-bottom:1px solid var(--line)}
+.st-g{border-bottom:1px solid var(--line)}
+.st-gh{display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;cursor:pointer;min-height:34px;user-select:none}
+.st-gh .car{width:10px;color:var(--dim);transition:transform .12s;flex:none;display:flex;align-items:center;justify-content:center}
+.st-g.closed>.st-gh .car{transform:rotate(-90deg)}
+.st-gh .tt{font-size:11.5px;font-weight:600;color:var(--text);white-space:nowrap;flex:none}
+.st-scene .st-gh .tt{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650}
+.st-gh .gs{flex:1;min-width:0;text-align:right;color:var(--dim);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+.st-g:not(.closed)>.st-gh .gs{visibility:hidden}
+.st-gb{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:2px 12px 12px;min-width:0}
+.st-g.closed>.st-gb{display:none}
+.st-g.off>.st-gb{opacity:.45}
+.st-g.off>.st-gh .tt{color:var(--dim)}
+.st-lhead{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.st-lhead .tt{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;color:var(--text)}
+.st-lcount{font-size:10px;color:var(--muted);background:var(--field);border-radius:8px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.st-lhead .spacer{flex:1}
+.st-add{height:26px;font-size:11.5px;color:var(--text)!important;border-color:var(--line2)!important}
+.st-layers{display:flex;flex-direction:column;gap:6px;padding:8px}
+.st-layer{border:1px solid var(--line);border-radius:8px;background:var(--panel2);position:relative;min-width:0}
+.st-layer.open{border-color:var(--line2)}
+.st-layer.off .st-lname,.st-layer.off .st-dot{opacity:.4}
+.st-layer.dragging{opacity:.4}
+.st-layer.drop-above::before,.st-layer.drop-below::after{content:'';position:absolute;left:-1px;right:-1px;height:2px;background:var(--accent);z-index:2;border-radius:2px}
+.st-layer.drop-above::before{top:-5px}.st-layer.drop-below::after{bottom:-5px}
+.st-lh{display:flex;align-items:center;gap:5px;padding:5px 4px;cursor:pointer;min-height:40px;user-select:none;border-radius:8px}
+.st-lh:hover{background:rgba(255,255,255,.025)}
+.st-lh .car{width:10px;color:var(--dim);transition:transform .12s;flex:none;display:flex;align-items:center;justify-content:center}
+.st-layer:not(.open) .st-lh .car{transform:rotate(-90deg)}
+.st-eye{width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.st-eye:hover{color:var(--text);background:var(--field)}
+.st-layer.off .st-eye{color:var(--dim)}
+.st-dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.st-lname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.st-lname b{font-weight:600;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none;border-radius:3px}
+.st-lname b[contenteditable=true]{background:var(--field);box-shadow:0 0 0 1px var(--accent);padding:0 3px;cursor:text;text-overflow:clip;user-select:text}
+.st-lname i{font-style:normal;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-lb{border-top:1px solid var(--line)}
+.st-layer:not(.open) .st-lb{display:none}
+.st-lb .st-g{border-bottom:1px solid rgba(255,255,255,.045)}
+.st-lb .st-g:last-child{border-bottom:0}
+.st-lb .st-gh{min-height:31px;padding-left:10px}
+.st-lb .st-gb{padding:2px 10px 11px}
+.st-more{display:flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--dim);font:inherit;font-size:11px;cursor:pointer;padding:1px 0;justify-self:start}
+.st-more:hover{color:var(--text)}
+.st-more b{display:flex;transition:transform .12s;transform:rotate(-90deg)}
+.st-more.on b{transform:none}
+.st-mb{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:6px 0 2px 9px;border-left:2px solid var(--line);min-width:0}
+.st-f.stk{grid-template-columns:minmax(0,1fr);gap:4px}
+.st-f[hidden],.st-ck[hidden],.st-info[hidden]{display:none!important}
+.st-pair{display:flex;align-items:center;gap:6px;min-width:0}.st-pair .num{flex:1;height:26px}.st-pair>span{color:var(--dim);font-size:11px;flex:none}
+.st-txt{width:100%;height:26px;background:var(--field);border:1px solid var(--line);border-radius:7px;color:var(--text);font:inherit;padding:0 8px;outline:none;min-width:0}
+.st-txt:focus{border-color:var(--accent)}
+.st-info{white-space:normal!important;color:var(--dim);font-size:11px;line-height:1.4}
+.st-info:not(.note){color:var(--muted);font-variant-numeric:tabular-nums}
+.st-ck{font-size:11.5px}
+.st-fbtn{height:26px;font-size:11.5px;justify-self:start}
+.st-pal button.auto i{background:repeating-linear-gradient(45deg,#5a5a62 0 3px,#2a2a2f 3px 6px)}
+.st-empty{color:var(--dim);font-size:11.5px;padding:14px 6px;text-align:center}
+.st-hint{color:var(--dim);font-size:10.5px;padding:2px 14px 16px;line-height:1.45}
+.st-var.mix{border-style:dashed}
+.st-pop{position:fixed;z-index:1000;min-width:230px;max-width:290px;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;box-shadow:0 12px 32px rgba(0,0,0,.5);padding:4px;display:flex;flex-direction:column}
+.st-pop[hidden]{display:none}
+.st-pop-h{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:6px 8px 4px}
+.st-pop button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;border:0;background:transparent;color:var(--text);font:inherit;padding:6px 8px;border-radius:6px;cursor:pointer}
+.st-pop button:hover:not(:disabled){background:var(--hover)}
+.st-pop button:disabled{opacity:.35;cursor:default}
+.st-pop button b{font-weight:500;font-size:12px;grid-column:2}
+.st-pop button i{font-style:normal;font-size:10.5px;color:var(--dim);grid-column:2}
+.st-pop button .st-dot{grid-row:1/span 2;grid-column:1}
+.st-pop button.danger b{color:#ff6b74}
 .st-vars .lab{flex:none;color:var(--dim);font-size:10.5px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
@@ -1836,7 +1908,8 @@ body:not(.studio) #studio{display:none!important}
     <aside class="st-side" id="stSide"></aside>
     <div class="st-center">
       <div class="st-bar">
-        <button class="btn primary st-rand" id="stRand" title="New random look — locked sections stay as they are (R)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2.5"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg>Randomize <kbd>R</kbd></button>
+        <button class="btn primary st-rand" id="stRand" title="Same layers, new settings and layouts — locked layers and the square size stay (R)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2.5"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/></svg>Randomize <kbd>R</kbd></button>
+        <button class="btn" id="stMix" title="A new stack of layers — locked layers stay (M)">New mix <kbd>M</kbd></button>
         <button class="btn" id="stShuffle" title="Same settings, new layout (S)">Shuffle layout <kbd>S</kbd></button>
         <button class="btn icon ghost" id="stBack" title="Previous look (⌘Z)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>
         <button class="btn icon ghost" id="stFwd" title="Next look (⇧⌘Z)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg></button>
