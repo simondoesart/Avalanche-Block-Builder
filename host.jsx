@@ -432,11 +432,12 @@ function GB_fillText(comp,it){
   if(it.font){try{td.font=it.font;}catch(eF){}}
   td.fontSize=it.size; td.applyFill=true; td.fillColor=it.color; td.applyStroke=false;
   try{td.autoLeading=false; td.leading=it.leading;}catch(eL){}
-  td.justification=(it.align=="r")?ParagraphJustification.RIGHT_JUSTIFY:ParagraphJustification.LEFT_JUSTIFY;
+  td.justification=(it.align=="r")?ParagraphJustification.RIGHT_JUSTIFY:(it.align=="c")?ParagraphJustification.CENTER_JUSTIFY:ParagraphJustification.LEFT_JUSTIFY;
   p.setValue(td);
   var r=T.sourceRectAtTime(0,false);
-  GB_xf(T).property("ADBE Anchor Point").setValue([it.align=="r"?r.left+r.width:r.left, r.top]);
+  GB_xf(T).property("ADBE Anchor Point").setValue([it.align=="r"?r.left+r.width:it.align=="c"?r.left+r.width/2:r.left, r.top]);
   GB_xf(T).property("ADBE Position").setValue([it.x,it.y]);
+  if(it.op!=null&&it.op<100) GB_xf(T).property("ADBE Opacity").setValue(it.op);
   if(it.expr){try{p.expression=it.expr;}catch(eX){}}
   if(it.tk&&it.tk.length){ try{ var tms=[], tds=[], q; for(q=0;q<it.tk.length;q++){ var d2=p.value; d2.text=it.tk[q][1]; tms.push(it.tk[q][0]); tds.push(d2); }
       try{ p.setValuesAtTimes(tms,tds); }catch(eV){ for(q=0;q<tms.length;q++) p.setValueAtTime(tms[q],tds[q]); } }catch(eTk){} }

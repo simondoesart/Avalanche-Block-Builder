@@ -519,6 +519,8 @@ button.mini:hover{color:var(--text)}
 .chips button svg{width:16px;height:12px;flex:none}
 .chips button:hover{color:var(--text);border-color:var(--line2)}
 .chips button.on{border-color:var(--accent);color:var(--text);background:var(--accentA)}
+.chips .chipgrp{flex-basis:100%;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:5px 0 0;opacity:.8}
+.chips .chipgrp:first-child{margin-top:0}
 .xfx{border:1px solid var(--line);border-radius:8px;padding:8px 9px;display:grid;gap:8px}
 .xfx .group-h{margin:0;font-size:11px}
 .xfx .note{font-size:10.5px}
@@ -722,6 +724,8 @@ body:not(.studio) #studio{display:none!important}
 .st-chipset button{height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font:inherit;font-size:10.5px;cursor:pointer;white-space:nowrap}
 .st-chipset button:hover{color:var(--text)}
 .st-chipset button.on{background:#34343b;color:var(--text);border-color:var(--line2)}
+.st-chipset .st-chipsep{flex-basis:100%;font-style:normal;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:4px 0 1px;opacity:.85}
+.st-chipset .st-chipsep:first-child{margin-top:0}
 .st-chipset button.on::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px}
 .st-vars{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel);overflow-x:auto;align-items:center;min-height:0}
 .st-var{flex:none;border:1px solid var(--line);border-radius:7px;overflow:hidden;cursor:pointer;background:#000;position:relative;padding:0}
@@ -1287,7 +1291,8 @@ body:not(.studio) #studio{display:none!important}
               </div></details>
               <details class="sub cat" data-sub="fw-micro"><summary>Micrographics <span class="cnt" data-cnt="micro"></span><span class="catbtns"><button class="mini" data-all="micro" title="All on / all off">All</button><button class="mini dice" data-dice="micro" title="Random set of micrographics">🎲</button></span></summary><div class="subbody">
                 <div class="chips" id="chipMicro"></div>
-                <div class="note">Instrument-style graphics: dials, scopes, radar, orbits, dot-matrix numbers. They move while content is live (Animate › Live).</div>
+                <div class="field stack"><span class="lbl" title="The type that goes with the micrographics: labels, tick numbers, header bars and the readouts that follow the graphics">Type</span><div class="seg" data-seg="fill.microType"><button data-v="all">Labels + readouts</button><button data-v="read">Readouts only</button><button data-v="none">No type</button></div></div>
+                <div class="note">Instrument-style graphics with their own type: gauges, scopes, spark tables, spec sheets, timelines, radar, block chains. They move while content is live (Animate › Live), and their readouts move with them.</div>
               </div></details>
               <details class="sub cat" data-sub="fw-icons"><summary>Icons <span class="cnt" data-cnt="icons"></span><span class="catbtns"><button class="mini" data-all="icons" title="All on / all off">All</button><button class="mini dice" data-dice="icons" title="Random set of icons">🎲</button></span></summary><div class="subbody">
                 <div class="seg" data-seg="fill.iconLib"><button data-v="pixel">▦ Pixel · hard edge</button><button data-v="line">◯ Line</button></div>

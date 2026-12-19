@@ -49,13 +49,13 @@ const SIO_COLS=[['#121212','Black'],['#1F1F1F','Dark'],['#E6212F','Red'],['#EBF0
 const SPEEDS=[[.25,'¼×'],[.5,'½×'],[1,'1×'],[1.5,'1½×'],[2,'2×'],[3,'3×'],[4,'4×']];
 const EASE_O=[['io','Smooth'],['out','Out'],['in','In'],['lin','Linear'],['cut','Cut']];
 const LIST=API.lists||{FILL_MODULES:[],TXT:[],GRAPHS:[],MICROS:[],COMBOS:[],PATTERNS:[]};
-const CT_KINDS=[['text','Readouts','Key / values, logs, hashes, status lines, counters'],['graph','Graphs','Lines, bars, candles, waveforms, volume…'],['micro','Micrographics','Dials, scopes, radar, orbits, rulers, dot-matrix numbers…'],['combo','Stats & badges','Icon + big number, status badges, icon rows'],['icon','Icons','A pixel icon in open space'],['pat','Patterns','Dots, crosses, hatching in the space that’s left']];
+const CT_KINDS=[['text','Readouts','Key / values, logs, hashes, status lines, counters'],['graph','Graphs','Lines, bars, candles, waveforms, volume…'],['micro','Micrographics','Gauges, scopes, spark tables, spec sheets, timelines, radar, block chains… with their own type'],['combo','Stats & badges','Icon + big number, status badges, icon rows'],['icon','Icons','A pixel icon in open space'],['pat','Patterns','Dots, crosses, hatching in the space that’s left']];
 const onSet=(list,on)=>{ const o={}; list.forEach(x=>o[x[0]]=on.indexOf(x[0])>=0); return o; };
 const TXT_O=LIST.FILL_MODULES.filter(m=>LIST.TXT.indexOf(m[0])>=0);
 const CT_DEF={builder:false,kinds:{text:true,graph:true,micro:true,combo:true,icon:true,pat:false},
   mods:onSet(TXT_O,['kv','status','hashes','block','log','counter','barcode','phrase','mempool','validator','latency','progress','consensus']),
   graphs:onSet(LIST.GRAPHS,['line','area','bars','hist','candles','meter','network','wave']),
-  micros:onSet(LIST.MICROS,LIST.MICROS.map(m=>m[0]).filter(k=>k!=='globe')),
+  micros:onSet(LIST.MICROS,LIST.MICROS.map(m=>m[0]).filter(k=>k!=='globe')),mtype:'all',mirror:'flip',
   combos:onSet(LIST.COMBOS,['stat','badge','iconrow','labelgraph']),pats:onSet(LIST.PATTERNS,['dots','cross'])};
 const AN_DEF={inMode:'type',cps:69,buildDur:12,steps:0,stagger:4,delay:0,outMode:'typeoff',outDur:12,liveRate:6,count:true,scramble:true};
 
@@ -213,8 +213,8 @@ function schedBlocks(S,G,N,reg){
   let gid=0, lastCol=null;
   const colorOf=i=>{ if(pal.length===1) return pal[0]; let c=pal[Math.floor(hash(S.seed+11,i)*pal.length)]; if(c===lastCol) c=pal[(pal.indexOf(c)+1)%pal.length]; lastCol=c; return c; };
   const push=(b,i,tOn,dIn,tOff,dOut,col0)=>{ const col=col0||colorOf(i), fill=Wk.fill==='mix'?(hash(S.seed+5,i)<.62?'solid':'outline'):Wk.fill;
-    copies(S,G,b).forEach(cp=>{ const q=cell(G,cp.c,cp.r,b.w,b.h); if(q.x+q.w<=0||q.x>=G.W) return;
-      ev.push({q,c:cp.c,r:cp.r,w:b.w,h:b.h,dx:b.dx*cp.fx,dy:b.dy*cp.fy,col,fill,tOn,dIn,tOff,dOut,inS:Wk.appear,outS:Wk.exit,id:i+1}); }); };
+    copies(S,G,b).forEach((cp,ci)=>{ const q=cell(G,cp.c,cp.r,b.w,b.h); if(q.x+q.w<=0||q.x>=G.W) return;
+      ev.push({q,c:cp.c,r:cp.r,w:b.w,h:b.h,dx:b.dx*cp.fx,dy:b.dy*cp.fy,col,fill,tOn,dIn,tOff,dOut,inS:Wk.appear,outS:Wk.exit,id:i+1,fx:cp.fx,fy:cp.fy,cp:ci}); }); };
   if(cyc==='onoff'||cyc==='onlyon'){
     const L=N/K;
     lays.forEach((ls,k)=>{ const T0=k*L, lead=Math.max(1,L*.03), on=cyc==='onlyon'?L*Math.min(.7,pace*1.7):L*pace, off=L*pace;
@@ -256,7 +256,7 @@ function schedGaps(S,G,N,reg,bR,cyc,K){
     if(cyc==='on') times.push([-1e9,Infinity]);
     else if(cyc==='onoff'||cyc==='onlyon'){ const L=N/K; for(let k=0;k<K;k++){ const T0=k*L; times.push([T0+L*(.06+r()*.3),cyc==='onlyon'?Infinity:T0+L*(.72+r()*.18)]); } }
     else { const tOn=r()*N; times.push([tOn,tOn+N*(.45+r()*.25)]); }
-    copies(S,G,{c,r:rr,w,h}).forEach(cp=>{ const q=cell(G,cp.c,cp.r,w,h); times.forEach(tm=>out.push({q,c:cp.c,r:cp.r,w,h,id,tOn:tm[0],tOff:tm[1]})); });
+    copies(S,G,{c,r:rr,w,h}).forEach((cp,ci)=>{ const q=cell(G,cp.c,cp.r,w,h); times.forEach(tm=>out.push({q,c:cp.c,r:cp.r,w,h,id,tOn:tm[0],tOff:tm[1],fx:cp.fx,fy:cp.fy,cp:ci})); });
   }
   return out;
 }
@@ -672,7 +672,9 @@ function hudDraw(g,M,e,tt,alpha,gap,col){ const S=M.S, H=S.hud, o=hudO(M,gap,col
     if(n>1){ if(s0>base) base=s0; if(end==null||s1<end) end=s1; } }
   base+=dl; if(tt<base) return;
   if(!e.it) e.it={}; let it=e.it[j];
-  if(!it){ try{ it=API.hudItems({id:gap?900000+e.id*7:e.id,c:e.c,r:e.r,w:e.w,h:e.h,color:gap?col:(e.fill==='solid'?e.col:bgOf(S)),fillSeed:(S.seed%997)+(+H.seed||0)*1009+j*37},e.q,o); }catch(err){ it=[]; } e.it[j]=it; }
+  /* a mirrored copy: mirror where its content sits (the type still reads), keep it the same, or give it its own */
+  const mm=(H.ct&&H.ct.mirror)||'flip', ci=e.cp||0;
+  if(!it){ try{ it=API.hudItems({id:(gap?900000+e.id*7:e.id)+(mm==='own'&&ci?ci*100003:0),c:e.c,r:e.r,w:e.w,h:e.h,flipX:mm==='flip'&&e.fx<0,flipY:mm==='flip'&&e.fy<0,color:gap?col:(e.fill==='solid'?e.col:bgOf(S)),fillSeed:(S.seed%997)+(+H.seed||0)*1009+j*37},e.q,o); }catch(err){ it=[]; } e.it[j]=it; }
   if(it.length){ try{ API.drawHud(g,it,base,tt,alpha,end,o); }catch(err){ e.it[j]=[]; } } }
 function drawBlockEv(g,M,e,tt){
   const a=e.dIn>0?clamp((tt-e.tOn)/e.dIn,0,1):1, x=isFinite(e.tOff)?(e.dOut>0?clamp((tt-e.tOff)/e.dOut,0,1):(tt>=e.tOff?1:0)):0;
@@ -1064,10 +1066,13 @@ const IOG={t:'In & out',sum:L=>{ const I=L.io.in, O=L.io.out; return [I.p!=='non
   {p:'io.in.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],custom:{min:1,max:8,step:1,ph:'#'},show:L=>isChunk(L.io.in.p)||isChunk(L.io.out.p),more:true},
   {note:'In and out happen once, at the start and end of the timeline (not every loop). Scene › In & out can start from a solid colour.',more:true}]};
 const ctOn=k=>L=>!!(L.hud.ct&&!L.hud.ct.builder&&L.hud.ct.kinds[k]);
+const mirOn=L=>(L.mirror&&L.mirror!=='scene'?L.mirror:(ST&&ST.sym&&ST.sym.mode)||'none')!=='none';
 const ctSum=c=>!c?'':c.builder?'Builder look':CT_KINDS.filter(k=>c.kinds[k[0]]).map(k=>k[1]).join(' · ')||'Nothing';
 const CTG=(blocks)=>({t:'Content',show:blocks?L=>!!L.hud.on:null,sum:L=>ctSum(L.hud.ct),f:[
   {p:'hud.ct.kinds',t:'',type:'chips',opts:CT_KINDS,show:L=>!L.hud.ct.builder,tip:'What can appear'},
   {p:'hud.ct.micros',t:'Micro',type:'chips',opts:LIST.MICROS,show:ctOn('micro')},
+  {p:'hud.ct.mtype',t:'Micro type',type:'seg',opts:[['all','Labels + readouts'],['read','Readouts'],['none','None']],show:ctOn('micro'),tip:'The type that goes with the micrographics: labels, tick numbers, header bars, and the readouts that follow the graphics'},
+  {p:'hud.ct.mirror',t:'Mirrored copies',type:'seg',opts:[['flip','Mirror layout'],['same','Same'],['own','Own content']],show:L=>mirOn(L),tip:'When the scene or this layer mirrors: the copies mirror where things sit (type still reads), match the original, or each copy gets its own content'},
   {p:'hud.ct.graphs',t:'Graphs',type:'chips',opts:LIST.GRAPHS,show:ctOn('graph'),more:true},
   {p:'hud.ct.mods',t:'Readouts',type:'chips',opts:TXT_O,show:ctOn('text'),more:true},
   {p:'hud.ct.combos',t:'Stats',type:'chips',opts:LIST.COMBOS,show:ctOn('combo'),more:true},
@@ -1256,7 +1261,7 @@ function fieldHTML(f){
   else if(f.type==='range') c=`<div class="rv"><input type="range" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><input class="rvt" type="text" inputmode="decimal" spellcheck="false" data-rv="${f.p}" title="Type a value, then Enter"><span class="rvu">${esc(String(f.unit||'').trim())}</span></div>`;
   else if(f.type==='select') c=`<select class="msel" data-p="${f.p}">${f.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
   else if(f.type==='text') c=`<input class="st-txt" type="text" data-p="${f.p}" maxlength="40" spellcheck="false">`;
-  else if(f.type==='chips') c=`<div class="st-chipset" data-pc="${f.p}" title="Click to turn on or off · Alt-click: only this one">${f.opts.map(o=>`<button data-k="${esc(o[0])}"${o[2]?` title="${esc(o[2])}"`:''}>${esc(o[1])}</button>`).join('')}</div>`;
+  else if(f.type==='chips') c=`<div class="st-chipset" data-pc="${f.p}" title="Click to turn on or off · Alt-click: only this one">${f.opts.map((o,i)=>(o[3]&&(!i||f.opts[i-1][3]!==o[3])?`<i class="st-chipsep">${esc(o[3])}</i>`:'')+`<button data-k="${esc(o[0])}"${o[2]?` title="${esc(o[2])}"`:''}>${esc(o[1])}</button>`).join('')}</div>`;
   const stk=!f.t||f.type==='grid'||f.type==='chips'||(f.type==='seg'&&(f.opts.length+(f.custom?1:0)>4||f.opts.reduce((n,o)=>n+String(o[1]).length,0)+(f.custom?3:0)>22));
   return `<div class="st-f${stk?' stk':''}" data-row="${key}">${f.t?`<span class="lbl"${tip}>${MD(key)}${esc(f.t)}</span>`:`<i class="st-md abs" data-rst="${key}" title="Edited — click to put it back to the default"></i>`}${c}</div>`;
 }
