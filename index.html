@@ -616,6 +616,40 @@ body:not(.studio) #studio{display:none!important}
 .st-f .seg button{font-size:11px;padding:0 5px}
 .st-f input[type=range]{width:100%;accent-color:var(--accent)}
 .st-f .rv{display:flex;align-items:center;gap:6px}.st-f .rv span{min-width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+/* typed values: the last box of an option row, and the number by a slider */
+.seg .segc{flex:0 0 40px;width:40px;min-width:0;height:22px;border:1px dashed var(--line2);border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:11px;text-align:center;padding:0 3px;outline:none;font-variant-numeric:tabular-nums}
+.seg .segc::placeholder{color:var(--dim)}
+.seg .segc:hover{color:var(--text);border-color:var(--muted)}
+.seg .segc:focus{border-style:solid;border-color:var(--accent);color:var(--text);background:var(--panel2)}
+.seg .segc.on{border-style:solid;border-color:transparent;background:#3b3b42;color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.st-f .rv .rvt{flex:0 0 42px;width:42px;height:22px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:11px;text-align:right;padding:0 4px;outline:none;font-variant-numeric:tabular-nums;min-width:0}
+.st-f .rv .rvt:hover{border-color:var(--line2);color:var(--text)}
+.st-f .rv .rvt:focus{border-color:var(--accent);background:var(--field);color:var(--text);text-align:center}
+.st-f .rv .rvu{min-width:0;margin-left:-5px;font-size:10.5px;color:var(--dim)}
+.st-f .rv .rvu:empty{display:none}
+/* edited from the default: a dot by the name (click it to put the default back), a brighter name, an underline on the pick */
+.st-md{display:none}
+.st-f.mod,.st-ck.mod{position:relative}
+.st-f.mod>.lbl{color:var(--text)}
+.st-ck.mod{color:var(--text)}
+.st-f.mod .st-md,.st-ck.mod .st-md{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent2);margin:0 5px 0 0;vertical-align:1px;cursor:pointer;flex:none;position:relative;transition:transform .1s}
+.st-ck.mod .st-md{margin:5px 0 0 auto}
+.st-f.mod .st-md:hover,.st-ck.mod .st-md:hover{transform:scale(1.5);box-shadow:0 0 0 2px rgba(255,127,123,.25)}
+.st-f.mod .st-md.abs{position:absolute;right:-9px;top:50%;margin:-3px 0 0}
+.st-f.mod .seg button.on,.st-f.mod .seg .segc.on{box-shadow:inset 0 -2px 0 var(--accent2)}
+.st-f.mod .st-pgrid button.on{box-shadow:inset 0 -2px 0 var(--accent2)}
+.st-f.mod .rv .rvt{color:var(--accent2)}
+.st-f.mod input[type=range]{accent-color:var(--accent2)}
+.st-f.mod .num input,.st-f.mod .st-txt,.st-f.mod select{color:var(--accent2)}
+.st-gm{flex:none;height:16px;min-width:16px;padding:0 5px;border-radius:8px;border:1px solid rgba(255,127,123,.35);background:rgba(255,127,123,.08);color:var(--accent2);font:inherit;font-size:10px;line-height:14px;cursor:pointer;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:3px}
+.st-gm::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.st-gm:hover{background:rgba(255,127,123,.2);border-color:var(--accent2)}
+.st-gm:hover::before{content:'↺';width:auto;height:auto;background:none;font-size:10px;line-height:1}
+.st-gm[hidden]{display:none}
+.st-mm{font-style:normal;color:var(--accent2);font-size:10px;margin-left:4px}
+.st-mm::before{content:'· '}
+.st-mm[hidden]{display:none}
+.st-tlbar .seg .segc,#stxLoops .segc{height:20px}
 .st-f .num{height:26px}
 .st-pal{display:flex;gap:3px;flex-wrap:wrap}
 .st-pal button{width:24px;height:20px;border-radius:5px;border:1px solid var(--line2);cursor:pointer;padding:0;overflow:hidden;display:flex}
@@ -1979,7 +2013,7 @@ body:not(.studio) #studio{display:none!important}
           <span class="tc" id="stTc">0.00s</span>
           <button class="btn ghost st-kaddb" id="stAddKey" title="Add a change to the picked layer at the playhead, then set anything — it changes there (K)">◆ Add change <kbd>K</kbd></button>
           <span class="st-tlhint" id="stTlHint"></span>
-          <span class="lbl" title="How many times the loop plays on the timeline and in the export">Plays</span><div class="seg" id="stLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button></div>
+          <span class="lbl" title="How many times the loop plays on the timeline and in the export">Plays</span><div class="seg hasc" id="stLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button><input class="segc" type="text" inputmode="decimal" spellcheck="false" placeholder="#" title="Type any number of plays (1–12), then Enter"></div>
           <label class="check" title="Show a checkerboard where the background is clear"><input type="checkbox" id="stChecker" checked> Checker</label>
         </div>
         <div class="st-tlw" id="stTlWrap"><canvas id="stTlCv"></canvas></div>
@@ -1994,7 +2028,8 @@ body:not(.studio) #studio{display:none!important}
     <div style="display:grid;gap:11px;padding:14px 16px">
       <div class="field stack"><span class="lbl">Format</span><div class="seg" id="stxFmt"><button data-v="mov" title="QuickTime with transparency (PNG frames). Drops straight into After Effects or Premiere over other footage">MOV with alpha</button><button data-v="mp4" title="H.264 video. No transparency: a clear background comes out black">MP4</button><button data-v="png" title="The frame at the playhead, as a PNG">PNG frame</button></div></div>
       <div class="field2"><div class="field stack"><span class="lbl">Size</span><div class="seg" id="stxSize"><button data-v="1">100%</button><button data-v="0.5">50%</button><button data-v="0.25">25%</button></div></div>
-        <div class="field stack" id="stxLoopsF"><span class="lbl">Loops in the file</span><div class="seg" id="stxLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button></div></div></div>
+        <div class="field stack" id="stxLoopsF"><span class="lbl">Loops in the file</span><div class="seg hasc" id="stxLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button><input class="segc" type="text" inputmode="decimal" spellcheck="false" placeholder="#" title="Type any number of plays (1–12), then Enter"></div></div></div>
+      <div class="field stack" id="stxSplitF"><span class="lbl">Layers</span><div class="seg" id="stxSplit"><button data-v="all" title="Everything in one file">One file</button><button data-v="each" title="A file for each visible layer, all the same size and length, ready to stack in After Effects or Premiere">A file per layer</button><button data-v="hud" title="A file per layer, and Blocks layers split again: the blocks in one file, their HUD text in another">Per layer, HUD apart</button></div></div>
       <div class="note" id="stxInfo"></div>
       <div class="expbar" id="stxBar" hidden><div></div></div>
     </div>
@@ -11797,7 +11832,7 @@ function studioAPI(){
     hudItems:(vb,rect,o)=>swap(o,()=>fillItems(null,Object.assign({num:false},vb),rect,false)),
     drawHud:(g,items,base,tf,alpha,tEnd,o)=>swap(o,()=>drawFillItems(g,items,0,0,base,tf,alpha,tEnd)),
     hudReset:()=>{ looks.clear(); fillCache.clear(); fontCW={}; },
-    expSink, projFile, toast,
+    expSink, expSinkAt:inAE?sinkAtPath:null, projFile, toast,
     builderPause:()=>{ try{ if(U.playing) stopPlay(); }catch(e){} },
     builderShow:()=>{ try{ resize(); }catch(e){} }
   };
@@ -11841,14 +11876,16 @@ function expDraw(c,t,k,mbN){ const sv={sc:V.sc,ox:V.ox,oy:V.oy,cw:V.cw,ch:V.ch,d
 /* where the file goes: the browser downloads it; in After Effects you pick a place and it's written as it renders */
 async function expSink(name){
   if(inAE){ const sd=saveDir(), base=sd?(sd+'/'+projName()).replace(/"/g,''):null; if(base) await evalHost('(function(){var F=new Folder("'+base.replace(/\\/g,'/')+'");if(!F.exists)F.create();return "OK";})()');
-    const r=String(await evalHost('(function(){var f=new File('+(base?'"'+base.replace(/\\/g,'/')+'/'+name+'"':'Folder.myDocuments.fsName+"/'+name+'"')+').saveDlg("Save video");return f?"OK|"+f.fsName:"CANCEL";})()')); if(r.indexOf('OK|')!==0) return null; const path=r.slice(3);
+    const r=String(await evalHost('(function(){var f=new File('+(base?'"'+base.replace(/\\/g,'/')+'/'+name+'"':'Folder.myDocuments.fsName+"/'+name+'"')+').saveDlg("Save video");return f?"OK|"+f.fsName:"CANCEL";})()')); if(r.indexOf('OK|')!==0) return null; return sinkAtPath(r.slice(3)); }
+  const parts=[]; return {path:name,write:b=>parts.push(b),patch:(at,b)=>{ let off=0; for(const p of parts){ if(at<off+p.length){ p.set(b,at-off); return; } off+=p.length; } },
+    close:()=>{ const url=URL.createObjectURL(new Blob(parts,{type:({mov:'video/quicktime',mp4:'video/mp4',png:'image/png',svg:'image/svg+xml',txt:'text/plain'})[name.split('.').pop()]||'application/octet-stream'})); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }}; }
+/* in After Effects: a file at a known path (no save dialog), written with node fs, or through cep.fs when node is off */
+function sinkAtPath(path){
     const req=(window.cep_node&&window.cep_node.require)||window.require;
     if(req){ try{ const fs=req('fs'), Bf=(window.cep_node&&window.cep_node.Buffer)||req('buffer').Buffer, fd=fs.openSync(path,'w');
       return {path,write:b=>fs.writeSync(fd,Bf.from(b.buffer,b.byteOffset,b.byteLength)),patch:(at,b)=>fs.writeSync(fd,Bf.from(b.buffer,b.byteOffset,b.byteLength),0,b.byteLength,at),close:()=>fs.closeSync(fd)}; }catch(e){} }
     const parts=[]; return {path,write:b=>parts.push(b),patch:(at,b)=>{ let off=0; for(const p of parts){ if(at<off+p.length){ p.set(b,at-off); return; } off+=p.length; } },
       close:async()=>{ const blob=new Blob(parts), b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); const w=window.cep.fs.writeFile(path,b64,window.cep.encoding.Base64); if(w&&w.err) throw new Error('could not write the file (error '+w.err+')'); }}; }
-  const parts=[]; return {path:name,write:b=>parts.push(b),patch:(at,b)=>{ let off=0; for(const p of parts){ if(at<off+p.length){ p.set(b,at-off); return; } off+=p.length; } },
-    close:()=>{ const url=URL.createObjectURL(new Blob(parts,{type:({mov:'video/quicktime',mp4:'video/mp4',png:'image/png',svg:'image/svg+xml',txt:'text/plain'})[name.split('.').pop()]||'application/octet-stream'})); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }}; }
 /* centre the column rules: how far to slide everything sideways (in world px) so the gap between the frame edge and the first rule
    is the same on the left and right; also returns that margin and the rule spacing on screen */
 function ruleCentring(t){ const L=D.look; if(!L.rulesOn) return null; const G=geom(); let P=null; try{ P=withLayer('main',()=>animOn()?plan(geom()):null); }catch(e){}
@@ -12000,19 +12037,23 @@ const GRID_ANIMS=[['none','None'],['draw','Draw on'],['build','Build'],['scan','
 const PERG={pulse:1,flicker:1,blink:1,fade:1,twinkle:1};          // grid animations that act on each line / cross / dot / cell
 const LT={            // layer types and what each one holds (opacity, blend, time offset, mirror and squares are common)
   blocks:{name:'Blocks',c:'#E6212F',d:{walk:{pattern:'walk',bw:3,bh:1,mix:false,wMin:1,wMax:5,hMin:1,hMax:2,square:false,lines:1,dir:'ltr',cycle:'onoff',cycles:1,pace:36,order:'walk',appear:'wipe',exit:'wipe',exitOrder:'same',fill:'solid',color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false},
-    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
+    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,lift:0,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
   cubes:{name:'Cubes',c:'#FF7F7B',d:{cubes:{mode:'hop',count:14,size:2,scale:100,mix:false,style:'solid',motion:'smooth',speed:1,trail:0,tgap:1.5,spin:'none',depth:30,color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false}}},
   grid:{name:'Grid',c:'#A2AFB2',d:{grid:{style:'lines',color:'#3B484B',lw:1,mark:18,dot:4,round:false,cell:22,every:1,anim:'none',speed:1,amt:100,str:70,sync:false,hl:'auto'}}},
   text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
   trans:{name:'Transition',c:'#3176D3',d:{trans:{pattern:'wipeR',place:'through',len:70,cell:1,appear:'pop',color:'red'}}}
 };
-const LCOM={on:true,lock:false,op:100,blend:'normal',offset:0,speed:1,mirror:'scene',sqm:'scene',sq:{rows:14,gap:1,edge:'bleed'},keys:[],kback:true,io:{in:{p:'none',dur:.6,at:0,ap:'wipe',cell:1},out:{p:'none',dur:.6,at:0,ap:'wipe',cell:1}}};
+const LCOM={on:true,lock:false,op:100,blend:'normal',z:0,offset:0,speed:1,mirror:'scene',sqm:'scene',sq:{rows:14,gap:1,edge:'bleed'},keys:[],kback:true,io:{in:{p:'none',dur:.6,at:0,ap:'wipe',cell:1},out:{p:'none',dur:.6,at:0,ap:'wipe',cell:1}}};
+const LDEF={}; Object.keys(LT).forEach(k=>{ LDEF[k]=merge(clone(LCOM),clone(LT[k].d)); LDEF[k].type=k; });
 const SDEF={v:2,seed:7,
   canvas:{size:'1920x1080',w:1920,h:1080,dur:6,fps:30,bg:'none',loops:1},
   io:{in:{on:false,p:'wipeR',from:'#121212',dur:1},out:{on:false,p:'wipeR',to:'#121212',dur:1},cell:1,ap:'pop',stagger:0},
   sq:{by:'auto',rows:7,px:150,gap:1,edge:'bleed'},
   sym:{mode:'none'},
-  lock:{sq:true,sym:false},      // scene parts Randomize leaves alone (square size: locked until you unlock it)
+  /* depth: layers sit at their own distance (Layer › Depth), a camera moves past them. Flat: straight on, with parallax.
+     Tilted: the stack lies back and spreads out (an exploded view) */
+  depth:{on:false,view:'flat',tilt:50,spin:-30,cam:'none',amt:30,rate:1,persp:50,zoom:100,dof:0,focus:0,shadow:0,fill:true},
+  lock:{sq:true,sym:false,depth:true},      // scene parts Randomize leaves alone (square size, depth: locked until you unlock them)
   layers:null
 };
 let LIDN=0;
@@ -12040,7 +12081,7 @@ function norm(s){
   const o=clone(SDEF);
   if(s&&typeof s==='object'){ const ls=s.layers; merge(o,clone(Object.assign({},s,{layers:null}))); o.layers=Array.isArray(ls)?ls.filter(L=>L&&LT[L.type]).map(L=>mkLayer(L.type,L)):null; }
   if(!o.layers) o.layers=[mkLayer('grid',{},o.seed),mkLayer('blocks',{},o.seed)];
-  if(!o.lock) o.lock={sq:true,sym:false};
+  if(!o.lock) o.lock={sq:true,sym:false,depth:true};
   nameLayers(o.layers); return o; }
 /* what the engine sees for one layer: the scene's canvas, the scene's squares (or the layer's own), a mirror, and the layer's settings */
 function layerS(S,L,firstB){
@@ -12132,7 +12173,7 @@ function genLine(S,G,r,reg,li,nl){
 /* when each block comes and goes, for the chosen loop style. Times are frames and may run past the loop end
    (stream / blink): those are drawn wrapped, so the loop is seamless */
 function schedBlocks(S,G,N,reg){
-  const Wk=S.walk, cyc=Wk.cycle, K=cyc==='onlyon'?1:clamp(Math.round(Wk.cycles)||1,1,8), one=Wk.pattern==='scatter'||Wk.pattern==='bars', nl=one?1:clamp(Math.round(Wk.lines)||1,1,3);
+  const Wk=S.walk, cyc=Wk.cycle, K=cyc==='onlyon'?1:clamp(Math.round(Wk.cycles)||1,1,24), one=Wk.pattern==='scatter'||Wk.pattern==='bars', nl=one?1:clamp(Math.round(Wk.lines)||1,1,3);
   const pal=PALS[Wk.color]||PALS.red, pace=clamp(+Wk.pace||36,10,46)/100, ev=[];
   const lays=[]; for(let k=0;k<(cyc==='flicker'?1:K);k++){ const ls=[]; for(let l=0;l<nl;l++){ let seq=genLine(S,G,rng(S.seed*31+k*977+l*131+7),reg,l,nl);
       if(Wk.dir==='rtl'){ seq=seq.reverse(); seq.forEach(b=>{ b.dx=-b.dx; b.dy=b.dy; }); } ls.push(seq); } lays.push(ls); }
@@ -12231,7 +12272,7 @@ function schedCubes(S,G,N,reg){
     else out.push({mode:'grow',col,x:rnd(nx0,half),y:rnd(0,hY),ph:sync?0:r()});
   }
   out.forEach((c,i)=>{ c.k=Cb.mix?[1,.72,.5,.34][Math.floor(hash(S.seed+i*7,61)*4)]:1; c.sd=hash(S.seed+i*3,71)<.5?1:-1; });
-  return {q,sz,off,nx0,nx1,ny,sp:clamp(Math.round(+Cb.speed)||1,1,6),cubes:out};
+  return {q,sz,off,nx0,nx1,ny,sp:clamp(Math.round(+Cb.speed)||1,1,16),cubes:out};
 }
 function cubePos(C,c,t,N,steps){
   const u=t/N*(C.sp||1), TAU=2*Math.PI;
@@ -12299,7 +12340,7 @@ const BLENDS={normal:'source-over',add:'lighter',screen:'screen',multiply:'multi
 function buildLM(S,L,ctx){ const LS=layerS(S,L,ctx.firstB), LG=geo(LS), reg=region(LS,LG), N=ctx.N; let blocks=[], gaps=[], cubes=null, trans=null, wrap=true;
   if(L.type==='blocks'){ blocks=schedBlocks(LS,LG,N,reg); wrap=LS.walk.cycle!=='onlyon'; }
   else if(L.type==='text'){ const fB=ctx.firstB, tm=LS.gap.timing||'follow', fw=tm==='follow'&&fB?fB.walk:null, cyc=tm==='on'?'on':fw?fw.cycle:'flicker';
-    gaps=schedGaps(LS,LG,N,reg,ctx.bR,cyc,cyc==='onoff'?clamp(Math.round(fw.cycles)||1,1,8):1); wrap=cyc!=='onlyon'; }
+    gaps=schedGaps(LS,LG,N,reg,ctx.bR,cyc,cyc==='onoff'?clamp(Math.round(fw.cycles)||1,1,24):1); wrap=cyc!=='onlyon'; }
   else if(L.type==='cubes') cubes=schedCubes(LS,LG,N,reg);
   else if(L.type==='trans') trans=schedTrans(LS,LG,N);
   return {type:L.type,S:LS,G:LG,N,fps:ctx.fps,blocks,gaps,cubes,trans,wrap}; }
@@ -12308,7 +12349,7 @@ function buildLM(S,L,ctx){ const LS=layerS(S,L,ctx.firstB), LG=geo(LS), reg=regi
    tweens; anything that changes the layout (pattern, size, seed, content…) crossfades or cuts between two layouts.
    "Start again" restarts the layer's animation at the change. */
 const KNOKEY=/^(name|offset|io\.|lock|on$|kback)/;
-const KDRAW=/^(op|blend|speed|hud\.(op|fx|fxAmt|fxRate|fxSync|follow)|walk\.(fx|fxAmt|fxRate|fxSync)|grid\.[a-zA-Z]+|cubes\.(fx|fxAmt|fxRate|fxSync|style|depth|spin|trail|tgap|motion)|gap\.color)$/;
+const KDRAW=/^(op|blend|speed|z|hud\.(op|fx|fxAmt|fxRate|fxSync|follow|lift)|walk\.(fx|fxAmt|fxRate|fxSync)|grid\.[a-zA-Z]+|cubes\.(fx|fxAmt|fxRate|fxSync|style|depth|spin|trail|tgap|motion)|gap\.color)$/;
 const KSKIP={keys:1,id:1,name:1,lock:1,on:1,io:1,kback:1,type:1};
 const NOLERP=/(^grid\.speed|fxRate|^grid\.every)$/;      // rates and counts crossfade: tweening a rate would race the animation through its cycle
 const EASES={io:E.io,out:E.out,in:E.in,lin:u=>u,cut:u=>u};
@@ -12345,7 +12386,7 @@ function tauAt(o,t){ if(!o.tau) return t; const R=o.tauR, a=o.tau, n=a.length-1,
 function model(S0){
   const k=JSON.stringify(S0,(kk,v)=>kk==='name'||kk==='lock'?undefined:v);
   let M=MCACHE.get(k); if(M) return M;
-  const S=clone(S0), G=geo(S), fps=clamp(Math.round(S.canvas.fps)||30,1,120), N=Math.max(2,Math.round(clamp(+S.canvas.dur||6,.2,600)*fps)), loops=clamp(Math.round(+S.canvas.loops)||1,1,8);
+  const S=clone(S0), G=geo(S), fps=clamp(Math.round(S.canvas.fps)||30,1,120), N=Math.max(2,Math.round(clamp(+S.canvas.dur||6,.2,600)*fps)), loops=clamp(Math.round(+S.canvas.loops)||1,1,12);
   const firstB=S.layers.find(L=>L.type==='blocks'&&L.on), ctx={firstB,bR:[],N,fps}, layers=S.layers.map(L=>({L}));
   layers.forEach(o=>{ if(o.L.type!=='blocks') return; o.M=buildLM(S,o.L,ctx);
     if(o.L.on){ const seen={}; o.M.blocks.forEach(e=>{ const kk=Math.round(e.q.x)+','+Math.round(e.q.y)+','+Math.round(e.q.w)+','+Math.round(e.q.h); if(!seen[kk]){ seen[kk]=1; ctx.bR.push(e.q); } }); } });
@@ -12384,7 +12425,7 @@ function layerIO(M,o,t){ const L=o.L, IO=L.io||{}, fps=M.fps, sc=M.S.io||{}, I=I
     if(P==='fade'){ a*=inn?E.io(p):1-E.io(p); return; }
     if(P==='flicker'){ a*=hash((o.rank+1)*977+Math.floor(t/2),13)<(inn?p:1-p)?1:0; return; }
     const [dx,dy]=wipeDir(P), ap=w.ap==='fade'||!w.ap?'pop':w.ap;
-    clip=ioRects(chunkSet(M.G,P,clamp(Math.round(+w.cell)||1,1,4),M.S.seed+(o.rank|0)*7),M.G,p,ap,dx,dy,inn?'reveal-in':'reveal-out'); };
+    clip=ioRects(chunkSet(M.G,P,clamp(Math.round(+w.cell)||1,1,8),M.S.seed+(o.rank|0)*7),M.G,p,ap,dx,dy,inn?'reveal-in':'reveal-out'); };
   const wi=I.p&&I.p!=='none'?I:st>0?{p:'fade',dur:.5}:null, wo=O.p&&O.p!=='none'?O:so>0?{p:'fade',dur:.5}:null;
   if(wi){ const s0=((+I.at||0)+st*(o.rank|0))*fps, len=ioLen(wi,fps); if(t<s0) return {a:0}; if(t<s0+len) run(wi,(t-s0)/len,true); }
   if(wo){ const e1=M.TL-((+O.at||0)+so*(o.rankTop|0))*fps, len=ioLen(wo,fps); if(t>=e1) return {a:0}; if(t>e1-len&&!clip) run(wo,(t-(e1-len))/len,false); }
@@ -12393,7 +12434,7 @@ function sceneIO(M,t){ const sc=M.S.io||{}, fps=M.fps, G=M.G, r={};
   const run=(w,p,inn)=>{ const P=w.p||'fade', col=inn?w.from:w.to, clr=col==='clear';
     if(P==='cut') return;
     if(P==='fade'){ const v=inn?E.io(p):1-E.io(p); if(clr) r.alpha=v; else { r.solid=col; r.solidA=1-v; } return; }
-    const [dx,dy]=wipeDir(P), ap=sc.ap||'pop', ch=chunkSet(G,P,clamp(Math.round(+sc.cell)||1,1,4),M.S.seed);
+    const [dx,dy]=wipeDir(P), ap=sc.ap||'pop', ch=chunkSet(G,P,clamp(Math.round(+sc.cell)||1,1,8),M.S.seed);
     if(clr) r.clip=ioRects(ch,G,p,ap==='fade'?'pop':ap,dx,dy,inn?'reveal-in':'reveal-out');
     else { r.cover=ioRects(ch,G,p,ap,dx,dy,inn?'cover-in':'cover-out'); r.color=col; } };
   const I=sc.in, O=sc.out;
@@ -12427,27 +12468,100 @@ function act(fx,amt,rate,id,t,N,px,sync){
   } }
 function drawM(g,m,tl){ try{ if(m.type==='grid') drawGrid(g,m,tl); else if(m.type==='text'){ if(m.gaps.length) drawGaps(g,m,tl); }
   else if(m.type==='cubes'){ if(m.cubes) drawCubes(g,m,tl); } else if(m.type==='blocks') drawBlocks(g,m,tl); else if(m.trans) drawTrans(g,m,tl); }catch(e){ console.error(e); } }
-function paintLayer(g,M,o,t){ const L=o.L; if(!L.on||!o.M) return; const N=M.N, a0=g.globalAlpha;
+/* PART: while a Blocks layer draws in two passes, 'fill' draws just its blocks and 'hud' just their text */
+let PART=null;
+function paintLayer(g,M,o,t,P){ const L=o.L; if(!L.on||!o.M) return; const N=M.N;
   const io=layerIO(M,o,t); if(io.a<=.002) return;
   const s=kState(o,mod(t,N)/N), tA=tauAt(o,t), loop0=Math.floor(t/N)*N, off=(+L.offset||0)/100*N;
   const ltOf=st=>st.toff==null?tA-off:tA-tauAt(o,loop0+st.toff);
-  g.save(); if(io.clip){ g.beginPath(); io.clip.forEach(r=>g.rect(r.x,r.y,Math.max(0,r.w),Math.max(0,r.h))); g.clip(); }
-  const one=(m,Ls,lt,w)=>{ const a=clamp(Ls.op==null?100:+Ls.op,0,100)/100*w*io.a; if(a<=.002) return; g.globalAlpha=a0*a; g.globalCompositeOperation=BLENDS[Ls.blend]||'source-over'; drawM(g,m,m.wrap?mod(lt,N):lt); };
-  if(!s.B) one(viewOf(M,o,s.A),s.A.L,ltOf(s.A),1);
-  else if(s.B.lerp&&s.A.toff===s.B.toff){ const m=lerpView(M,o,s.A,s.B,s.k); one(m,m.Lx,ltOf(s.A),1); }
-  else { one(viewOf(M,o,s.A),s.A.L,ltOf(s.A),1-s.k); one(viewOf(M,o,s.B),s.B.L,ltOf(s.B),s.k); }
-  g.restore(); g.globalAlpha=a0; }
-function paint(g,M,t){
-  const S=M.S, G=M.G, a0=g.globalAlpha, sc=sceneIO(M,t);
+  /* flat: drawn into a layer of its own (for blur or a shadow), so the layer's blend is used when that is put down */
+  const body=(gg,flat)=>{ const a0=gg.globalAlpha; gg.save(); if(io.clip){ gg.beginPath(); io.clip.forEach(r=>gg.rect(r.x,r.y,Math.max(0,r.w),Math.max(0,r.h))); gg.clip(); }
+    const one=(m,Ls,lt,w)=>{ const a=clamp(Ls.op==null?100:+Ls.op,0,100)/100*w*io.a; if(a<=.002) return; gg.globalAlpha=a0*a; gg.globalCompositeOperation=flat?'source-over':BLENDS[Ls.blend]||'source-over'; drawM(gg,m,m.wrap?mod(lt,N):lt); };
+    if(!s.B) one(viewOf(M,o,s.A),s.A.L,ltOf(s.A),1);
+    else if(s.B.lerp&&s.A.toff===s.B.toff){ const m=lerpView(M,o,s.A,s.B,s.k); one(m,m.Lx,ltOf(s.A),1); }
+    else { one(viewOf(M,o,s.A),s.A.L,ltOf(s.A),1-s.k); one(viewOf(M,o,s.B),s.B.L,ltOf(s.B),s.k); }
+    gg.restore(); gg.globalAlpha=a0; };
+  PART=P&&P.part||null;
+  try{ if(P&&P.D) depthDraw(g,P,body,BLENDS[(s.B&&s.k>.5?s.B:s.A).L.blend]||'source-over'); else body(g,false); } finally{ PART=null; } }
+/* a value of a layer at time t, eased between its changes */
+function keyedAt(o,M,t,p,d){ const s=kState(o,mod(t,M.N)/M.N), a=+getP(s.A.L,p)||d||0; if(!s.B) return a; const b=+getP(s.B.L,p)||d||0; return a+(b-a)*s.k; }
+/* what gets drawn, back to front: a layer (or a Blocks layer's blocks, then its text) at its depth. only: just one of them (a file per layer) */
+function passes(M,t,D,only){ const out=[];
+  M.layers.forEach((o,i)=>{ const L=o.L; if(!L.on||!o.M) return; if(only&&only.id!==L.id) return;
+    const z=D?keyedAt(o,M,t,'z'):0, two=L.type==='blocks'&&L.hud&&L.hud.on&&(only&&only.part||D&&keyedAt(o,M,t,'hud.lift')>.01), want=pt=>!only||!only.part||only.part===pt;
+    if(two){ const lift=D?keyedAt(o,M,t,'hud.lift'):0; if(want('fill')) out.push({o,i,z,part:'fill'}); if(want('hud')) out.push({o,i:i+.5,z:z-lift,part:'hud',lift}); }
+    else out.push({o,i,z,part:null}); });
+  if(D) out.sort((a,b)=>b.z-a.z||a.i-b.i);        // far first
+  return out; }
+function paint(g,M,t,only){
+  const S=M.S, G=M.G, a0=g.globalAlpha, sc=sceneIO(M,t), D=depthOn(S)?depthFrame(M,t):null, PS=passes(M,t,D,only);
   g.save();
   if(sc.clip){ g.beginPath(); sc.clip.forEach(r=>g.rect(r.x,r.y,Math.max(0,r.w),Math.max(0,r.h))); g.clip(); }
   if(sc.alpha!=null) g.globalAlpha=a0*sc.alpha;
-  if(S.canvas.bg!=='none'){ g.fillStyle=S.canvas.bg; g.fillRect(0,0,G.W,G.H); }
-  const a1=g.globalAlpha; M.layers.forEach(o=>{ g.globalAlpha=a1; paintLayer(g,M,o,t); });
+  if(S.canvas.bg!=='none'&&!only){ g.fillStyle=S.canvas.bg; g.fillRect(0,0,G.W,G.H); }
+  const a1=g.globalAlpha; PS.forEach((P,j)=>{ g.globalAlpha=a1; if(D){ P.D=D; depthPass(M,D,P,j>0?PS[j-1]:null); } paintLayer(g,M,P.o,t,P); });
   g.restore(); g.globalAlpha=a0; g.globalCompositeOperation='source-over';
-  if(sc.solid&&sc.solidA>.002){ g.globalAlpha=a0*sc.solidA; g.fillStyle=sc.solid; g.fillRect(0,0,G.W,G.H); }
-  if(sc.cover){ g.fillStyle=sc.color; sc.cover.forEach(r=>{ g.globalAlpha=a0*(r.a==null?1:r.a); g.fillRect(r.x,r.y,r.w,r.h); }); }
+  if(!only){
+    if(sc.solid&&sc.solidA>.002){ g.globalAlpha=a0*sc.solidA; g.fillStyle=sc.solid; g.fillRect(0,0,G.W,G.H); }
+    if(sc.cover){ g.fillStyle=sc.color; sc.cover.forEach(r=>{ g.globalAlpha=a0*(r.a==null?1:r.a); g.fillRect(r.x,r.y,r.w,r.h); }); } }
   g.globalAlpha=a0; }
+
+/* ------------------------------------------------------------------ depth. z: -100 (near) … 100 (far), in units of 0.6 × the frame height.
+   The camera's drift, sway, orbit and breathe go round whole times a loop (so it still loops); push, pull and pan run once over the timeline */
+const depthOn=S=>!!(S.depth&&S.depth.on);
+const ZU=G=>.006*G.H;
+const CAMS=[['none','Still'],['drift','Drift'],['sway','Sway'],['orbit','Orbit'],['breathe','Breathe'],['push','Push in'],['pull','Pull out'],['pan','Pan']];
+const CAM_ONCE={push:1,pull:1,pan:1};
+function camAt(M,t){ const Dp=M.S.depth, G=M.G, A=clamp(+Dp.amt||0,0,100)/100, mv=A*.08*Math.hypot(G.W,G.H), R=clamp(Math.round(+Dp.rate)||1,1,16);
+  const u=mod(t,M.N)/M.N, v=clamp(t/Math.max(1,M.TL-1),0,1), TAU=2*Math.PI, c={x:0,y:0,z:0,rot:0,zm:1,mv:0,my:0};
+  switch(Dp.cam){
+    case 'drift': c.x=mv*Math.sin(TAU*R*u); c.y=.5*mv*Math.sin(TAU*2*R*u+1.1); c.mv=mv; c.my=.5*mv; break;
+    case 'sway': c.x=mv*Math.sin(TAU*R*u); c.mv=mv; break;
+    case 'orbit': c.x=mv*Math.sin(TAU*R*u); c.y=.6*mv*Math.cos(TAU*R*u); c.rot=TAU*R*u; c.mv=mv; c.my=.6*mv; break;
+    case 'breathe': { const e=.5-.5*Math.cos(TAU*R*u); c.z=e*A*.35; c.zm=1+.2*A*e; break; }
+    case 'push': { const e=E.io(v); c.z=e*A*.6; c.zm=1+.5*A*e; break; }
+    case 'pull': { const e=1-E.io(v); c.z=e*A*.6; c.zm=1+.5*A*e; break; }
+    case 'pan': c.x=1.5*mv*(2*v-1); c.mv=1.5*mv; break; }
+  return c; }
+/* the range of depths in the look (changes included), so the tilted view frames all of it */
+function zRange(M){ if(M.zr) return M.zr; let lo=0, hi=0;
+  M.layers.forEach(o=>{ const L=o.L; if(!L.on) return; const zs=[+L.z||0], ls=[L.hud&&L.hud.on?+L.hud.lift||0:0];
+    (L.keys||[]).forEach(K=>{ if(K.set.z!=null) zs.push(+K.set.z||0); if(K.set['hud.lift']!=null) ls.push(+K.set['hud.lift']||0); });
+    const lm=Math.max.apply(null,ls); zs.forEach(z=>{ lo=Math.min(lo,z-lm); hi=Math.max(hi,z); }); });
+  return M.zr={lo,hi}; }
+function depthFrame(M,t){ const S=M.S, Dp=S.depth, G=M.G, W=G.W, H=G.H, cam=camAt(M,t), zr=zRange(M), zm=clamp(+Dp.zoom||100,10,400)/100;
+  const D={view:Dp.view==='tilt'?'tilt':'flat',cam,W,H,zm,u:ZU(G)*(Dp.view==='tilt'?.55:1),fill:Dp.fill!==false,dof:clamp(+Dp.dof||0,0,100)/100,focus:+Dp.focus||0,sh:clamp(+Dp.shadow||0,0,100)/100};
+  D.f=H*(.8+4*(1-clamp(+Dp.persp||0,0,100)/100));
+  if(D.view==='tilt'){ const T=clamp(+Dp.tilt||0,0,85)*Math.PI/180, sp=(+Dp.spin||0)*Math.PI/180, orb=Dp.cam==='orbit';
+    D.sinT=Math.sin(T); D.cosT=Math.cos(T); D.spin=sp+(orb?cam.rot:0);
+    const bw=orb?Math.hypot(W,H):Math.abs(W*Math.cos(sp))+Math.abs(H*Math.sin(sp)), bh0=orb?Math.hypot(W,H):Math.abs(W*Math.sin(sp))+Math.abs(H*Math.cos(sp));
+    const span=(zr.hi-zr.lo)*D.u*D.sinT; D.Z=.94*Math.min(W/bw,H/(bh0*D.cosT+span)); D.zc=(zr.lo+zr.hi)/2*D.u; }
+  return D; }
+/* where one pass sits: its transform, its blur (depth of field) and its shadow on what is under it */
+function depthPass(M,D,P,below){ const W=D.W, H=D.H, zk=P.z*D.u, cam=D.cam; let k=1;
+  if(D.view==='flat'){ const f=D.f, zz=Math.max(zk-cam.z*f,-.75*f), pr=f/(f+zz), pr0=f/Math.max(.25*f,f+zk), base=D.fill?(f+zk)/f:1;
+    const ov=D.fill&&(cam.mv||cam.my)?1+2*Math.max(cam.mv/W,cam.my/H)*pr0*1.04:1, s=pr*base*D.zm*ov, tx=-cam.x*pr*D.zm, ty=-cam.y*pr*D.zm; k=s;
+    P.apply=g=>{ g.translate(W/2+tx,H/2+ty); g.scale(s,s); g.translate(-W/2,-H/2); }; }
+  else { const Z=D.Z*D.zm*cam.zm; k=Z;
+    P.apply=g=>{ g.translate(W/2+cam.x,H/2+cam.y); g.scale(Z,Z); g.translate(0,(zk-D.zc)*D.sinT); g.scale(1,D.cosT); g.rotate(D.spin); g.translate(-W/2,-H/2); }; }
+  P.blur=D.dof>0?Math.min(.03*H,D.dof*Math.abs(P.z-D.focus)/100*.012*H):0;
+  P.shadow=null; if(D.sh>0&&(below||P.part==='hud')){ const gap=P.part==='hud'?P.lift||0:below?Math.max(0,below.z-P.z):0, d=D.sh*.012*Math.min(W,H)*(1+gap/40)*(D.view==='tilt'?D.Z:1);
+    P.shadow={x:D.view==='tilt'?0:d*.35,y:d,b:d*1.3,c:`rgba(0,0,0,${(.35+.4*D.sh).toFixed(3)})`}; }
+  return P; }
+const DPOOL={c:null};
+let CANFILTER=null;
+function canFilter(g){ if(CANFILTER==null){ try{ const f0=g.filter; g.filter='blur(1px)'; CANFILTER=g.filter==='blur(1px)'; g.filter=f0||'none'; }catch(e){ CANFILTER=false; } } return CANFILTER; }
+function depthDraw(g,P,body,blend){ const fx=(P.blur>.05&&canFilter(g))||!!P.shadow;
+  if(!fx){ g.save(); P.apply(g); body(g,false); g.restore(); return; }
+  const cv=g.canvas; let oc=DPOOL.c; if(!oc){ oc=DPOOL.c=document.createElement('canvas'); }
+  if(oc.width!==cv.width||oc.height!==cv.height){ oc.width=cv.width; oc.height=cv.height; }
+  const og=oc.getContext('2d'), T=g.getTransform(), k0=Math.hypot(T.a,T.b)||1;
+  og.setTransform(1,0,0,1,0,0); og.clearRect(0,0,oc.width,oc.height); og.globalAlpha=1; og.globalCompositeOperation='source-over';
+  og.setTransform(T); P.apply(og); body(og,true); og.setTransform(1,0,0,1,0,0);
+  g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation=blend;
+  if(P.blur>.05&&canFilter(g)) g.filter=`blur(${(P.blur*k0).toFixed(2)}px)`;
+  if(P.shadow){ g.shadowColor=P.shadow.c; g.shadowBlur=P.shadow.b*k0; g.shadowOffsetX=P.shadow.x*k0; g.shadowOffsetY=P.shadow.y*k0; }
+  g.drawImage(oc,0,0); g.restore(); }
 /* how busy a layer is over the timeline (0..1), for its row in the timeline */
 function activity(M,o){ if(o.act) return o.act; const n=180, out=new Float32Array(n), m=o.M, N=M.N, off=(+o.L.offset||0)/100*N; let mx=0;
   for(let i=0;i<n;i++){ const t=(i+.5)/n*M.TL, l0=tauAt(o,t)-off, tl=m.wrap?mod(l0,N):l0, ks=m.wrap?[0,1,-1]:[0]; let v=0;
@@ -12458,8 +12572,8 @@ function activity(M,o){ if(o.act) return o.act; const n=180, out=new Float32Arra
     out[i]=v; mx=Math.max(mx,v); }
   if(mx>0) for(let i=0;i<n;i++) out[i]/=mx; o.act=out; return out; }
 function drawGrid(g,M,t){
-  const S=M.S, Gd=S.grid, G=M.G, N=M.N, u=t/N, sp=clamp(Math.round(+Gd.speed)||1,1,8), us=u*sp, a0=g.globalAlpha;
-  const an=Gd.anim||'none', st=Gd.style||'lines', lw=Math.max(1,(+Gd.lw||1)*G.k), col=Gd.color||'#3B484B', hl=Gd.hl&&Gd.hl!=='auto'?Gd.hl:shade(col,.45), ev=clamp(Math.round(+Gd.every)||1,1,8);
+  const S=M.S, Gd=S.grid, G=M.G, N=M.N, u=t/N, sp=clamp(Math.round(+Gd.speed)||1,1,16), us=u*sp, a0=g.globalAlpha;
+  const an=Gd.anim||'none', st=Gd.style||'lines', lw=Math.max(1,(+Gd.lw||1)*G.k), col=Gd.color||'#3B484B', hl=Gd.hl&&Gd.hl!=='auto'?Gd.hl:shade(col,.45), ev=clamp(Math.round(+Gd.every)||1,1,12);
   const env=an==='draw'||an==='build'?Math.min(clamp(u/.16,0,1),clamp((1-u)/.16,0,1)):1;
   const amt=clamp(Gd.amt==null?100:+Gd.amt,0,100)/100, str=clamp(Gd.str==null?70:+Gd.str,0,100), sync=!!Gd.sync, per=!!PERG[an];
   const ea=(id,px)=>!per||an==='twinkle'||hash(id,97)>=amt?1:act(an,str,sp,id,t,N,px,sync);                         // each mark's opacity
@@ -12553,8 +12667,8 @@ function drawBlockEv(g,M,e,tt){
   if(sc!==1){ const cx=q.x+q.w/2, cy=q.y+q.h/2; g.translate(cx,cy); g.scale(sc,sc); g.translate(-cx,-cy); }
   if(oy) g.translate(0,oy);
   if(clip){ g.beginPath(); clip.forEach(r=>g.rect(r.x,r.y,Math.max(0,r.w),Math.max(0,r.h))); g.clip(); }
-  if(bA>.003){ g.globalAlpha=a0*bA; paintBlock(g,M,e,trace); }
-  if(H.on&&hA>.003&&(trace==null||trace>.6)){ if(!e.tc) e.tc=textCol(M,e); g.globalAlpha=a0*hA; hudDraw(g,M,e,tt,a0*hA,false,e.tc); }
+  if(bA>.003&&PART!=='hud'){ g.globalAlpha=a0*bA; paintBlock(g,M,e,trace); }
+  if(H.on&&hA>.003&&PART!=='fill'&&(trace==null||trace>.6)){ if(!e.tc) e.tc=textCol(M,e); g.globalAlpha=a0*hA; hudDraw(g,M,e,tt,a0*hA,false,e.tc); }
   g.restore();
 }
 function drawBlocks(g,M,t){ const ks=M.wrap?[0,1,-1]:[0], N=M.N;
@@ -12648,14 +12762,22 @@ function rct(H,r){ if(H.ct&&H.ct.builder) return; const c=clone(CT_DEF), some=(l
   an.buildDur=pick(r,[8,10,12,12,16,22]); an.cps=pick(r,[45,69,69,90,130]); an.outMode=pickW(r,[['typeoff',5],['fade',2],['cut',1]]); an.liveRate=pick(r,[4,6,6,10]); H.an=an; }
 function randSq(s,r){ s.sq.by='rows'; s.sq.rows=pickW(r,[[5,1],[6,1.5],[7,3],[8,2],[9,1.5],[10,1],[12,.8],[14,.5]]); s.sq.gap=pickW(r,[[0,1.2],[1,5],[2,1],[4,.5]]); }
 function randSym(s,r){ s.sym.mode=pickW(r,[['none',7],['x',2.5],['y',1],['quad',1],['rot',1]]); }
+/* depth: a view, a camera, and the layers spread from far (bottom) to near (top); some HUD text lifts off its blocks */
+function randDepth(s,r){ const D=s.depth; D.on=true; D.view=pickW(r,[['flat',3],['tilt',1.4]]);
+  D.cam=pickW(r,D.view==='tilt'?[['none',1],['sway',2],['drift',1.5],['orbit',1],['breathe',1]]:[['drift',3],['sway',2],['orbit',1.5],['breathe',1.5],['push',.7],['pull',.5],['pan',.5]]);
+  D.amt=pick(r,[15,20,25,30,40]); D.rate=pickW(r,[[1,5],[2,1.5]]); D.tilt=pick(r,[35,45,50,55,60]); D.spin=pick(r,[-35,-30,-20,0,20,30]);
+  D.zoom=100; D.persp=pick(r,[35,50,60]); D.fill=true; D.dof=pickW(r,[[0,3],[20,1],[35,1]]); D.focus=0; D.shadow=D.view==='tilt'?pick(r,[30,45,60]):pickW(r,[[0,3],[30,1]]);
+  const vis=s.layers.filter(L=>L.on), n=vis.length, far=pick(r,[60,80,100]), near=pick(r,[-30,-40,-60]);
+  vis.forEach((L,i)=>{ L.z=n>1?Math.round(far+(near-far)*i/(n-1)):0; if(L.type==='blocks'&&L.hud) L.hud.lift=pickW(r,[[0,2],[20,1],[35,1.2],[50,.6]]); }); }
 /* Randomize: same layers, new settings and layouts (locked layers stay). New mix: a new stack of layers (locked layers stay put).
    {layer:id}: just that layer. {only:'sq'|'sym'}: just the scene's squares or mirror */
 function randomize(S0,o){ o=o||{}; const s=clone(S0), r=rng(RSEED()), nsd=()=>1+Math.floor(r()*99999);
-  if(o.only==='sq'){ randSq(s,r); return s; } if(o.only==='sym'){ randSym(s,r); return s; }
+  if(o.only==='sq'){ randSq(s,r); return s; } if(o.only==='sym'){ randSym(s,r); return s; } if(o.only==='depth'){ randDepth(s,r); return s; }
   if(o.layer){ const L=s.layers.find(x=>x.id===o.layer); if(L){ RL[L.type](L,r,s); L.seed=nsd(); } return s; }
   if(o.mix||!s.layers.length) return mixStack(s,r);
   s.seed=nsd(); if(!s.lock.sq) randSq(s,r); if(!s.lock.sym) randSym(s,r);
   s.layers.forEach(L=>{ if(L.lock) return; RL[L.type](L,r,s); L.seed=nsd(); });
+  if(!s.lock.depth){ if(r()<.55) randDepth(s,r); else s.depth.on=false; }
   return s; }
 function mixStack(s,r){ const nsd=()=>1+Math.floor(r()*99999), keep=s.layers.map((L,i)=>[L,i]).filter(x=>x[0].lock), has=t=>keep.some(x=>x[0].type===t), Ls=[], mover=/^(blocks|cubes|trans)$/;
   s.seed=nsd(); if(!s.lock.sq) randSq(s,r); if(!s.lock.sym) randSym(s,r);
@@ -12669,6 +12791,7 @@ function mixStack(s,r){ const nsd=()=>1+Math.floor(r()*99999), keep=s.layers.map
   if(!Ls.some(L=>mover.test(L.type))&&!keep.some(x=>mover.test(x[0].type))) add(r()<.75?'blocks':'cubes');
   keep.forEach(x=>Ls.splice(Math.min(x[1],Ls.length),0,x[0]));
   s.layers=Ls; Ls.forEach(L=>{ if(!L.lock) RL[L.type](L,r,s); });     // after the stack is made, so the grid knows how the blocks loop
+  if(!s.lock.depth){ if(r()<.55) randDepth(s,r); else s.depth.on=false; }
   nameLayers(Ls); return s; }
 
 /* ------------------------------------------------------------------ presets: whole stacks */
@@ -12687,10 +12810,12 @@ const PRESETS=[
   ['Transition',{},[['trans',{trans:{place:'through',len:85,cell:1,appear:'pop'}}]]],
   ['Intro / outro',{io:{in:{on:true,p:'wipeR',from:'#121212',dur:1.2},out:{on:true,p:'diag',to:'#121212',dur:1},ap:'pop',cell:1,stagger:.25}},[['grid',{grid:{style:'crosses',anim:'draw'}}],['text',{gap:{amount:5,timing:'on'}}],['blocks',{walk:{pattern:'walk',cycle:'onoff',fill:'solid'},hud:{on:true,density:'medium'}}]]],
   ['Speed ramp',{},[['grid',{grid:{style:'lines',anim:'scan'},keys:[{id:'kg1',t:.4,d:.1,ease:'io',set:{'grid.speed':4,'op':100}}]}],['blocks',{walk:{pattern:'walk',cycle:'stream',cycles:2,fill:'solid'},keys:[{id:'kb1',t:.3,d:.15,ease:'io',set:{speed:3}},{id:'kb2',t:.55,d:.1,ease:'out',set:{speed:.5}}]}]]],
+  ['Depth parallax',{depth:{on:true,view:'flat',cam:'drift',amt:35,rate:1,dof:30,focus:0,shadow:0,persp:55}},[['grid',{z:90,grid:{style:'crosses',mark:14}}],['text',{z:45,gap:{amount:5,timing:'follow'}}],['blocks',{z:0,walk:{pattern:'walk',cycle:'onoff',fill:'solid'},hud:{on:true,lift:30}}],['cubes',{z:-55,op:85,cubes:{mode:'drift',count:12,size:3,style:'solid',color:'red'}}]]],
+  ['Exploded view',{depth:{on:true,view:'tilt',tilt:55,spin:-30,cam:'sway',amt:22,rate:1,shadow:50}},[['grid',{z:70,op:55,grid:{style:'lines',color:'#A2AFB2'}}],['text',{z:25,gap:{amount:5}}],['blocks',{z:-15,walk:{pattern:'scatter',cycle:'flicker',cycles:2,fill:'solid'},hud:{on:true,lift:45,density:'busy'}}]]],
   ['Build-up',{},[['grid',{grid:{style:'dots',anim:'none'},keys:[{id:'kg1',t:.45,d:.08,ease:'io',set:{'grid.anim':'sparkle','grid.color':'#A2AFB2'}}]}],['cubes',{cubes:{mode:'drift',count:10,size:2,style:'solid',color:'red'},keys:[{id:'kc1',t:.3,d:.15,ease:'io',set:{'cubes.count':48,'cubes.fx':'flicker','cubes.fxAmt':60}},{id:'kc2',t:.6,d:.05,ease:'cut',set:{'cubes.mode':'burst','cubes.size':3},fresh:true}]}]]]
 ];
 function applyPreset(i){ const P=PRESETS[i], s=clone(ST), sd=1+Math.floor(Math.random()*99999);
-  s.sym={mode:'none'}; s.io=clone(SDEF.io); merge(s,clone(P[1])); s.seed=sd;
+  s.sym={mode:'none'}; s.io=clone(SDEF.io); s.depth=clone(SDEF.depth); merge(s,clone(P[1])); s.seed=sd;
   s.layers=P[2].map((x,j)=>mkLayer(x[0],x[1],sd+j*101)); nameLayers(s.layers); LOPEN={}; setLook(s); makeVars(); }
 
 /* ------------------------------------------------------------------ state, history, saving */
@@ -12870,6 +12995,7 @@ function shortSum(L){ switch(L.type){ case 'blocks': return nameOf(PATTERNS,L.wa
   case 'grid': return L.grid.anim!=='none'?'Grid '+nameOf(GRID_ANIMS,L.grid.anim).toLowerCase():''; case 'text': return 'Text'; default: return nameOf(TRANS,L.trans.pattern); } }
 function recipe(S,short){ if(!Array.isArray(S.layers)) S=norm(S); const vis=S.layers.filter(L=>L.on).slice().reverse();
   const p=vis.map(L=>short?shortSum(L):L.name+': '+layerSum(L)).filter(Boolean); if(S.sym.mode!=='none') p.push(nameOf(SYMS,S.sym.mode));
+  if(S.depth&&S.depth.on) p.push((S.depth.view==='tilt'?'tilted':'depth')+(S.depth.cam!=='none'?' · '+nameOf(CAMS,S.depth.cam).toLowerCase()+' camera':''));
   return p.join(short?' · ':'   ·   ')||(short?'Grid':'Empty'); }
 function updRecipe(){ $('#stRecipe').textContent=recipe(ST); }
 
@@ -12879,11 +13005,12 @@ const FXR=[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[6,'6'],[8,'8']];
 const FXF=(o,allMore,name)=>{ const on=L=>getP(L,o+'.fx')!=='none';
   return [{p:o+'.fx',t:name||'',type:'grid',opts:FX,cols:4,more:allMore,tip:'Flicker: random dips · Blink: hard on / off · Pulse: breathes · Fade: slow uneven fades · Wave: a pulse sweeping across · Bursts: short bursts of activity'},
     {p:o+'.fxAmt',t:'Strength',type:'range',min:5,max:100,step:1,unit:'%',show:on,more:allMore},
-    {p:o+'.fxRate',t:'Beats a loop',type:'seg',opts:FXR,show:on,more:allMore,tip:'How many times a loop it happens (whole numbers, so it still loops)'},
+    {p:o+'.fxRate',t:'Beats a loop',type:'seg',opts:FXR,custom:{min:1,max:16,step:1,ph:'#'},show:on,more:allMore,tip:'How many times a loop it happens (whole numbers, so it still loops)'},
     {p:o+'.fxSync',t:'',type:'check',label:'All together (not each on its own)',show:on,more:true}]; };
 const COLS_TXT=[['#E6212F','Red'],['#A2AFB2','Slate'],['#EBF0FA','White'],['#3B484B','Steel'],['#121212','Black']];
-const LAYERG={t:'Layer',sum:L=>[L.op<100?L.op+'%':'',(+L.speed||1)!==1?nameOf(SPEEDS,+L.speed):'',L.blend!=='normal'?nameOf(BLENDS_O,L.blend):'',L.mirror!=='scene'?nameOf(SYMS,L.mirror):'',L.sqm!=='scene'?'squares '+nameOf(SQM,L.sqm):'',+L.offset?'+'+L.offset+'%':''].filter(Boolean).join(' · '),f:[
+const LAYERG={t:'Layer',sum:L=>[L.op<100?L.op+'%':'',+L.z&&ST.depth.on?'depth '+L.z:'',(+L.speed||1)!==1?nameOf(SPEEDS,+L.speed):'',L.blend!=='normal'?nameOf(BLENDS_O,L.blend):'',L.mirror!=='scene'?nameOf(SYMS,L.mirror):'',L.sqm!=='scene'?'squares '+nameOf(SQM,L.sqm):'',+L.offset?'+'+L.offset+'%':''].filter(Boolean).join(' · '),f:[
   {p:'op',t:'Opacity',type:'range',min:0,max:100,step:1,unit:'%'},
+  {p:'z',t:'Depth',type:'range',min:-100,max:100,step:1,unit:'',tip:'How far back this layer sits: −100 near … 100 far. With Scene › Depth on, near layers move more as the camera moves, and can blur or cast shadows'},
   {p:'blend',t:'Blend',type:'seg',opts:[['normal','Normal'],['add','Add'],['screen','Screen'],['multiply','Multiply']]},
   {p:'mirror',t:'Mirror',type:'select',opts:[['scene','Like the scene']].concat(SYMS),tip:'Mirror this layer its own way'},
   {p:'sqm',t:'Squares',type:'seg',opts:SQM,tip:'This layer’s own square size: 2× bigger, ½ or ⅓ the size, or set your own'},
@@ -12891,7 +13018,7 @@ const LAYERG={t:'Layer',sum:L=>[L.op<100?L.op+'%':'',(+L.speed||1)!==1?nameOf(SP
   {p:'sq.gap',t:'Gap',type:'num',min:0,max:200,step:1,unit:'px',show:L=>L.sqm==='custom'},
   {p:'sq.edge',t:'Sides',type:'seg',opts:[['bleed','Bleed off'],['fit','Whole squares']],show:L=>L.sqm==='custom'},
   {info:'lsq',fn:L=>{ const G=geo(layerS(ST,L)); return G.R+' rows · '+Math.round(G.s)+' px squares'; },show:L=>L.sqm!=='scene'},
-  {p:'speed',t:'Speed',type:'seg',opts:SPEEDS,tip:'This layer’s own clock. Add changes to ramp it up or down. On a looping layer it’s evened out to whole laps, so it still loops'},
+  {p:'speed',t:'Speed',type:'seg',opts:SPEEDS,custom:{min:.05,max:8,step:.05,ph:'×'},tip:'This layer’s own clock. Add changes to ramp it up or down. On a looping layer it’s evened out to whole laps, so it still loops'},
   {info:'lspeed',fn:L=>{ const o=model(ST).layers.find(x=>x.L.id===L.id); return o&&o.laps?(Math.abs(o.lapsRaw-o.laps)>.02?'Evened out to '+o.laps+(o.laps>1?' laps':' lap')+' over the timeline (from '+(Math.round(o.lapsRaw*100)/100)+'), so it loops':o.laps+(o.laps>1?' laps':' lap')+' over the timeline'):''; },show:L=>(+L.speed||1)!==1||(L.keys||[]).some(k=>k.set&&k.set.speed!=null)},
   {p:'offset',t:'Time offset',type:'range',min:0,max:99,step:1,unit:'%',more:true,tip:'Starts this layer later in the loop (it still loops)'},
   {p:'name',t:'Name',type:'text',more:true}]};
@@ -12905,7 +13032,7 @@ const IOG={t:'In & out',sum:L=>{ const I=L.io.in, O=L.io.out; return [I.p!=='non
   {p:'io.out.dur',t:'Out length',type:'range',min:.1,max:6,step:.1,unit:'s',show:L=>L.io.out.p!=='none'},
   {p:'io.out.at',t:'Out ends',type:'range',min:0,max:10,step:.1,unit:'s',show:L=>L.io.out.p!=='none',tip:'Gone this long before the end'},
   {p:'io.in.ap',t:'Each square',type:'seg',opts:[['wipe','Wipe'],['pop','Pop'],['scale','Scale']],show:L=>isChunk(L.io.in.p)||isChunk(L.io.out.p),more:true},
-  {p:'io.in.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],show:L=>isChunk(L.io.in.p)||isChunk(L.io.out.p),more:true},
+  {p:'io.in.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],custom:{min:1,max:8,step:1,ph:'#'},show:L=>isChunk(L.io.in.p)||isChunk(L.io.out.p),more:true},
   {note:'In and out happen once, at the start and end of the timeline (not every loop). Scene › In & out can start from a solid colour.',more:true}]};
 const ctOn=k=>L=>!!(L.hud.ct&&!L.hud.ct.builder&&L.hud.ct.kinds[k]);
 const ctSum=c=>!c?'':c.builder?'Builder look':CT_KINDS.filter(k=>c.kinds[k[0]]).map(k=>k[1]).join(' · ')||'Nothing';
@@ -12922,12 +13049,12 @@ const ANG={t:'Content animation',sum:L=>{ const A=L.hud.an; return [nameOf([['ty
   {p:'hud.an.inMode',t:'Appear',type:'seg',opts:[['type','Type / build'],['fade','Fade'],['cut','Cut']],tip:'Type / build: text types on, graphs and graphics draw on'},
   {p:'hud.an.cps',t:'Type speed',type:'range',min:10,max:240,step:1,unit:'/s',show:L=>L.hud.an.inMode==='type',tip:'Letters a second'},
   {p:'hud.an.buildDur',t:'Draw time',type:'range',min:1,max:60,step:1,unit:' fr',show:L=>L.hud.an.inMode!=='cut',tip:'How long graphs and graphics take to draw on (or fade)'},
-  {p:'hud.an.steps',t:'Steps',type:'seg',opts:[[0,'Smooth'],[3,'3'],[5,'5'],[8,'8'],[12,'12']],show:L=>L.hud.an.inMode==='type',tip:'Builds and type-on jump in steps instead of running smoothly'},
+  {p:'hud.an.steps',t:'Steps',type:'seg',opts:[[0,'Smooth'],[3,'3'],[5,'5'],[8,'8'],[12,'12']],custom:{min:2,max:60,step:1,ph:'#'},show:L=>L.hud.an.inMode==='type',tip:'Builds and type-on jump in steps instead of running smoothly'},
   {p:'hud.an.stagger',t:'Stagger',type:'range',min:0,max:30,step:1,unit:' fr',tip:'Frames between each item in a block'},
   {p:'hud.an.delay',t:'Delay',type:'range',min:0,max:3,step:.1,unit:'s',tip:'Wait after the block lands (or the area appears)'},
   {p:'hud.an.outMode',t:'Leave',type:'seg',opts:[['typeoff','Type off'],['fade','Fade'],['cut','Cut']]},
   {p:'hud.live',t:'',type:'check',label:'Live: graphs scroll, dials and scopes move, numbers tick'},
-  {p:'hud.an.liveRate',t:'Live rate',type:'seg',opts:[[2,'2'],[4,'4'],[6,'6'],[10,'10'],[15,'15']],show:L=>!!L.hud.live,more:true,tip:'Updates a second (rounded so the loop still loops)'},
+  {p:'hud.an.liveRate',t:'Live rate',type:'seg',opts:[[2,'2'],[4,'4'],[6,'6'],[10,'10'],[15,'15']],custom:{min:1,max:30,step:1,ph:'#'},show:L=>!!L.hud.live,more:true,tip:'Updates a second (rounded so the loop still loops)'},
   {p:'hud.an.outDur',t:'Leave time',type:'range',min:1,max:40,step:1,unit:' fr',show:L=>L.hud.an.outMode!=='cut',more:true},
   {p:'hud.an.count',t:'',type:'check',label:'Numbers count up',more:true},
   {p:'hud.an.scramble',t:'',type:'check',label:'Hashes scramble as they settle',more:true}]};
@@ -12938,7 +13065,7 @@ const SG=[
     {p:'canvas.h',t:'Height',type:'num',min:16,max:8192,step:2,unit:'px',show:S=>S.canvas.size==='custom'},
     {p:'canvas.dur',t:'Loop length',type:'num',min:.5,max:120,step:.5,unit:'s',tip:'Everything loops seamlessly over this length'},
     {p:'canvas.bg',t:'Background',type:'seg',opts:[['none','Clear'],['#1F1F1F','Dark'],['#121212','Black'],['#EBF0FA','Light'],['#E6212F','Red']],tip:'Clear = transparent in MOV and PNG'},
-    {p:'canvas.fps',t:'Frame rate',type:'seg',opts:[[24,'24'],[25,'25'],[30,'30'],[60,'60']],more:true}]},
+    {p:'canvas.fps',t:'Frame rate',type:'seg',opts:[[24,'24'],[25,'25'],[30,'30'],[60,'60']],custom:{min:1,max:120,step:1,ph:'#'},more:true}]},
   {k:'sq',t:'Squares',lock:'sq',dice:'sq',sum:S=>{ const G=geo(S); return G.R+' rows · '+Math.round(G.s)+' px'; },f:[
     {p:'sq.by',t:'Set by',type:'seg',opts:[['auto','Auto'],['rows','Rows'],['px','Size']],tip:'Auto: about 7 rows. Rows: how many fit the height. Size: the square size in pixels'},
     {p:'sq.rows',t:'Rows',type:'num',min:2,max:60,step:1,unit:'rows',show:S=>S.sq.by==='rows'},
@@ -12958,9 +13085,23 @@ const SG=[
     {p:'io.out.dur',t:'Out length',type:'range',min:.2,max:6,step:.1,unit:'s',show:S=>S.io.out.on},
     {p:'io.stagger',t:'Layers',type:'range',min:0,max:2,step:.05,unit:'s',show:S=>S.io.in.on||S.io.out.on,tip:'Layers come in one by one (bottom first) and go out top first, this far apart. Each layer’s own In & out settings are used if it has them; otherwise it fades'},
     {p:'io.ap',t:'Each square',type:'seg',opts:[['pop','Pop'],['scale','Scale'],['wipe','Wipe'],['fade','Fade']],show:S=>S.io.in.on||S.io.out.on,more:true},
-    {p:'io.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],show:S=>S.io.in.on||S.io.out.on,more:true},
-    {p:'canvas.loops',t:'Plays',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']],more:true,tip:'How many times the loop plays on the timeline (and in the export) — the in is at the start, the out at the end'},
+    {p:'io.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],custom:{min:1,max:8,step:1,ph:'#'},show:S=>S.io.in.on||S.io.out.on,more:true},
+    {p:'canvas.loops',t:'Plays',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']],custom:{min:1,max:12,step:1,ph:'#'},more:true,tip:'How many times the loop plays on the timeline (and in the export) — the in is at the start, the out at the end'},
     {note:'With an in or out the file starts / ends on the colour, so it’s an intro or outro rather than a loop.',show:S=>S.io.in.on||S.io.out.on,more:true}]},
+  {k:'depth',t:'Depth',on:'depth.on',lock:'depth',dice:'depth',sum:S=>!S.depth.on?'Off':[S.depth.view==='tilt'?'Tilted':'Flat',S.depth.cam!=='none'?nameOf(CAMS,S.depth.cam):'',+S.depth.dof?'focus':'',+S.depth.shadow?'shadows':''].filter(Boolean).join(' · '),f:[
+    {p:'depth.view',t:'View',type:'seg',opts:[['flat','Flat'],['tilt','Tilted']],tip:'Flat: straight on — layers slide past each other as the camera moves (parallax). Tilted: the stack lies back and spreads apart, an exploded view'},
+    {p:'depth.tilt',t:'Tilt',type:'range',min:0,max:80,step:1,unit:'°',show:S=>S.depth.view==='tilt'},
+    {p:'depth.spin',t:'Turn',type:'range',min:-90,max:90,step:1,unit:'°',show:S=>S.depth.view==='tilt'},
+    {p:'depth.cam',t:'Camera',type:'grid',opts:CAMS,cols:4,tip:'Drift, sway, orbit and breathe go round whole times a loop, so it still loops. Push in, pull out and pan run once over the timeline (not a loop)'},
+    {p:'depth.amt',t:'Amount',type:'range',min:0,max:100,tmax:300,step:1,unit:'%',show:S=>S.depth.cam!=='none'},
+    {p:'depth.rate',t:'Times a loop',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']],custom:{min:1,max:16,step:1,ph:'#'},show:S=>S.depth.cam!=='none'&&!CAM_ONCE[S.depth.cam]},
+    {p:'depth.zoom',t:'Zoom',type:'range',min:50,max:200,tmax:400,step:1,unit:'%'},
+    {p:'depth.shadow',t:'Shadows',type:'range',min:0,max:100,step:1,unit:'%',tip:'Each layer casts a soft shadow on what is under it; lifted HUD text shadows its blocks'},
+    {p:'depth.dof',t:'Focus blur',type:'range',min:0,max:100,step:1,unit:'%',more:true,tip:'Layers away from the focus depth go soft (depth of field)'},
+    {p:'depth.focus',t:'Focus at',type:'range',min:-100,max:100,step:1,show:S=>+S.depth.dof>0,more:true,tip:'The depth that stays sharp (Layer › Depth uses the same numbers)'},
+    {p:'depth.persp',t:'Perspective',type:'range',min:0,max:100,step:1,unit:'%',show:S=>S.depth.view!=='tilt',more:true,tip:'How strongly near and far differ in size and speed'},
+    {p:'depth.fill',t:'',type:'check',label:'Keep the frame filled (layers scale to cover it)',show:S=>S.depth.view!=='tilt',more:true},
+    {note:'Each layer’s depth: Layer › Depth (−100 near … 100 far). A Blocks layer’s HUD text can lift off its blocks: HUD text › Lift.',more:true}]},
   {k:'sym',t:'Mirror',lock:'sym',dice:'sym',sum:S=>nameOf(SYMS,S.sym.mode),f:[
     {p:'sym.mode',t:'',type:'grid',opts:SYMS,cols:3},
     {note:'Made in one half (or quarter) and mirrored; text stays readable. Each layer can mirror its own way (Layer › Mirror).'}]}
@@ -12981,7 +13122,7 @@ const LG={
       {p:'walk.dir',t:'Direction',type:'seg',opts:[['ltr','Left → right'],['rtl','Right → left']],more:true}]},
     {t:'Motion',sum:L=>nameOf(CYCLES,L.walk.cycle)+(L.walk.cycle!=='onlyon'&&L.walk.cycles>1?' ×'+L.walk.cycles:''),f:[
       {p:'walk.cycle',t:'Loop',type:'seg',opts:CYCLES,tip:'On → off: starts and ends empty. Stream: a line that never stops walking. Blink: blocks pop on and off. On, stay: walks on and holds (an intro, not a loop)'},
-      {p:'walk.cycles',t:'Times a loop',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']],show:L=>L.walk.cycle!=='onlyon'},
+      {p:'walk.cycles',t:'Times a loop',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']],custom:{min:1,max:24,step:1,ph:'#'},show:L=>L.walk.cycle!=='onlyon'},
       {p:'walk.appear',t:'Appear',type:'grid',opts:STYLES},
       {p:'walk.exit',t:'Leave',type:'grid',opts:STYLES,show:L=>L.walk.cycle!=='onlyon'},
       {p:'walk.pace',t:'Walk time',type:'range',min:10,max:46,step:1,unit:'%',more:true,tip:'How much of the loop the walk on (and off) takes'},
@@ -12990,9 +13131,10 @@ const LG={
     {t:'Flicker & pulse',sum:L=>fxSum(L.walk)||'Steady',f:FXF('walk',false,'')},
     {t:'HUD text',on:'hud.on',sum:L=>[L.hud.refresh>0?'↻ '+L.hud.refresh+'s':'',fxSum(L.hud)].filter(Boolean).join(' · '),f:[
       {p:'hud.density',t:'Amount',type:'seg',opts:[['light','Light'],['medium','Medium'],['busy','Busy']]},
-      {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,tip:'Swap in new text every few seconds (it still loops)'},
+      {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,custom:{min:.5,max:60,step:.5,ph:'s'},tip:'Swap in new text every few seconds (it still loops)'},
       {btn:'newtext',t:'New text ↻',tip:'Same blocks, new words and numbers (T)'},
-      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,step:1,unit:'px',more:true,tip:'At 1080 — scales with the canvas'},
+      {p:'hud.lift',t:'Lift',type:'range',min:0,max:100,tmax:200,step:1,unit:'',tip:'Lifts the text off its blocks towards the camera, as its own depth layer (turns on Scene › Depth). In a file per layer export it can be its own file'},
+      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,tmax:80,step:1,unit:'px',more:true,tip:'At 1080 — scales with the canvas'},
       {p:'hud.color',t:'Colour',type:'seg',opts:[['auto','Auto'],['#EBF0FA','White'],['#121212','Black'],['#E6212F','Red'],['#A2AFB2','Slate']],more:true},
       {p:'hud.op',t:'Opacity',type:'range',min:5,max:100,step:1,unit:'%',more:true},
       {p:'hud.follow',t:'',type:'check',label:'Flickers with its block',more:true},
@@ -13002,10 +13144,10 @@ const LG={
   cubes:[
     {t:'Cubes',sum:L=>nameOf(CUBE_MODES,L.cubes.mode)+' ×'+L.cubes.count,f:[
       {p:'cubes.mode',t:'',type:'grid',opts:CUBE_MODES,cols:4},
-      {p:'cubes.count',t:'How many',type:'range',min:1,max:120,step:1,unit:''},
+      {p:'cubes.count',t:'How many',type:'range',min:1,max:120,tmax:500,step:1,unit:''},
       {p:'cubes.size',t:'Size',type:'seg',opts:CUBE_SIZES,tip:'In squares of the grid'},
       {p:'cubes.color',t:'Colour',type:'pal',opts:PAL_OPTS},
-      {p:'cubes.speed',t:'Speed',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×'],[6,'6×']],more:true,tip:'Whole laps a loop, so it still loops'},
+      {p:'cubes.speed',t:'Speed',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×'],[6,'6×']],custom:{min:1,max:16,step:1,ph:'#'},more:true,tip:'Whole laps a loop, so it still loops'},
       {p:'cubes.motion',t:'Moves',type:'seg',opts:[['smooth','Smooth'],['steps','Square by square']],more:true},
       {p:'cubes.scale',t:'Scale',type:'range',min:20,max:300,step:5,unit:'%',more:true},
       {p:'cubes.mix',t:'',type:'check',label:'Mixed sizes',more:true}]},
@@ -13026,20 +13168,20 @@ const LG={
       {p:'grid.round',t:'',type:'check',label:'Round dots',show:L=>L.grid.style==='dots'},
       {p:'grid.cell',t:'Strength',type:'range',min:2,max:100,step:1,unit:'%',show:L=>L.grid.style==='cells'},
       {p:'grid.lw',t:'Line width',type:'range',min:1,max:8,step:.5,unit:'px',show:L=>L.grid.style==='lines'||L.grid.style==='crosses',more:true},
-      {p:'grid.every',t:'Every',type:'seg',opts:[[1,'All'],[2,'2nd'],[3,'3rd'],[4,'4th']],more:true,tip:'Only every 2nd, 3rd… line or mark, counted from the centre'}]},
+      {p:'grid.every',t:'Every',type:'seg',opts:[[1,'All'],[2,'2nd'],[3,'3rd'],[4,'4th']],custom:{min:1,max:12,step:1,ph:'#'},more:true,tip:'Only every 2nd, 3rd… line or mark, counted from the centre'}]},
     {t:'Animation',sum:L=>L.grid.anim==='none'?'None':nameOf(GRID_ANIMS,L.grid.anim)+(PERG[L.grid.anim]?' '+L.grid.str+'%':''),f:[
       {p:'grid.anim',t:'',type:'grid',opts:GRID_ANIMS,cols:4,tip:'Draw on / Build: the grid comes and goes. Scan, Ripple, Wave, Sparkle: light runs over the squares. Pulse, Flicker, Blink, Fade, Twinkle: each line or mark on its own'},
       {p:'grid.str',t:'Strength',type:'range',min:5,max:100,step:1,unit:'%',show:L=>!!(PERG[L.grid.anim]||HLG[L.grid.anim])},
       {p:'grid.amt',t:'How many',type:'range',min:5,max:100,step:1,unit:'%',show:L=>!!PERG[L.grid.anim]||L.grid.anim==='sparkle',tip:'Share of the lines / marks that animate'},
-      {p:'grid.speed',t:'Speed',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×'],[6,'6×']],show:L=>!/^(none|draw|build)$/.test(L.grid.anim)},
+      {p:'grid.speed',t:'Speed',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×'],[6,'6×']],custom:{min:1,max:16,step:1,ph:'#'},show:L=>!/^(none|draw|build)$/.test(L.grid.anim)},
       {p:'grid.sync',t:'',type:'check',label:'All together (not each on its own)',show:L=>!!PERG[L.grid.anim],more:true},
       {p:'grid.hl',t:'Light',type:'swatch',opts:[['auto','Auto (lighter grid colour)'],['#E6212F','Red'],['#EBF0FA','White'],['#A2AFB2','Slate'],['#0061E2','Blue']],show:L=>!!HLG[L.grid.anim],more:true}]},
     IOG,LAYERG],
   text:[
     {t:'Text between blocks',sum:L=>L.gap.amount+' areas',f:[
-      {p:'gap.amount',t:'Areas',type:'range',min:1,max:16,step:1,unit:''},
+      {p:'gap.amount',t:'Areas',type:'range',min:1,max:16,tmax:40,step:1,unit:''},
       {p:'gap.timing',t:'Timing',type:'seg',opts:[['follow','With blocks'],['blink','Blink'],['on','Always on']],tip:'With blocks: comes and goes like the first block layer. Blink: each area on and off. Always on: stays (try Refresh)'},
-      {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,tip:'Swap in new text every few seconds (it still loops)'},
+      {p:'hud.refresh',t:'Refresh',type:'seg',opts:REFRESH,custom:{min:.5,max:60,step:.5,ph:'s'},tip:'Swap in new text every few seconds (it still loops)'},
       {btn:'newtext',t:'New text ↻',tip:'Same places, new words and numbers (T)'},
       {p:'gap.color',t:'Colour',type:'swatch',opts:COLS_TXT},
       {p:'gap.density',t:'Amount',type:'seg',opts:[['light','Light'],['medium','Medium'],['busy','Busy']],more:true},
@@ -13054,7 +13196,7 @@ const LG={
       {p:'trans.place',t:'When',type:'seg',opts:[['through','Pass-through'],['reveal','Reveal'],['cover','Cover'],['both','Both ends']],tip:'Pass-through: covers then clears mid-loop (a cut transition). Reveal: starts covered. Cover: ends covered. Both ends: a seamless loop that hides at the seam'},
       {p:'trans.len',t:'Length',type:'range',min:10,max:100,step:1,unit:'%'},
       {p:'trans.color',t:'Colour',type:'pal',opts:PAL_OPTS},
-      {p:'trans.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3'],['block','Block size']],more:true},
+      {p:'trans.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3'],['block','Block size']],custom:{min:1,max:8,step:1,ph:'#'},more:true},
       {p:'trans.appear',t:'Each chunk',type:'seg',opts:[['pop','Pop'],['scale','Scale'],['wipe','Wipe'],['fade','Fade']],more:true}]},
     IOG,LAYERG]
 };
@@ -13067,36 +13209,38 @@ const ICO={lock:'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" str
   more:'<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg>'};
 const CAR='<svg width="9" height="9" viewBox="0 0 8 8"><path d="M1.5 2.75 4 5.25l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const fmtV=(v,f)=>(Math.round(+v*10)/10)+(f.unit||'');
+const MD=k=>`<i class="st-md" data-rst="${k}" title="Edited — click to put it back to the default"></i>`;
 function fieldHTML(f){
   if(f.note) return `<div class="st-info note">${esc(f.note)}</div>`;
   if(f.info) return `<div class="st-info" data-row="info:${f.info}" data-info="${f.info}"></div>`;
   if(f.btn) return `<div class="st-f" data-row="btn:${f.btn}"><span class="lbl"></span><button class="btn st-fbtn" data-act="${f.btn}" title="${esc(f.tip||'')}">${esc(f.t)}</button></div>`;
   const key=f.p||f.pair.join('|'), tip=f.tip?` title="${esc(f.tip)}"`:'';
-  if(f.type==='check') return `<label class="check st-ck" data-row="${key}"${tip}><input type="checkbox" data-p="${f.p}"> ${esc(f.label)}</label>`;
+  if(f.type==='check') return `<label class="check st-ck" data-row="${key}"${tip}><input type="checkbox" data-p="${f.p}"> <span>${esc(f.label)}</span>${MD(key)}</label>`;
   let c='';
-  if(f.type==='seg') c=`<div class="seg" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>`;
+  if(f.type==='seg') c=`<div class="seg${f.custom?' hasc':''}" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${esc(o[0])}">${esc(o[1])}</button>`).join('')}`+
+    (f.custom?`<input class="segc" type="text" inputmode="decimal" spellcheck="false" data-sc="${f.p}" placeholder="${esc(f.custom.ph||'#')}" title="Type any value (${f.custom.min}–${f.custom.max}), then Enter">`:'')+`</div>`;
   else if(f.type==='grid') c=`<div class="st-pgrid" data-p="${f.p}" style="grid-template-columns:repeat(${f.cols||4},minmax(0,1fr))">${f.opts.map(o=>`<button data-v="${esc(o[0])}" title="${esc(o[1])}">${esc(o[1])}</button>`).join('')}</div>`;
   else if(f.type==='pal') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}">${PALS[o[0]].slice(0,4).map(h=>`<i style="background:${h}"></i>`).join('')}</button>`).join('')}</div>`;
   else if(f.type==='swatch') c=`<div class="st-pal" data-p="${f.p}">${f.opts.map(o=>`<button data-v="${o[0]}" title="${esc(o[1])}"${o[0]==='auto'?' class="auto"':''}><i${o[0]==='auto'?'':` style="background:${o[0]}"`}></i></button>`).join('')}</div>`;
   else if(f.type==='num') c=`<div class="num"><button data-d="-1">−</button><input type="number" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><span class="unit">${esc(f.unit||'')}</span><button data-d="1">+</button></div>`;
   else if(f.type==='pair') c=`<div class="st-pair">${f.pair.map(p=>`<div class="num"><button data-d="-1">−</button><input type="number" data-p="${p}" min="${f.min}" max="${f.max}" step="${f.step}"><button data-d="1">+</button></div>`).join('<span>to</span>')}</div>`;
-  else if(f.type==='range') c=`<div class="rv"><input type="range" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><span class="rvv"></span></div>`;
+  else if(f.type==='range') c=`<div class="rv"><input type="range" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><input class="rvt" type="text" inputmode="decimal" spellcheck="false" data-rv="${f.p}" title="Type a value, then Enter"><span class="rvu">${esc(String(f.unit||'').trim())}</span></div>`;
   else if(f.type==='select') c=`<select class="msel" data-p="${f.p}">${f.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
   else if(f.type==='text') c=`<input class="st-txt" type="text" data-p="${f.p}" maxlength="40" spellcheck="false">`;
   else if(f.type==='chips') c=`<div class="st-chipset" data-pc="${f.p}" title="Click to turn on or off · Alt-click: only this one">${f.opts.map(o=>`<button data-k="${esc(o[0])}"${o[2]?` title="${esc(o[2])}"`:''}>${esc(o[1])}</button>`).join('')}</div>`;
-  const stk=!f.t||f.type==='grid'||f.type==='chips'||(f.type==='seg'&&(f.opts.length>4||f.opts.reduce((n,o)=>n+String(o[1]).length,0)>22));
-  return `<div class="st-f${stk?' stk':''}" data-row="${key}">${f.t?`<span class="lbl"${tip}>${esc(f.t)}</span>`:''}${c}</div>`;
+  const stk=!f.t||f.type==='grid'||f.type==='chips'||(f.type==='seg'&&(f.opts.length+(f.custom?1:0)>4||f.opts.reduce((n,o)=>n+String(o[1]).length,0)+(f.custom?3:0)>22));
+  return `<div class="st-f${stk?' stk':''}" data-row="${key}">${f.t?`<span class="lbl"${tip}>${MD(key)}${esc(f.t)}</span>`:`<i class="st-md abs" data-rst="${key}" title="Edited — click to put it back to the default"></i>`}${c}</div>`;
 }
 let GOPEN=store.get('gb.studio.g',{}), MORE=store.get('gb.studio.more',{});
 const GDEF={'blocks:Blocks':1,'cubes:Cubes':1,'grid:Grid':1,'text:Text between blocks':1,'trans:Transition':1,'grid:Animation':1,'blocks:Content':1,'text:Content':1};      // groups open until you close them
 const gkey=(type,g)=>type+':'+(g.k||g.t);
 function groupHTML(g,key){ const open=key in GOPEN?!!GOPEN[key]:!!GDEF[key], mo=!!MORE[key], main=g.f.filter(f=>!f.more), more=g.f.filter(f=>f.more);
-  return `<div class="st-g${open?'':' closed'}" data-g="${key}"><div class="st-gh" data-gt="${key}"><span class="car">${CAR}</span><span class="tt">${esc(g.t)}</span><span class="gs" data-gs></span>`+
+  return `<div class="st-g${open?'':' closed'}" data-g="${key}"><div class="st-gh" data-gt="${key}"><span class="car">${CAR}</span><span class="tt">${esc(g.t)}</span><button class="st-gm" data-gm="${key}" hidden></button><span class="gs" data-gs></span>`+
     (g.on?`<button class="st-sw" data-on="${g.on}" title="On / off"></button>`:'')+
     (g.lock?`<button class="st-ib" data-lock="${g.lock}" title="Lock: Randomize and New mix leave this alone">${ICO.lock}</button>`:'')+
     (g.dice?`<button class="st-ib" data-dice="${g.dice}" title="Randomize just this">${ICO.dice}</button>`:'')+
     `</div><div class="st-gb">${main.map(fieldHTML).join('')}`+
-    (more.length?`<button class="st-more${mo?' on':''}" data-more="${key}"><span>${mo?'Fewer options':'More options'}</span><b>${CAR}</b></button><div class="st-mb"${mo?'':' hidden'}>${more.map(fieldHTML).join('')}</div>`:'')+
+    (more.length?`<button class="st-more${mo?' on':''}" data-more="${key}"><span>${mo?'Fewer options':'More options'}</span><b>${CAR}</b><i class="st-mm" data-mm hidden></i></button><div class="st-mb"${mo?'':' hidden'}>${more.map(fieldHTML).join('')}</div>`:'')+
     `</div></div>`; }
 const cardBody=L=>`<div class="st-kbarw" data-kbar></div>`+LG[L.type].map(g=>groupHTML(g,gkey(L.type,g))).join('');
 function layerHTML(L){ const open=!!LOPEN[L.id];
@@ -13117,7 +13261,7 @@ function buildSide(){ const side=$('#stSide'), sc=side.scrollTop;
   side.scrollTop=sc; syncSide(); }
 function rebuildCard(L){ const card=$(`.st-layer[data-lid="${L.id}"]`); if(!card) return; const open=!!LOPEN[L.id]; card.classList.toggle('open',open); $('.st-lb',card).innerHTML=open?cardBody(L):''; syncCard(card,L); }
 function syncSide(){ const side=$('#stSide'); if(!side.firstChild) return;
-  SG.forEach(g=>{ const el=$(`[data-g="S:${g.k}"]`,side); if(el) syncGroup(el,g,ST); });
+  SG.forEach(g=>{ const el=$(`[data-g="S:${g.k}"]`,side); if(el) syncGroup(el,g,ST,null,SDEF); });
   $$('.st-layer',side).forEach(card=>{ const L=ST.layers.find(x=>x.id===card.dataset.lid); if(L) syncCard(card,L); }); }
 function syncCard(card,L){ card.classList.toggle('off',!L.on); const eye=$('[data-eye]',card); if(eye.dataset.s!==String(L.on)){ eye.innerHTML=L.on?ICO.eye:ICO.eyeOff; eye.dataset.s=String(L.on); }
   $('[data-llock]',card).classList.toggle('on',!!L.lock);
@@ -13126,39 +13270,65 @@ function syncCard(card,L){ card.classList.toggle('off',!L.on); const eye=$('[dat
   const nm=$('.st-lname b',card); if(nm&&nm.contentEditable!=='true') nm.textContent=L.name; $('.st-lname i',card).textContent=K?'Editing the change at '+fmtT(K.t*model(ST).N/model(ST).fps):layerSum(L);
   if(card.classList.contains('open')){ syncKeyBar(card,L,K);
     const mk={set:K?K.set||{}:null,any:K?null:anyKeyPaths(L)};
-    LG[L.type].forEach(g=>{ const el=$(`[data-g="${gkey(L.type,g)}"]`,card); if(el) syncGroup(el,g,V,mk); }); } }
+    LG[L.type].forEach(g=>{ const el=$(`[data-g="${gkey(L.type,g)}"]`,card); if(el) syncGroup(el,g,V,mk,LDEF[L.type]); }); } }
 function anyKeyPaths(L){ const o={}; (L.keys||[]).forEach(K=>{ for(const p in K.set||{}) o[p]=1; }); return o; }
 const pathHit=(set,p)=>{ if(!set||!p) return false; if(p in set) return true; for(const k in set) if(k.indexOf(p+'.')===0) return true; return false; };
-function syncGroup(el,g,o,mk){
+/* a group: show / hide, its switch, its markers — ◆ what a change sets, and ● what is edited from the default (a count in the header, and on "More options") */
+function syncGroup(el,g,o,mk,def){
   if(g.show){ const h=!g.show(o); if(el.hidden!==h) el.hidden=h; }
-  if(g.on){ const on=!!getP(o,g.on); el.classList.toggle('off',!on); const sw=$('.st-gh .st-sw',el); if(sw) sw.classList.toggle('on',on); }
+  if(g.on){ const on=!!getP(o,g.on); el.classList.toggle('off',!on); const sw=$('.st-gh .st-sw',el); if(sw){ sw.classList.toggle('on',on); sw.classList.toggle('mod',!!def&&on!==!!getP(def,g.on)); } }
   if(g.lock){ const lk=$('[data-lock]',el); if(lk) lk.classList.toggle('on',!!ST.lock[g.lock]); }
   const gs=$('[data-gs]',el); if(gs) gs.textContent=g.sum?g.sum(o):'';
-  let ks=false, ka=false; g.f.forEach(f=>{ const r=syncField(el,f,o,mk); if(r===1) ks=true; else if(r===2) ka=true; });
+  let ks=false, ka=false, nm=0, nmm=0; g.f.forEach(f=>{ const r=syncField(el,f,o,mk,def)|0; if(r&1) ks=true; else if(r&2) ka=true; if(r&4){ nm++; if(f.more) nmm++; } });
   if(g.on&&mk){ if(pathHit(mk.set,g.on)) ks=true; else if(pathHit(mk.any,g.on)) ka=true; }
-  el.classList.toggle('kset',ks); el.classList.toggle('kany',!ks&&ka); }
-function syncField(el,f,o,mk){
-  const key=f.p||(f.pair&&f.pair.join('|'))||(f.btn&&'btn:'+f.btn)||(f.info&&'info:'+f.info); if(!key) return;
+  if(g.on&&def&&!!getP(o,g.on)!==!!getP(def,g.on)) nm++;
+  el.classList.toggle('kset',ks); el.classList.toggle('kany',!ks&&ka);
+  const gm=el.querySelector(':scope>.st-gh>[data-gm]'); if(gm){ gm.hidden=!nm; gm.textContent=nm; gm.title=nm+(nm>1?' settings':' setting')+' edited from the default — click to put this group back to its defaults (⌘Z undoes)'; }
+  const mm=el.querySelector(':scope>.st-gb>.st-more>[data-mm]'); if(mm){ mm.hidden=!nmm; mm.textContent=nmm+' edited'; } }
+const NOMOD={name:1};
+const isMod=(f,o,def)=>!!def&&!NOMOD[f.p]&&(f.pair||[f.p]).some(p=>JSON.stringify(getP(o,p))!==JSON.stringify(getP(def,p)));
+const fmtN=v=>v==null||v===''?'':String(Math.round(+v*100)/100);
+/* one field. Returns flags: 1 a picked change sets it, 2 some change sets it, 4 edited from the default */
+function syncField(el,f,o,mk,def){
+  const key=f.p||(f.pair&&f.pair.join('|'))||(f.btn&&'btn:'+f.btn)||(f.info&&'info:'+f.info); if(!key) return 0;
   const row=el.querySelector(`[data-row="${key}"]`);
   if(f.show&&row) row.hidden=!f.show(o,ST);
-  if(f.info){ const n=el.querySelector(`[data-info="${f.info}"]`); if(n&&!n.hidden) n.textContent=f.fn(o); return; }
-  if(f.btn) return;
+  if(f.info){ const n=el.querySelector(`[data-info="${f.info}"]`); if(n&&!n.hidden) n.textContent=f.fn(o); return 0; }
+  if(f.btn) return 0;
   let mr=0; if(mk&&row){ const ps=f.pair||[f.p]; mr=ps.some(p=>pathHit(mk.set,p))?1:ps.some(p=>pathHit(mk.any,p))?2:0; row.classList.toggle('kset',mr===1); row.classList.toggle('kany',mr===2); }
+  if(row){ const md=!row.hidden&&isMod(f,o,def); row.classList.toggle('mod',md); if(md){ mr|=4; const d=row.querySelector('[data-rst]'); if(d) d.title='Edited — click to put it back to the default: '+defText(f,def); } }
   if(f.pair){ f.pair.forEach(p=>{ const inp=el.querySelector(`[data-p="${p}"]`); if(inp&&document.activeElement!==inp) inp.value=getP(o,p); }); return mr; }
   const v=getP(o,f.p);
   if(f.type==='chips'){ const m=v||{}; $$(`[data-pc="${f.p}"] [data-k]`,el).forEach(b=>b.classList.toggle('on',!!m[b.dataset.k])); return mr; }
-  if(f.type==='seg'||f.type==='grid'||f.type==='pal'||f.type==='swatch') $$(`[data-p="${f.p}"] [data-v]`,el).forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));
-  else { const inp=el.querySelector(`[data-p="${f.p}"]`); if(!inp||document.activeElement===inp) return mr; if(f.type==='check') inp.checked=!!v; else inp.value=v==null?'':v;
-    if(f.type==='range'){ const sp=inp.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtV(v,f); } }
+  if(f.type==='seg'||f.type==='grid'||f.type==='pal'||f.type==='swatch'){ const sv=String(v); let hit=false; $$(`[data-p="${f.p}"] [data-v]`,el).forEach(b=>{ const on=b.dataset.v===sv; if(on) hit=true; b.classList.toggle('on',on); });
+    if(f.custom){ const ci=el.querySelector(`[data-sc="${f.p}"]`); if(ci){ ci.classList.toggle('on',!hit); if(document.activeElement!==ci) ci.value=hit?'':fmtN(v); } } }
+  else { const inp=el.querySelector(`[data-p="${f.p}"]`); if(!inp) return mr;
+    if(f.type==='range'){ const ti=inp.parentElement.querySelector('.rvt'); if(ti&&document.activeElement!==ti) ti.value=fmtN(v); }
+    if(document.activeElement===inp) return mr; if(f.type==='check') inp.checked=!!v; else inp.value=v==null?'':v; }
   return mr; }
-function typed(f,raw,cur){ if(!f) return raw; if(f.opts){ const o=f.opts.find(x=>String(x[0])===String(raw)); return o?o[0]:raw; }
+function defText(f,def){ if(f.pair) return f.pair.map(p=>fmtN(getP(def,p))).join(' to '); const v=getP(def,f.p);
+  if(f.type==='chips'){ const on=f.opts.filter(x=>v&&v[x[0]]).map(x=>x[1]); return on.length?on.join(', '):'none'; }
+  if(f.type==='check') return v?'on':'off'; if(f.opts) return nameOf(f.opts,v); return fmtN(v)+(f.unit||''); }
+const defOf=o=>o===ST?SDEF:LDEF[o.type];
+/* put settings back to their defaults (on the picked change, while one is picked) */
+function resetPaths(o,ps){ const def=defOf(o); if(!def) return; clearTimeout(histT); pushHist();      // what you had is one undo away
+  const fn=x=>ps.forEach(p=>setP(x,p,clone(getP(def,p))));
+  const K=o===ST?null:keyOf(o); if(K) editKey(o,K,fn); else { fn(o); if(o===ST&&ps.indexOf('canvas.size')>=0){ const m=String(ST.canvas.size).split('x'); ST.canvas.w=+m[0]; ST.canvas.h=+m[1]; } }
+  changed({hist:'now'}); }
+const groupPaths=g=>{ const ps=[]; g.f.forEach(f=>{ if(f.p) ps.push(f.p); if(f.pair) ps.push.apply(ps,f.pair); }); if(g.on) ps.push(g.on); return ps; };
+function typed(f,raw,cur){ if(!f) return raw; if(f.opts){ const o=f.opts.find(x=>String(x[0])===String(raw)); if(o) return o[0];
+    if(f.custom){ const n=parseFloat(String(raw).replace(',','.')), C=f.custom, st=+C.step||1; return isFinite(n)?+clamp(Math.round(n/st)*st,C.min,C.max).toFixed(4):cur; } return raw; }
   if(f.type==='num'||f.type==='range'||f.type==='pair'){ const n=+raw; return isFinite(n)&&String(raw).trim()!==''?clamp(n,f.min,f.max):cur; } return raw; }
 /* a setting changes: on the layer itself, or — while one of its changes is picked — on that change (only what differs from before it is kept) */
 function setVal(o,p,v){ const sc=o===ST, K=sc?null:keyOf(o);
-  if(K&&!KNOKEY.test(p)){ editKey(o,K,x=>applyVal(x,p,v,false)); changed(); return; }
+  if(K&&!KNOKEY.test(p)){ editKey(o,K,x=>applyVal(x,p,v,false)); depthNudge(o,p,v); changed(); return; }
   applyVal(o,p,v,sc);
   if(!sc&&p==='walk.fill'&&v==='none'&&!o.hud.on) API.toast('No fill: turn on HUD text so the blocks show something','ok');
-  changed(); }
+  depthNudge(o,p,v); changed(); }
+/* setting a layer's depth or lifting HUD text needs depth on: turn it on, and say so */
+function depthNudge(o,p,v){ if(o===ST||ST.depth.on||!(p==='z'||p==='hud.lift')||!+v) return; ST.depth.on=true;
+  const still=ST.depth.cam==='none'&&ST.depth.view==='flat'; if(still) ST.depth.cam='drift';     // a still, flat camera shows no depth: give it a gentle drift
+  API.toast(`Depth is on${still?', with a gentle camera drift':''} — Scene › Depth sets the camera and view`,'ok'); }
 function applyVal(o,p,v,sc){
   if(sc&&p==='sq.by'&&v!==ST.sq.by){ const G=geo(ST); ST.sq.rows=G.R; ST.sq.px=Math.round(G.s); }          // start from what shows now
   if(!sc&&p==='sqm'&&v==='custom'&&o.sqm!=='custom'){ const G=geo(layerS(ST,o)); o.sq={rows:G.R,gap:ST.sq.gap,edge:ST.sq.edge}; }
@@ -13232,6 +13402,10 @@ function sideEvents(){ const side=$('#stSide');
   side.addEventListener('click',e=>{ const t=e.target; if(t.closest('[contenteditable="true"]')) return;
     const add=t.closest('[data-add]'); if(add){ popAdd(add); return; }
     const c=ctxOf(t); if(!c) return; const o=c.o;
+    const rs=t.closest('[data-rst]'); if(rs){ e.preventDefault(); e.stopPropagation(); resetPaths(o,rs.dataset.rst.split('|')); return; }
+    const gm=t.closest('[data-gm]'); if(gm){ e.stopPropagation(); const k=gm.dataset.gm, g=o===ST?SG.find(x=>'S:'+x.k===k):LG[o.type].find(x=>gkey(o.type,x)===k);
+      if(g){ resetPaths(o,groupPaths(g)); API.toast(`${g.t}: back to the defaults — ⌘Z undoes it`); } return; }
+    if(t.closest('.segc,.rvt')) return;
     if(c.card){ const L=o; SELL=L.id;
       const K=keyOf(L), kb=t.closest('[data-kbar]');
       if(kb){
@@ -13267,13 +13441,23 @@ function sideEvents(){ const side=$('#stSide');
       else { K.d=clamp(Math.round(v*M.fps)/N,0,1-K.t); if(K.ease==='cut'&&K.d>0) K.ease='io'; }
       const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtT((t.dataset.kf==='t'?K.t:K.d)*sec); changed(); return; }
     if(!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p];
-    if(f&&f.type==='range'){ setVal(c.o,p,typed(f,t.value,cur(c.o,p))); const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtV(cur(c.o,p),f); } });
+    if(f&&f.type==='range'){ setVal(c.o,p,typed(f,t.value,cur(c.o,p))); const ti=t.parentElement.querySelector('.rvt'); if(ti) ti.value=fmtN(cur(c.o,p)); } });
   side.addEventListener('change',e=>{ const t=e.target; if(!t.dataset) return;
     if(t.dataset.kf||t.dataset.kback!=null){ const c=ctxOf(t), L=c&&c.o; if(!L||!c.card) return; const K=keyOf(L);
       if(t.dataset.kback!=null) L.kback=t.checked; else if(t.dataset.kf==='fresh'&&K) K.fresh=t.checked;
       changed({hist:'now'}); if(t.type==='range'){ t.blur(); syncSide(); } return; }
+    if(t.dataset.sc||t.dataset.rv){ const c=ctxOf(t); if(!c) return; const p=t.dataset.sc||t.dataset.rv, f=c.F[p]; if(!f) return; const n=parseFloat(String(t.value).replace(',','.'));
+      if(!isFinite(n)){ syncSide(); return; }
+      if(t.dataset.sc) setVal(c.o,p,typed(f,n,cur(c.o,p)));
+      else { let v=clamp(n,f.min,f.tmax!=null?f.tmax:f.max); if(f.step) v=+(Math.round(v/f.step)*f.step).toFixed(4); setVal(c.o,p,v); }
+      return; }
     if(!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p]; if(!f||f.type==='range') return;
     setVal(c.o,p,f.type==='check'?t.checked:typed(f,t.value,cur(c.o,p))); if(f.type==='num'||f.type==='pair') t.value=cur(c.o,p); });
+  side.addEventListener('keydown',e=>{ const t=e.target; if(!t.matches||!t.matches('.segc,.rvt')) return;
+    if(e.key==='Enter'){ e.preventDefault(); t.blur(); } else if(e.key==='Escape'){ e.preventDefault(); t.value=''; t.blur(); syncSide(); }
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){ const c=ctxOf(t); if(!c) return; const p=t.dataset.sc||t.dataset.rv, f=c.F[p]; if(!f) return; e.preventDefault();
+      const st=(f.custom&&f.custom.step)||f.step||1, n=(parseFloat(t.value)||+cur(c.o,p)||0)+(e.key==='ArrowUp'?1:-1)*st*(e.shiftKey?10:1); t.value=fmtN(n); } });
+  side.addEventListener('focusin',e=>{ const t=e.target; if(t.matches&&t.matches('.segc,.rvt')) setTimeout(()=>{ try{ t.select(); }catch(x){} },0); });
   side.addEventListener('dblclick',e=>{ const b=e.target.closest('.st-lname b'); if(!b) return; const c=ctxOf(b); if(!c||!c.card) return; e.preventDefault();
     b.contentEditable='true'; b.focus(); try{ document.getSelection().selectAllChildren(b); }catch(x){}
     const fin=ok=>{ b.removeEventListener('blur',onBlur); b.removeEventListener('keydown',onKey); b.contentEditable='false';
@@ -13323,8 +13507,21 @@ function renderChips(){ $('#stPresets').innerHTML=PRESETS.map((p,i)=>`<button cl
   LOOKS.map((l,i)=>{ let t=''; try{ t=recipe(norm(l.S)); }catch(e){} return `<button class="st-chip mine" data-look="${i}" title="${esc(t)}">★ ${esc(l.name)}<span class="x" data-del="${i}" title="Remove">✕</span></button>`; }).join(''); }
 
 /* ------------------------------------------------------------------ export */
-const XP=Object.assign({fmt:'mov',size:'1',loops:'1'},store.get('gb.studio.exp',{}));
-function xSeg(id,v){ $$('#'+id+' [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v))); }
+const XP=Object.assign({fmt:'mov',size:'1',loops:'1',split:'all'},store.get('gb.studio.exp',{}));
+/* the files an export makes: one, or one per visible layer (bottom first), with Blocks layers' HUD text apart if asked */
+function xJobs(){ if(XP.split!=='each'&&XP.split!=='hud') return [{only:null,label:''}]; const out=[];
+  ST.layers.filter(L=>L.on).forEach(L=>{ if(XP.split==='hud'&&L.type==='blocks'&&L.hud&&L.hud.on){ out.push({only:{id:L.id,part:'fill'},label:L.name+' blocks'}); out.push({only:{id:L.id,part:'hud'},label:L.name+' HUD'}); }
+    else out.push({only:{id:L.id,part:null},label:L.name}); });
+  return out.length?out:[{only:null,label:''}]; }
+const fileBit=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'layer';
+function xSeg(id,v){ let hit=false; $$('#'+id+' [data-v]').forEach(b=>{ const on=b.dataset.v===String(v); if(on) hit=true; b.classList.toggle('on',on); });
+  const ci=$('#'+id+' .segc'); if(ci){ ci.classList.toggle('on',!hit); if(document.activeElement!==ci) ci.value=hit?'':fmtN(v); } }
+/* the typed box at the end of a fixed option row outside the side panel (Plays, Loops in the file) */
+function segBox(id,min,max,set){ const el=$('#'+id+' .segc'); if(!el) return;
+  el.addEventListener('change',()=>{ const n=Math.round(parseFloat(el.value)); if(isFinite(n)) set(clamp(n,min,max)); else changed({hist:false}); });
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } else if(e.key==='Escape'){ e.preventDefault(); el.value=''; el.blur(); }
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); el.value=clamp((parseFloat(el.value)||+model(ST).loops||1)+(e.key==='ArrowUp'?1:-1),min,max); } e.stopPropagation(); });
+  el.addEventListener('focus',()=>setTimeout(()=>{ try{ el.select(); }catch(x){} },0)); }
 function xInfo(){ const M=model(ST), k=+XP.size, mp4=XP.fmt==='mp4', W=mp4?Math.max(2,Math.round(M.G.W*k/2)*2):Math.round(M.G.W*k), H=mp4?Math.max(2,Math.round(M.G.H*k/2)*2):Math.round(M.G.H*k);
   $('#stxLoopsF').hidden=XP.fmt==='png';
   const fr=M.TL, clear=ST.canvas.bg==='none', sio=ST.io||{};
@@ -13334,25 +13531,34 @@ function xInfo(){ const M=model(ST), k=+XP.size, mp4=XP.fmt==='mp4', W=mp4?Math.
   if(ST.layers.some(L=>L.on&&L.type==='blocks'&&L.walk.cycle==='onlyon')&&XP.fmt!=='png') t+='<br><span style="color:#F5A524">“On, stay” walks on and holds — it isn’t a loop.</span>';
   if(XP.fmt!=='png'&&((sio.in&&sio.in.on)||(sio.out&&sio.out.on)||ST.layers.some(L=>L.on&&L.io&&(L.io.in.p!=='none'||L.io.out.p!=='none')))) t+='<br>It has an in / out, so it plays once as an intro or outro (not a seamless loop).';
   else if(XP.fmt!=='png'&&M.loops>1) t+=`<br>The loop plays ${M.loops} times.`;
+  if(XP.fmt!=='png'&&depthOn(ST)&&CAM_ONCE[ST.depth.cam]) t+=`<br><span style="color:#F5A524">The camera’s ${nameOf(CAMS,ST.depth.cam).toLowerCase()} runs once over the timeline, so it isn’t a seamless loop.</span>`;
+  const J=xJobs(); if(J.length>1){ t+=`<br><b>${J.length} files</b>, bottom first: ${J.map(j=>esc(j.label)).join(' · ')}. Same size and length — stack them in that order.`+(ST.canvas.bg!=='none'||(sio.in&&sio.in.on)||(sio.out&&sio.out.on)?' The background and the scene’s solid-colour in / out stay out of them.':'')+(XP.fmt==='mp4'?' MP4 has no transparency, so each one is on black — MOV with alpha stacks cleanly.':''); }
   if(XP.fmt==='mp4'&&typeof VideoEncoder==='undefined') t+='<br><span style="color:#F5A524">This browser / After Effects version can’t encode MP4 — use MOV with alpha, or the web app in Chrome.</span>';
   $('#stxInfo').innerHTML=t; $('#stxGo').disabled=XP.fmt==='mp4'&&typeof VideoEncoder==='undefined'; }
-function xOpen(){ play(false); xSeg('stxFmt',XP.fmt); xSeg('stxSize',XP.size); xSeg('stxLoops',model(ST).loops); $('#stxBar').hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; xInfo(); $('#stExpModal').hidden=false; }
+function xOpen(){ play(false); xSeg('stxFmt',XP.fmt); xSeg('stxSize',XP.size); xSeg('stxSplit',XP.split); xSeg('stxLoops',model(ST).loops); $('#stxBar').hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; xInfo(); $('#stExpModal').hidden=false; }
 const XS={busy:false,cancel:false};
 const xBytes=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer,d.byteOffset||0,d.byteLength).slice();
 async function xRun(){
   const M=model(ST), G=M.G, fps=M.fps, k=+XP.size||1, fmt=XP.fmt, mp4=fmt==='mp4';
   const W=mp4?Math.max(2,Math.round(G.W*k/2)*2):Math.max(1,Math.round(G.W*k)), H=mp4?Math.max(2,Math.round(G.H*k/2)*2):Math.max(1,Math.round(G.H*k));
-  const vis=ST.layers.filter(L=>L.on), fb=vis.find(L=>L.type==='blocks'), slug='studio-'+(fb?fb.walk.pattern:vis.some(L=>L.type==='cubes')?'cubes':vis.some(L=>L.type==='trans')?'transition':'grid')+'-s'+ST.seed+'-'+W+'x'+H, name=API.projFile(slug,fmt);
+  const vis=ST.layers.filter(L=>L.on), fb=vis.find(L=>L.type==='blocks'), slug='studio-'+(fb?fb.walk.pattern:vis.some(L=>L.type==='cubes')?'cubes':vis.some(L=>L.type==='trans')?'transition':'grid')+'-s'+ST.seed+'-'+W+'x'+H;
+  const J=xJobs(), many=J.length>1, nameOf_=(j,i)=>API.projFile(many?slug+'_'+String(i+1).padStart(2,'0')+'-'+fileBit(j.label):slug,fmt);
   const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
-  const frame=f=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(W/G.W,0,0,H/G.H,0,0); paint(g,M,f%M.TL);
-    if(mp4&&ST.canvas.bg==='none'){ g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='destination-over'; g.fillStyle='#000'; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; } };
-  if(fmt==='png'){ frame(Math.floor(T.t)); const bytes=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer());
-    const sink=await API.expSink(name); if(!sink) return; sink.write(bytes); await sink.close(); $('#stExpModal').hidden=true; API.toast(`${API.inAE?'Saved':'Exported'} ${name}`,'ok'); return; }
-  const N=M.TL, sink=await API.expSink(name); if(!sink) return;
-  const bar=$('#stxBar'), info=$('#stxInfo'), prog=(i,txt)=>{ bar.firstElementChild.style.width=Math.round(100*i/N)+'%'; info.textContent=txt||`Frame ${i} of ${N}`; };
+  let only=null; const frame=f=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(W/G.W,0,0,H/G.H,0,0); paint(g,M,f%M.TL,only);
+    if(mp4&&(ST.canvas.bg==='none'||only)){ g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='destination-over'; g.fillStyle='#000'; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; } };
+  /* the first file asks where to save (in After Effects); the others go next to it */
+  let dir=null; const sinkFor=async(name,i)=>{ if(i===0||!API.expSinkAt||!dir){ const sk=await API.expSink(name); if(sk&&sk.path&&API.expSinkAt) dir=String(sk.path).replace(/[\\/][^\\/]*$/,''); return sk; } return API.expSinkAt(dir+'/'+name); };
+  if(fmt==='png'){ const saved=[];
+    for(let i=0;i<J.length;i++){ only=J[i].only; frame(Math.floor(T.t)); const bytes=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()), name=nameOf_(J[i],i);
+      const sink=await sinkFor(name,i); if(!sink) return; sink.write(bytes); await sink.close(); saved.push(name); }
+    $('#stExpModal').hidden=true; API.toast(`${API.inAE?'Saved':'Exported'} ${many?saved.length+' files':saved[0]}`,'ok'); return; }
+  const N=M.TL, bar=$('#stxBar'), info=$('#stxInfo');
+  let jl='', prog=(i,txt)=>{ bar.firstElementChild.style.width=Math.round(100*i/N)+'%'; info.textContent=txt||`${jl}Frame ${i} of ${N}`; };
   XS.busy=true; XS.cancel=false; bar.hidden=false; $('#stxGo').hidden=true; $('#stxCancel').textContent='Stop';
-  let enc=null, err=null;
-  try{ let mux;
+  let enc=null, err=null, sink=null, done=[];
+  try{ for(let ji=0;ji<J.length;ji++){ only=J[ji].only; jl=many?`File ${ji+1} of ${J.length} (${J[ji].label}) · `:''; enc=null; err=null;
+    const name=nameOf_(J[ji],ji); sink=await sinkFor(name,ji); if(!sink){ if(ji===0){ XS.busy=false; bar.hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; return; } throw new Error('could not save '+name); }
+    let mux;
     if(!mp4){ mux=GBMux.create({qt:true,width:W,height:H,fps,video:{codec:'png ',depth:32},sink:b=>sink.write(b),patch:(a,b)=>sink.patch(a,b)});
       for(let i=0;i<N;i++){ if(XS.cancel) throw new Error('stopped'); frame(i); const blob=await new Promise(r=>c.toBlob(r,'image/png')); mux.addVideo(new Uint8Array(await blob.arrayBuffer()),true); if(i%3===0){ prog(i); await new Promise(r=>setTimeout(r,0)); } } }
     else { const cands=W*H>1920*1088?['avc1.640033','avc1.4d0033','avc1.42e033']:['avc1.640028','avc1.4d0028','avc1.42e028']; let cfg=null;
@@ -13365,14 +13571,15 @@ async function xRun(){
         const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)}); enc.encode(vf,{keyFrame:i%Math.max(1,Math.round(fps*2))===0}); vf.close();
         while(enc.encodeQueueSize>4) await new Promise(r=>setTimeout(r,1)); vid.description=vDesc; flushQ(); if(i%3===0){ prog(i); await new Promise(r=>setTimeout(r,0)); } }
       await enc.flush(); vid.description=vDesc; flushQ(); if(!vDesc) throw new Error('the encoder gave no H.264 header'); }
-    prog(N,'Finishing…'); mux.finish(); await sink.close(); API.toast(API.inAE?`Saved ${sink.path}`:`Exported ${name}`,'ok'); $('#stExpModal').hidden=true;
+    prog(N,jl+'Finishing…'); mux.finish(); await sink.close(); done.push(API.inAE?sink.path:name); sink=null; try{ enc&&enc.state!=='closed'&&enc.close(); }catch(x){} }
+    API.toast(many?`${API.inAE?'Saved':'Exported'} ${done.length} files, one per layer`:API.inAE?`Saved ${done[0]}`:`Exported ${done[0]}`,'ok'); $('#stExpModal').hidden=true;
   }catch(e){ if(String(e&&e.message)==='stopped') API.toast('Export stopped'); else API.toast('Export failed: '+(e&&e.message||e),'err'); try{ if(API.inAE&&sink&&sink.close) await sink.close(); }catch(x){} }
   finally{ try{ enc&&enc.state!=='closed'&&enc.close(); }catch(x){} XS.busy=false; $('#stxBar').hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; }
 }
 $('#stExpModal').addEventListener('click',e=>{ const M=$('#stExpModal'), sb=e.target.closest('.seg [data-v]');
   if(sb&&!XS.busy){ const id=sb.parentElement.id;
     if(id==='stxLoops'){ setVal(ST,'canvas.loops',+sb.dataset.v); xSeg(id,sb.dataset.v); xInfo(); return; }
-    const key={stxFmt:'fmt',stxSize:'size'}[id]; if(key){ XP[key]=sb.dataset.v; store.set('gb.studio.exp',XP); xSeg(id,sb.dataset.v); xInfo(); } return; }
+    const key={stxFmt:'fmt',stxSize:'size',stxSplit:'split'}[id]; if(key){ XP[key]=sb.dataset.v; store.set('gb.studio.exp',XP); xSeg(id,sb.dataset.v); xInfo(); } return; }
   const b=e.target.closest('[data-sx]'); if(e.target===M&&!XS.busy){ M.hidden=true; return; } if(!b) return;
   if(b.dataset.sx==='cancel'){ if(XS.busy){ XS.cancel=true; return; } M.hidden=true; return; }
   if(b.dataset.sx==='go'&&!XS.busy) xRun(); });
@@ -13394,6 +13601,8 @@ $('#stRand').onclick=doRand; $('#stMix').onclick=doMix; $('#stShuffle').onclick=
 $('#stExport').onclick=xOpen; $('#stPlay').onclick=()=>play();
 $('#stChecker').onchange=()=>draw();
 $('#stLoops').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) setVal(ST,'canvas.loops',+b.dataset.v); });
+segBox('stLoops',1,12,n=>setVal(ST,'canvas.loops',n));
+segBox('stxLoops',1,12,n=>{ setVal(ST,'canvas.loops',n); xSeg('stxLoops',n); xInfo(); });
 $('#stAddKey').onclick=()=>addKey(keyTarget());
 $('#stSaveLook').onclick=()=>{ const n='Look '+(LOOKS.length+1); LOOKS.push({name:n,S:clone(ST)}); store.set('gb.studio.looks',LOOKS); renderChips(); API.toast(`Saved “${n}” — it’s in the chips at the top`,'ok'); };
 $('#stPresets').addEventListener('click',e=>{ const d=e.target.closest('[data-del]'); if(d){ e.stopPropagation(); LOOKS.splice(+d.dataset.del,1); store.set('gb.studio.looks',LOOKS); renderChips(); return; }

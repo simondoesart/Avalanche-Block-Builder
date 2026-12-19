@@ -8243,7 +8243,7 @@ function studioAPI(){
     hudItems:(vb,rect,o)=>swap(o,()=>fillItems(null,Object.assign({num:false},vb),rect,false)),
     drawHud:(g,items,base,tf,alpha,tEnd,o)=>swap(o,()=>drawFillItems(g,items,0,0,base,tf,alpha,tEnd)),
     hudReset:()=>{ looks.clear(); fillCache.clear(); fontCW={}; },
-    expSink, projFile, toast,
+    expSink, expSinkAt:inAE?sinkAtPath:null, projFile, toast,
     builderPause:()=>{ try{ if(U.playing) stopPlay(); }catch(e){} },
     builderShow:()=>{ try{ resize(); }catch(e){} }
   };
@@ -8287,14 +8287,16 @@ function expDraw(c,t,k,mbN){ const sv={sc:V.sc,ox:V.ox,oy:V.oy,cw:V.cw,ch:V.ch,d
 /* where the file goes: the browser downloads it; in After Effects you pick a place and it's written as it renders */
 async function expSink(name){
   if(inAE){ const sd=saveDir(), base=sd?(sd+'/'+projName()).replace(/"/g,''):null; if(base) await evalHost('(function(){var F=new Folder("'+base.replace(/\\/g,'/')+'");if(!F.exists)F.create();return "OK";})()');
-    const r=String(await evalHost('(function(){var f=new File('+(base?'"'+base.replace(/\\/g,'/')+'/'+name+'"':'Folder.myDocuments.fsName+"/'+name+'"')+').saveDlg("Save video");return f?"OK|"+f.fsName:"CANCEL";})()')); if(r.indexOf('OK|')!==0) return null; const path=r.slice(3);
+    const r=String(await evalHost('(function(){var f=new File('+(base?'"'+base.replace(/\\/g,'/')+'/'+name+'"':'Folder.myDocuments.fsName+"/'+name+'"')+').saveDlg("Save video");return f?"OK|"+f.fsName:"CANCEL";})()')); if(r.indexOf('OK|')!==0) return null; return sinkAtPath(r.slice(3)); }
+  const parts=[]; return {path:name,write:b=>parts.push(b),patch:(at,b)=>{ let off=0; for(const p of parts){ if(at<off+p.length){ p.set(b,at-off); return; } off+=p.length; } },
+    close:()=>{ const url=URL.createObjectURL(new Blob(parts,{type:({mov:'video/quicktime',mp4:'video/mp4',png:'image/png',svg:'image/svg+xml',txt:'text/plain'})[name.split('.').pop()]||'application/octet-stream'})); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }}; }
+/* in After Effects: a file at a known path (no save dialog), written with node fs, or through cep.fs when node is off */
+function sinkAtPath(path){
     const req=(window.cep_node&&window.cep_node.require)||window.require;
     if(req){ try{ const fs=req('fs'), Bf=(window.cep_node&&window.cep_node.Buffer)||req('buffer').Buffer, fd=fs.openSync(path,'w');
       return {path,write:b=>fs.writeSync(fd,Bf.from(b.buffer,b.byteOffset,b.byteLength)),patch:(at,b)=>fs.writeSync(fd,Bf.from(b.buffer,b.byteOffset,b.byteLength),0,b.byteLength,at),close:()=>fs.closeSync(fd)}; }catch(e){} }
     const parts=[]; return {path,write:b=>parts.push(b),patch:(at,b)=>{ let off=0; for(const p of parts){ if(at<off+p.length){ p.set(b,at-off); return; } off+=p.length; } },
       close:async()=>{ const blob=new Blob(parts), b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); const w=window.cep.fs.writeFile(path,b64,window.cep.encoding.Base64); if(w&&w.err) throw new Error('could not write the file (error '+w.err+')'); }}; }
-  const parts=[]; return {path:name,write:b=>parts.push(b),patch:(at,b)=>{ let off=0; for(const p of parts){ if(at<off+p.length){ p.set(b,at-off); return; } off+=p.length; } },
-    close:()=>{ const url=URL.createObjectURL(new Blob(parts,{type:({mov:'video/quicktime',mp4:'video/mp4',png:'image/png',svg:'image/svg+xml',txt:'text/plain'})[name.split('.').pop()]||'application/octet-stream'})); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }}; }
 /* centre the column rules: how far to slide everything sideways (in world px) so the gap between the frame edge and the first rule
    is the same on the left and right; also returns that margin and the rule spacing on screen */
 function ruleCentring(t){ const L=D.look; if(!L.rulesOn) return null; const G=geom(); let P=null; try{ P=withLayer('main',()=>animOn()?plan(geom()):null); }catch(e){}

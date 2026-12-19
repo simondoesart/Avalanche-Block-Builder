@@ -616,6 +616,40 @@ body:not(.studio) #studio{display:none!important}
 .st-f .seg button{font-size:11px;padding:0 5px}
 .st-f input[type=range]{width:100%;accent-color:var(--accent)}
 .st-f .rv{display:flex;align-items:center;gap:6px}.st-f .rv span{min-width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+/* typed values: the last box of an option row, and the number by a slider */
+.seg .segc{flex:0 0 40px;width:40px;min-width:0;height:22px;border:1px dashed var(--line2);border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:11px;text-align:center;padding:0 3px;outline:none;font-variant-numeric:tabular-nums}
+.seg .segc::placeholder{color:var(--dim)}
+.seg .segc:hover{color:var(--text);border-color:var(--muted)}
+.seg .segc:focus{border-style:solid;border-color:var(--accent);color:var(--text);background:var(--panel2)}
+.seg .segc.on{border-style:solid;border-color:transparent;background:#3b3b42;color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.st-f .rv .rvt{flex:0 0 42px;width:42px;height:22px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:11px;text-align:right;padding:0 4px;outline:none;font-variant-numeric:tabular-nums;min-width:0}
+.st-f .rv .rvt:hover{border-color:var(--line2);color:var(--text)}
+.st-f .rv .rvt:focus{border-color:var(--accent);background:var(--field);color:var(--text);text-align:center}
+.st-f .rv .rvu{min-width:0;margin-left:-5px;font-size:10.5px;color:var(--dim)}
+.st-f .rv .rvu:empty{display:none}
+/* edited from the default: a dot by the name (click it to put the default back), a brighter name, an underline on the pick */
+.st-md{display:none}
+.st-f.mod,.st-ck.mod{position:relative}
+.st-f.mod>.lbl{color:var(--text)}
+.st-ck.mod{color:var(--text)}
+.st-f.mod .st-md,.st-ck.mod .st-md{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent2);margin:0 5px 0 0;vertical-align:1px;cursor:pointer;flex:none;position:relative;transition:transform .1s}
+.st-ck.mod .st-md{margin:5px 0 0 auto}
+.st-f.mod .st-md:hover,.st-ck.mod .st-md:hover{transform:scale(1.5);box-shadow:0 0 0 2px rgba(255,127,123,.25)}
+.st-f.mod .st-md.abs{position:absolute;right:-9px;top:50%;margin:-3px 0 0}
+.st-f.mod .seg button.on,.st-f.mod .seg .segc.on{box-shadow:inset 0 -2px 0 var(--accent2)}
+.st-f.mod .st-pgrid button.on{box-shadow:inset 0 -2px 0 var(--accent2)}
+.st-f.mod .rv .rvt{color:var(--accent2)}
+.st-f.mod input[type=range]{accent-color:var(--accent2)}
+.st-f.mod .num input,.st-f.mod .st-txt,.st-f.mod select{color:var(--accent2)}
+.st-gm{flex:none;height:16px;min-width:16px;padding:0 5px;border-radius:8px;border:1px solid rgba(255,127,123,.35);background:rgba(255,127,123,.08);color:var(--accent2);font:inherit;font-size:10px;line-height:14px;cursor:pointer;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:3px}
+.st-gm::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.st-gm:hover{background:rgba(255,127,123,.2);border-color:var(--accent2)}
+.st-gm:hover::before{content:'↺';width:auto;height:auto;background:none;font-size:10px;line-height:1}
+.st-gm[hidden]{display:none}
+.st-mm{font-style:normal;color:var(--accent2);font-size:10px;margin-left:4px}
+.st-mm::before{content:'· '}
+.st-mm[hidden]{display:none}
+.st-tlbar .seg .segc,#stxLoops .segc{height:20px}
 .st-f .num{height:26px}
 .st-pal{display:flex;gap:3px;flex-wrap:wrap}
 .st-pal button{width:24px;height:20px;border-radius:5px;border:1px solid var(--line2);cursor:pointer;padding:0;overflow:hidden;display:flex}
@@ -1979,7 +2013,7 @@ body:not(.studio) #studio{display:none!important}
           <span class="tc" id="stTc">0.00s</span>
           <button class="btn ghost st-kaddb" id="stAddKey" title="Add a change to the picked layer at the playhead, then set anything — it changes there (K)">◆ Add change <kbd>K</kbd></button>
           <span class="st-tlhint" id="stTlHint"></span>
-          <span class="lbl" title="How many times the loop plays on the timeline and in the export">Plays</span><div class="seg" id="stLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button></div>
+          <span class="lbl" title="How many times the loop plays on the timeline and in the export">Plays</span><div class="seg hasc" id="stLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button><input class="segc" type="text" inputmode="decimal" spellcheck="false" placeholder="#" title="Type any number of plays (1–12), then Enter"></div>
           <label class="check" title="Show a checkerboard where the background is clear"><input type="checkbox" id="stChecker" checked> Checker</label>
         </div>
         <div class="st-tlw" id="stTlWrap"><canvas id="stTlCv"></canvas></div>
@@ -1994,7 +2028,8 @@ body:not(.studio) #studio{display:none!important}
     <div style="display:grid;gap:11px;padding:14px 16px">
       <div class="field stack"><span class="lbl">Format</span><div class="seg" id="stxFmt"><button data-v="mov" title="QuickTime with transparency (PNG frames). Drops straight into After Effects or Premiere over other footage">MOV with alpha</button><button data-v="mp4" title="H.264 video. No transparency: a clear background comes out black">MP4</button><button data-v="png" title="The frame at the playhead, as a PNG">PNG frame</button></div></div>
       <div class="field2"><div class="field stack"><span class="lbl">Size</span><div class="seg" id="stxSize"><button data-v="1">100%</button><button data-v="0.5">50%</button><button data-v="0.25">25%</button></div></div>
-        <div class="field stack" id="stxLoopsF"><span class="lbl">Loops in the file</span><div class="seg" id="stxLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button></div></div></div>
+        <div class="field stack" id="stxLoopsF"><span class="lbl">Loops in the file</span><div class="seg hasc" id="stxLoops"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button><button data-v="4">4×</button><input class="segc" type="text" inputmode="decimal" spellcheck="false" placeholder="#" title="Type any number of plays (1–12), then Enter"></div></div></div>
+      <div class="field stack" id="stxSplitF"><span class="lbl">Layers</span><div class="seg" id="stxSplit"><button data-v="all" title="Everything in one file">One file</button><button data-v="each" title="A file for each visible layer, all the same size and length, ready to stack in After Effects or Premiere">A file per layer</button><button data-v="hud" title="A file per layer, and Blocks layers split again: the blocks in one file, their HUD text in another">Per layer, HUD apart</button></div></div>
       <div class="note" id="stxInfo"></div>
       <div class="expbar" id="stxBar" hidden><div></div></div>
     </div>
