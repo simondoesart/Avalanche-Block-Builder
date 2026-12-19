@@ -90,8 +90,21 @@ Workflow each round: edit `src/`, run `bash build.sh`, test, bump the manifest v
 - **`layerS(S, L)`** turns one layer into the older single-look shape (`walk`, `hud`, `gap`, `cubes`, `grid`, `trans`), so the schedule and draw functions work per layer. `model(S)` builds one cached sub-model per layer. Text layers keep clear of every visible blocks layer's rects, in pixels.
 - **Old looks** (v1, one of each thing) become a stack in `fromV1()`, keeping the old draw order and seed.
 - **Seamless loops.** Everything is periodic in the loop length N: speeds are whole laps, flicker and pulse (`act()`) use whole beats a loop, and HUD refresh splits the loop into whole segments.
-- **Side panel** is built from `SG` (scene groups) and `LG` (groups per layer type). A field with `more:true` sits under "More options". Field paths are relative to the layer.
-- **Testing:** `window.__gbStudioT` exposes `model`, `paint`, `randomize`, `norm`, `mkLayer`, `setLook`, `applyPreset` and more, for checks in a real browser.
+- **Side panel** is built from `SG` (scene groups) and `LG` (groups per layer type). A field with `more:true` sits under "More options". Field paths are relative to the layer. Groups can have `show(L)`; field type `chips` edits an object of on / off flags (`hud.ct.kinds`, `hud.ct.micros`…).
+- **Timeline.** It is `canvas.loops` × the loop (`M.TL` frames; the preview, the timecode and the export all use TL). `tlDraw()` draws a ruler, the scene in / out row, and one row per layer (top first). Each row shows `activity()`, the layer's in / out ramps and its changes ◆. Hit regions are kept in `TLV.hits`.
+- **Changes over time (keys).** `L.keys=[{id, t, d, ease, fresh, set:{path:value}}]`, where `t` and `d` are fractions of the loop. Changes repeat every loop.
+  - `keyStates(L)` gives the full settings at each change. `prepKeys` adds an automatic ease back to the start before the loop end (`L.kback`), so loops stay seamless.
+  - Paths matching `KDRAW` only affect drawing and tween (rates in `NOLERP` crossfade). Any other path changes the layout: `viewOf()` builds and caches a variant sub-model, and the two crossfade.
+  - `fresh` restarts the layer's own clock at the change. `KNOKEY` paths (name, offset, io…) are never keyed.
+  - Speed is a time remap (`prepSpeed` → `tauAt`). On a looping layer it is evened out to whole laps (`o.laps`).
+  - Editing: while a change is picked (`SEL`), `setVal` → `editKey()` stores only the leaves that differ from the state before it. `VIEW(L)` is what the card shows. Rows get `kset` / `kany` markers.
+- **In / out.**
+  - Scene: `S.io`, from or to a solid colour or clear, with chunk patterns from `chunkOrder()`. `io.stagger` brings layers in one by one.
+  - Per layer: `L.io.in/out` (`p`, `dur`, `at`, `ap`, `cell`).
+  - `layerIO()` / `sceneIO()` run inside `paint()`.
+- **Content.** `hud.ct` (kinds and picks, or `builder:true` to use the Builder's Text HUD tab) and `hud.an` (appear mode, type speed, draw time, steps, stagger, delay, leave, live rate) go to `API.hudItems` through `hudO()` → `ownCt()` in `3_app.js`.
+  - The micrographics (`MICROS`, `microItem`) and the restyled graphs live in `3_app.js`. They are original procedural drawings in a monoline HUD style. Do not copy files from commercial vector packs.
+- **Testing:** `window.__gbStudioT` exposes `model`, `paint`, `randomize`, `norm`, `mkLayer`, `setLook`, `applyPreset`, `addKey`, `selKey`, `keyStates`, `sceneIO`, `layerIO`, `TLV` and more, for checks in a real browser.
 
 ## Testing (headless, node)
 

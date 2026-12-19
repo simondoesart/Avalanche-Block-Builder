@@ -62,7 +62,7 @@ const DEF={
          out:{on:false,mode:'build',start:72,atEnd:false,dur:24,pattern:'walkoff',withWalk:true,wEnd:null,blockColors:false,dir:'fwd',w:0,h:0,len:8,appear:'wipe',curve:[0.33,0,0.67,1],cover:false,color:'#E6212F',output:'blocks',seed:5,jitter:0,preset:'walkoff',behind:false,world:true,solid:true,solidFade:8,solidAt:null}},
   fill:{on:true,target:'all',per:{},seed:7,density:'medium',family:'Aeonik Fono',style:'Regular',font:'AeonikFono-Regular',size:8,leading:100,caps:'upper',
         textColor:'#121212',outlinePct:0,outlineW:2,skipText:true,textPct:60,patternPct:40,dotSpacing:8,iconPct:20,iconSize:24,iconLib:'pixel',buildDur:12,graphW:1.5,look:'custom',
-        mix:{text:45,graph:30,combo:25},graphs:{line:true,step:false,area:true,bars:true,hist:false,candles:true,meter:true,heat:true,network:true,wave:false,depth:false},
+        mix:{text:45,graph:30,combo:25,micro:25},micros:{},graphs:{line:true,step:false,area:true,bars:true,hist:false,candles:true,meter:true,heat:true,network:true,wave:false,depth:false},
         combos:{stat:true,badge:true,iconrow:true,labelgraph:true,frame:false},pats:{cross:true,hatch:false,scan:false},
         pxSet:{cube:true,blocks:true,chain:true,lock:true,key:false,shield:true,bolt:true,check:true,hash:true,server:true,network:true,globe:true,wallet:false,db:true,chart:true,transfer:true,clock:true,pulse:true,snow:true,peak:true,term:true,stack:true,view:true,token:true,coin:false,doc:false,bank:false,up:true},
         mods:{kv:true,status:true,hashes:true,block:true,log:false,counter:true,dev:true,barcode:true,phrase:true,term:true,mempool:true,validator:true,latency:true,rpc:false,progress:true,consensus:true,stream:false,dots:true,ring:false,logo:true,icons:true},
@@ -523,19 +523,31 @@ function graphPrims(type,B,rnd,sw){
     const pts=ptsFrom(vals,n,0,B,step);
     if(area){ P.push({t:'p',pts:pts.concat([[B.x+B.w,B.y+B.h],[B.x,B.y+B.h]]),closed:true,f:1,o:.28,a:.85,b:.85,live:{vals,n,x:B.x,y:B.y,w:B.w,h:B.h,step,area:true}}); }
     P.push({t:'p',pts,sw:hw,trim:1,a:0,b:.85,live:{vals,n,x:B.x,y:B.y,w:B.w,h:B.h,step}});
-    const e=pts[pts.length-1], m=hw*3; P.push({t:'r',x:e[0]-m/2,y:e[1]-m/2,w:m,h:m,f:1,a:.9,b:.9});
+    const e=pts[pts.length-1], m=hw*2.4, L=vals.length, yv=k=>B.y+B.h-vals[(n-1+k)%L]*B.h, xy=[]; for(let k=0;k<L;k++) xy.push([0,yv(k)-yv(0)]);
+    P.push({t:'p',pts:[[B.x,e[1]],[e[0],e[1]]],sw:Math.max(.6,hw*.6),o:.4,dash:[2,3],a:.9,b:.9,lv:{n:L,xy}});
+    P.push({t:'p',pts:arcPts(e[0],e[1],m*1.3,0,2*Math.PI,14),closed:true,sw:Math.max(.6,hw*.8),a:.9,b:.9,lv:{n:L,xy}});
+    P.push({t:'r',x:e[0]-m/2,y:e[1]-m/2,w:m,h:m,f:1,a:.9,b:.9,lv:{n:L,xy}});
     P.push({t:'r',x:B.x,y:B.y+B.h-Math.max(1,hw*.5),w:B.w,h:Math.max(1,hw*.5),f:1,o:.4,a:0,b:0});
+    const nt=clamp(Math.round(B.w/14),4,24), th=Math.max(1.5,hw*1.6); for(let i=0;i<=nt;i++){ const x=B.x+B.w*i/nt; P.push({t:'r',x:x-.5,y:B.y+B.h,w:1,h:i%4===0?th*1.8:th,f:1,o:i%4===0?.7:.4,a:0,b:0}); }
   };
   switch(type){
     case 'line': line(false,false); break;
     case 'step': line(true,false); break;
     case 'area': line(false,true); break;
     case 'wave':{ const n=Math.max(12,Math.min(64,Math.round(B.w/4))), vals=series(rnd,n,'wave'); P.push({t:'p',pts:ptsFrom(vals,n,0,B,false),sw:hw,trim:1,a:0,b:.9,live:{vals,n,x:B.x,y:B.y,w:B.w,h:B.h}});
-      P.push({t:'r',x:B.x,y:B.y+B.h/2-.5,w:B.w,h:1,f:1,o:.3,a:0,b:0}); break; }
-    case 'bars': case 'hist':{
-      const gap=type==='bars'?Math.max(2,hw*2):Math.max(1,hw), bw=type==='bars'?Math.max(3,Math.min(B.w/6,hw*5)):Math.max(1,hw*1.2);
-      const n=Math.max(3,Math.floor((B.w+gap)/(bw+gap))), vals=series(rnd,n,type==='bars'?'up':'walk');
-      for(let i=0;i<n;i++){const h=Math.max(1,vals[i]*B.h), a=q16(i/n*.7); P.push({t:'r',x:B.x+i*(bw+gap),y:B.y+B.h-h,w:bw,h,f:1,grow:1,a,b:Math.min(1,a+.3)});}
+      P.push({t:'r',x:B.x,y:B.y+B.h/2-.5,w:B.w,h:1,f:1,o:.3,a:0,b:0});
+      const nt=clamp(Math.round(B.w/12),6,32), th=Math.max(1.5,B.h*.07); for(let i=0;i<=nt;i++){ const x=B.x+B.w*i/nt, M=i%4===0; P.push({t:'r',x:x-.5,y:B.y+B.h/2-(M?th:th*.5),w:1,h:M?th*2:th,f:1,o:M?.6:.35,a:0,b:0}); }
+      P.push({t:'p',pts:[[B.x,B.y],[B.x,B.y+B.h]],sw:Math.max(.6,hw*.6),o:.5,a:0,b:0},{t:'p',pts:[[B.x+B.w,B.y],[B.x+B.w,B.y+B.h]],sw:Math.max(.6,hw*.6),o:.5,a:0,b:0}); break; }
+    case 'bars':{
+      const gap=Math.max(2,hw*2), bw=Math.max(3,Math.min(B.w/6,hw*5));
+      const n=Math.max(3,Math.floor((B.w+gap)/(bw+gap))), vals=series(rnd,n,'up'); let top=B.y+B.h;
+      for(let i=0;i<n;i++){const h=Math.max(1,vals[i]*B.h), a=q16(i/n*.7); top=Math.min(top,B.y+B.h-h); P.push({t:'r',x:B.x+i*(bw+gap),y:B.y+B.h-h,w:bw,h,f:1,grow:1,a,b:Math.min(1,a+.3)});}
+      P.push({t:'p',pts:[[B.x,top-hw*1.5],[B.x+B.w,top-hw*1.5]],sw:Math.max(.6,hw*.6),o:.45,dash:[2,3],trim:1,a:.7,b:1});
+      break; }
+    case 'hist':{   // volume as dot-matrix columns: stacked units, each column builds up from the bottom
+      const c=Math.max(2,hw*1.8), gap=Math.max(1,c*.5), n=Math.max(3,Math.floor((B.w+gap)/(c+gap))), rows=Math.max(2,Math.floor((B.h+gap)/(c+gap))), vals=series(rnd,n,'walk');
+      for(let i=0;i<n;i++){ const k=Math.max(1,Math.round(vals[i]*rows)), x=B.x+i*(c+gap), a=q16(i/n*.75);
+        for(let j=0;j<rows;j++){ const y=B.y+B.h-(j+1)*c-j*gap; P.push(j<k?{t:'r',x,y,w:c,h:c,f:1,a,b:a}:{t:'r',x,y,w:c,h:c,f:1,o:.12,a:0,b:0}); } }
       break; }
     case 'candles':{
       const bw=Math.max(3,hw*4), gap=Math.max(2,hw*2), n=Math.max(3,Math.floor((B.w+gap)/(bw+gap))), vals=series(rnd,n+1,'walk');
@@ -543,10 +555,13 @@ function graphPrims(type,B,rnd,sw){
         P.push({t:'r',x:x+bw/2-Math.max(1,hw*.5)/2,y:Y(hi),w:Math.max(1,hw*.5),h:Math.max(1,Y(lo)-Y(hi)),f:1,a,b:a});
         const top=Y(Math.max(o,c)), bh=Math.max(1.5,Math.abs(Y(o)-Y(c)));
         P.push(c>=o?{t:'r',x,y:top,w:bw,h:bh,f:1,a,b:a}:{t:'r',x:x+hw/2,y:top+hw/2,w:Math.max(1,bw-hw),h:Math.max(1,bh-hw),sw:hw,a,b:a});}
+      { const yc=B.y+B.h-vals[n]*B.h; P.push({t:'p',pts:[[B.x,yc],[B.x+B.w,yc]],sw:Math.max(.6,hw*.6),o:.4,dash:[2,3],a:.9,b:.9}); }
       break; }
     case 'meter':{
       const n=Math.max(5,Math.min(24,Math.floor(B.w/Math.max(6,hw*6)))), gap=Math.max(1.5,hw*1.5), sw2=(B.w-gap*(n-1))/n, h=Math.min(B.h,Math.max(6,sw2*1.6)), k=Math.round(n*(.35+rnd()*.6)), y=B.y+B.h-h;
       for(let i=0;i<n;i++){const a=q16(i/n*.9); P.push(i<k?{t:'r',x:B.x+i*(sw2+gap),y,w:sw2,h,f:1,a,b:a}:{t:'r',x:B.x+i*(sw2+gap)+hw/2,y:y+hw/2,w:Math.max(1,sw2-hw),h:Math.max(1,h-hw),sw:hw,o:.6,a,b:a});}
+      if(y-B.y>hw*5){ const ty=y-hw*2.5; for(let i=0;i<=n;i++){ const x=B.x+i*(sw2+gap)-gap/2; P.push({t:'r',x:x-.5,y:ty-(i%5===0?hw*2:hw),w:1,h:i%5===0?hw*2:hw,f:1,o:.5,a:0,b:0}); }
+        const px=B.x+k*(sw2+gap)-gap/2, ts=Math.max(3,hw*2.4); P.push({t:'p',pts:[[px-ts*.6,ty-hw*2.6-ts],[px+ts*.6,ty-hw*2.6-ts],[px,ty-hw*2.6]],closed:true,f:1,a:.9,b:.9}); }
       break; }
     case 'heat':{
       const c=Math.max(4,Math.min(28,Math.floor(B.w/Math.max(5,hw*5)))), cs=B.w/c, r=Math.max(2,Math.floor(B.h/cs)), g=Math.max(1,cs*.18);
@@ -560,7 +575,9 @@ function graphPrims(type,B,rnd,sw){
       for(let i=1;i<m;i++){const p=nodes[i]; let bj=0,bd=1e9; for(let j=0;j<i;j++){const d=Math.hypot(nodes[j][0]-p[0],nodes[j][1]-p[1]); if(d<bd){bd=d;bj=j;}}
         const a=q16(i/m*.8); P.push({t:'p',pts:[nodes[bj],p],sw:Math.max(1,hw*.6),trim:1,o:.7,a,b:Math.min(1,a+.2)});
         if(i>2&&rnd()<.35){const j2=Math.floor(rnd()*i); if(j2!==bj) P.push({t:'p',pts:[nodes[j2],p],sw:Math.max(1,hw*.6),trim:1,o:.4,a,b:Math.min(1,a+.2)});}}
-      nodes.forEach((p,i)=>{const a=q16(i/m*.8), s=i===0||rnd()<.25?ns*1.6:ns; P.push({t:'r',x:p[0]-s/2,y:p[1]-s/2,w:s,h:s,f:1,a,b:a});});
+      nodes.forEach((p,i)=>{const a=q16(i/m*.8), big=i===0||rnd()<.25, r=(big?ns*1.6:ns)*.6;
+        P.push({t:'p',pts:arcPts(p[0],p[1],r,0,2*Math.PI,clamp(Math.round(r*2),10,20)),closed:true,sw:Math.max(.6,hw*.8),a,b:a});
+        if(big){ const d=Math.max(1.5,r*.6); P.push({t:'r',x:p[0]-d/2,y:p[1]-d/2,w:d,h:d,f:1,a,b:a}); }});
       break; }
     case 'depth':{
       const n=12, mid=B.x+B.w/2, gap=Math.max(2,hw*2), L=[], R=[]; let v=0,v2=0;
@@ -574,6 +591,169 @@ function graphPrims(type,B,rnd,sw){
   return P;
 }
 function graphItem(type,B,rnd,color){ const sw=Math.max(.5,+D.fill.graphW||1.5); return shapeItem('Graph · '+((GRAPHS.find(g=>g[0]===type)||[])[1]||type),graphPrims(type,B,rnd,sw),color,{graph:type}); }
+/* ---- micrographics: small instrument-style graphics (dials, scopes, radar, orbits, dot-matrix numbers…), drawn from code.
+   Each is a shape item. While its content is live it steps through frames (p.lv: per-step points, offsets or opacities),
+   so dials move, spinners turn and scopes run; a dial's needle sweeps in as it builds (p.sweep). In After Effects they build, then hold. */
+const MICROS=[['dial','Dial gauge'],['spinner','Tick spinner'],['loader','Dot loader'],['scope','Oscilloscope'],['plot','Plot + crosshair'],['radar','Radar'],['orbit','Orbits'],['ruler','Ruler'],['pills','Progress pills'],['matrix','Dot-matrix number'],['star','Node star'],['globe','Globe'],['levels','Levels']];
+const MICRO_SQ={dial:1,spinner:1,loader:1,radar:1,orbit:1,star:1,globe:1};
+const MICRO_LABELS=['CHANNEL 0#','SIGNAL','LATENCY','[SYNC]','[INITIALIZE]','SCAN','ORBIT 0#','NODE 0#','LOAD','[CONSENSUS]','UPTIME','FREQ','PHASE 0#','SECTOR #','[FUSION]','STATUS'];
+const DOT_FONT={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111'};
+function arcPts(cx,cy,r,a0,a1,n){ const out=[]; n=Math.max(2,n|0); for(let i=0;i<=n;i++){ const a=a0+(a1-a0)*i/n; out.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]); } return out; }
+const circN=r=>clamp(Math.round(r*.9),12,48);
+function rotPts(pts,cx,cy,a){ const c=Math.cos(a), s=Math.sin(a); return pts.map(p=>[cx+(p[0]-cx)*c-(p[1]-cy)*s,cy+(p[0]-cx)*s+(p[1]-cy)*c]); }
+function ellPts(cx,cy,rx,ry,tilt,n){ const out=[]; for(let i=0;i<=n;i++){ const a=2*Math.PI*i/n, x=rx*Math.cos(a), y=ry*Math.sin(a); out.push([cx+x*Math.cos(tilt)-y*Math.sin(tilt),cy+x*Math.sin(tilt)+y*Math.cos(tilt)]); } return out; }
+function pillPts(x,y,w,h){ const r=h/2; return arcPts(x+w-r,y+r,r,-Math.PI/2,Math.PI/2,8).concat(arcPts(x+r,y+r,r,Math.PI/2,Math.PI*1.5,8)); }
+const MSTEPS=24, pmod=(v,m)=>((v%m)+m)%m;
+function microPrims(type,B,rnd,sw){
+  const P=[], hw=Math.max(.75,sw), thin=Math.max(.6,hw*.6), TAU=2*Math.PI, n=MSTEPS, sq=!!MICRO_SQ[type];
+  const S=Math.min(B.w,B.h), R=S/2*.94, cx=sq?(B.ax==='r'?B.x+B.w-S/2:B.x+S/2):B.x+B.w/2, cy=B.y+B.h/2;
+  const dot=(x,y,s,extra)=>Object.assign({t:'r',x:x-s/2,y:y-s/2,w:s,h:s,f:1},extra||{});
+  const ring=(x,y,r,extra)=>Object.assign({t:'p',pts:arcPts(x,y,r,0,TAU,circN(r)),closed:true,sw:thin},extra||{});
+  switch(type){
+    case 'dial':{
+      const a0=Math.PI*.75, a1=Math.PI*2.25, nt=clamp(Math.round(R/2.4),12,36), maj=Math.max(1,Math.round(nt/6));
+      for(let i=0;i<=nt;i++){ const a=a0+(a1-a0)*i/nt, M=i%maj===0, r0=R*(M?.76:.87), b=q16(i/nt*.55);
+        P.push({t:'p',pts:[[cx+r0*Math.cos(a),cy+r0*Math.sin(a)],[cx+R*Math.cos(a),cy+R*Math.sin(a)]],sw:M?hw:thin,o:M?1:.55,a:b,b}); }
+      P.push({t:'p',pts:arcPts(cx,cy,R*.64,a0,a1,circN(R)),sw:thin,o:.4,trim:1,a:0,b:.5});
+      const v=.2+rnd()*.65, js=[]; let x=v; for(let s=0;s<n;s++){ js.push(x); x=clamp(x+(rnd()-.5)*.16+(v-x)*.3,.04,.98); }
+      const arcAt=w=>arcPts(cx,cy,R*.64,a0,a0+(a1-a0)*w,Math.max(3,Math.round(circN(R)*w)));
+      P.push({t:'p',pts:arcAt(v),sw:hw*2.2,trim:1,a:.45,b:.95,lv:{n,pts:js.map(arcAt)}});
+      const needle=w=>{ const a=a0+(a1-a0)*w; return [[cx-Math.cos(a)*R*.14,cy-Math.sin(a)*R*.14],[cx+Math.cos(a)*R*.84,cy+Math.sin(a)*R*.84]]; };
+      P.push({t:'p',pts:needle(v),sw:hw*1.2,sweep:[cx,cy,-(a1-a0)*v],a:.3,b:1,lv:{n,pts:js.map(needle)}});
+      P.push(dot(cx,cy,Math.max(2.5,hw*3.2),{a:.3,b:.3}));
+      break; }
+    case 'spinner':{
+      const nt=clamp(Math.round(R*.7),16,40), r0=R*.36;
+      for(let i=0;i<nt;i++){ const a=TAU*i/nt-Math.PI/2, L=(.35+.65*rnd()), ri=R-(R-r0)*L, b=q16(i/nt*.85), o=[];
+        for(let s=0;s<nt;s++){ const d=pmod(s-i,nt)/nt; o.push(.16+.84*Math.pow(1-d,3)); }
+        P.push({t:'p',pts:[[cx+ri*Math.cos(a),cy+ri*Math.sin(a)],[cx+R*Math.cos(a),cy+R*Math.sin(a)]],sw:i%4===0?hw:thin,a:b,b,lv:{n:nt,o}}); }
+      P.push(ring(cx,cy,r0*.7,{dash:[1.5,2.5],o:.5,trim:1,a:.1,b:.7}));
+      P.push(dot(cx,cy,Math.max(2,hw*2.4),{a:.2,b:.2}));
+      break; }
+    case 'loader':{
+      const nd=rnd()<.5?12:16, ds=Math.max(2,R*.15), rr=R*.74;
+      for(let i=0;i<nd;i++){ const a=TAU*i/nd-Math.PI/2, o=[]; for(let s=0;s<nd;s++){ const d=pmod(s-i,nd)/nd; o.push(d<.5?1-d*1.7:.15); }
+        P.push(dot(cx+rr*Math.cos(a),cy+rr*Math.sin(a),ds,{a:q16(i/nd*.8),b:q16(i/nd*.8),lv:{n:nd,o}})); }
+      P.push(ring(cx,cy,R,{o:.35,trim:1,a:0,b:.6}));
+      const pr=[]; for(let s=0;s<n;s++){ const f=(s+1)/n; pr.push(arcPts(cx,cy,R*.42,-Math.PI/2,-Math.PI/2+TAU*f,Math.max(3,Math.round(circN(R*.42)*f)))); }
+      P.push({t:'p',pts:pr[Math.round(n*.6)],sw:hw*1.4,trim:1,a:.4,b:.95,lv:{n,pts:pr}});
+      break; }
+    case 'scope':{
+      P.push({t:'r',x:B.x,y:B.y,w:B.w,h:B.h,sw:thin,o:.35,a:0,b:0});
+      P.push({t:'p',pts:[[B.x,cy],[B.x+B.w,cy]],sw:thin,o:.4,dash:[1,3],a:0,b:0},{t:'p',pts:[[cx,B.y],[cx,B.y+B.h]],sw:thin,o:.3,dash:[1,3],a:0,b:0});
+      const nT=10; for(let i=1;i<nT;i++){ const x=B.x+B.w*i/nT, h=Math.max(2,B.h*.06); P.push({t:'p',pts:[[x,cy-h],[x,cy+h]],sw:thin,o:.5,a:0,b:0}); }
+      const kind=pickR(rnd,['sine','beat','decay','sweep','square']), A=B.h*.38, cyc=3+Math.floor(rnd()*4), np=clamp(Math.round(B.w/2),40,160), dk=2+rnd()*3;
+      const f=(x,ph)=>{ const c=TAU*(cyc*x+ph); switch(kind){ case 'beat': return Math.sin(c*2)*Math.sin(TAU*(x*.9+ph*.5));
+        case 'decay': return Math.exp(-dk*x)*Math.sin(c*1.5); case 'sweep': return Math.sin(TAU*(1.5*x+cyc*1.2*x*x+ph)); case 'square': return Math.tanh(4*Math.sin(c)); default: return Math.sin(c); } };
+      const at=ph=>{ const o=[]; for(let i=0;i<np;i++){ const x=i/(np-1); o.push([B.x+x*B.w,cy-A*f(x,ph)]); } return o; };
+      const fr=[]; for(let s=0;s<n;s++) fr.push(at(s/n));
+      if(kind==='decay'){ const env=sg=>{ const o=[]; for(let i=0;i<np;i+=2){ const x=i/(np-1); o.push([B.x+x*B.w,cy-sg*A*Math.exp(-dk*x)]); } return o; };
+        P.push({t:'p',pts:env(1),sw:thin,o:.45,dash:[2,3],trim:1,a:.1,b:.6},{t:'p',pts:env(-1),sw:thin,o:.45,dash:[2,3],trim:1,a:.1,b:.6}); }
+      P.push({t:'p',pts:fr[0],sw:hw,trim:1,a:.15,b:.95,lv:{n,pts:fr}});
+      break; }
+    case 'plot':{
+      const x0=B.x+hw, y1=B.y+B.h-hw, x1=B.x+B.w, y0=B.y, tk=Math.max(2,B.h*.06);
+      P.push({t:'p',pts:[[x0,y0],[x0,y1],[x1,y1]],sw:thin,trim:1,a:0,b:.3});
+      const nx=clamp(Math.round(B.w/12),5,24); for(let i=1;i<=nx;i++){ const x=x0+(x1-x0)*i/nx, M=i%4===0; P.push({t:'p',pts:[[x,y1],[x,y1+(M?tk*1.6:tk)]],sw:thin,o:M?1:.6,a:.2,b:.2}); }
+      const ny=clamp(Math.round(B.h/10),3,10); for(let i=1;i<=ny;i++){ const y=y1-(y1-y0)*i/ny; P.push({t:'p',pts:[[x0,y],[x0-tk,y]],sw:thin,o:.6,a:.2,b:.2}); }
+      const kind=pickR(rnd,['sig','exp','bell','log','damp']), cf=x=>{ switch(kind){ case 'sig': return 1/(1+Math.exp(-10*(x-.5))); case 'exp': return (Math.exp(3*x)-1)/(Math.exp(3)-1);
+        case 'bell': return Math.exp(-Math.pow((x-.5)/.18,2)); case 'log': return Math.log(1+9*x)/Math.log(10); default: return .5+.45*Math.exp(-2.5*x)*Math.cos(14*x); } };
+      const px=x=>x0+4+(x1-x0-6)*x, py=x=>y1-(y1-y0)*(.06+.86*cf(x)), np=48, cp=[]; for(let i=0;i<=np;i++) cp.push([px(i/np),py(i/np)]);
+      P.push({t:'p',pts:cp,sw:hw,trim:1,a:.25,b:.85});
+      const mr=Math.max(1.5,hw*1.5); for(let i=1;i<6;i++){ const x=i/6; P.push(ring(px(x),py(x),mr,{a:q16(.4+x*.45),b:q16(.4+x*.45)})); }
+      const xs=[]; for(let s=0;s<n;s++) xs.push(.18+.64*(.5-.5*Math.cos(TAU*s/n)));
+      const ch=x=>[[px(x),py(x)],[px(x),y1]], chY=x=>[[px(x),py(x)],[x0,py(x)]];
+      P.push({t:'p',pts:ch(xs[0]),sw:thin,o:.55,dash:[2,2],a:.9,b:.9,lv:{n,pts:xs.map(ch)}},{t:'p',pts:chY(xs[0]),sw:thin,o:.55,dash:[2,2],a:.9,b:.9,lv:{n,pts:xs.map(chY)}});
+      const big=mr*2.2, rp=x=>arcPts(px(x),py(x),big,0,TAU,circN(big));
+      P.push({t:'p',pts:rp(xs[0]),closed:true,sw:hw,a:.9,b:.9,lv:{n,pts:xs.map(rp)}});
+      break; }
+    case 'radar':{
+      P.push(ring(cx,cy,R,{sw:hw*.8,o:.7,trim:1,a:0,b:.5}),ring(cx,cy,R*.66,{o:.4,dash:[2,3],trim:1,a:.1,b:.55}),ring(cx,cy,R*.33,{o:.4,dash:[2,3],trim:1,a:.15,b:.6}));
+      P.push({t:'p',pts:[[cx-R,cy],[cx+R,cy]],sw:thin,o:.3,a:.2,b:.2},{t:'p',pts:[[cx,cy-R],[cx,cy+R]],sw:thin,o:.3,a:.2,b:.2});
+      const nS=36, ang=s=>TAU*s/nS-Math.PI/2, line=a=>[[cx,cy],[cx+R*Math.cos(a),cy+R*Math.sin(a)]];
+      [[0,1,hw],[.1,.45,thin],[.2,.25,thin],[.3,.12,thin]].forEach(q=>{ const fr=[]; for(let s=0;s<nS;s++) fr.push(line(ang(s)-q[0])); P.push({t:'p',pts:fr[0],sw:q[2],o:q[1],a:.6,b:.6,lv:{n:nS,pts:fr}}); });
+      const nb=3+Math.floor(rnd()*3); for(let i=0;i<nb;i++){ const ba=rnd()*TAU, br=R*(.2+.7*rnd()), o=[];
+        for(let s=0;s<nS;s++){ const d=pmod(ang(s)+Math.PI/2-ba-Math.PI/2+TAU*4,TAU)/TAU; o.push(d<.4?1-d/.4*.85:.12); }
+        P.push(dot(cx+br*Math.cos(ba-Math.PI/2),cy+br*Math.sin(ba-Math.PI/2),Math.max(2,hw*2.4),{a:.7,b:.7,lv:{n:nS,o}})); }
+      break; }
+    case 'orbit':{
+      P.push(ring(cx,cy,R*.14,{sw:hw,a:0,b:.2}),dot(cx,cy,Math.max(2,hw*2),{a:0,b:0}));
+      const k=rnd()<.5?2:3, nS=36, t0=rnd()*TAU;
+      for(let j=0;j<k;j++){ const tilt=j*Math.PI/k+(rnd()-.5)*.3, rx=R*.96, ry=R*(.26+rnd()*.2), dir=j%2?-1:1;
+        P.push({t:'p',pts:ellPts(cx,cy,rx,ry,tilt,circN(R)),closed:true,sw:thin,o:.6,trim:1,a:q16(.1+j*.15),b:q16(.6+j*.12)});
+        const pos=t=>[cx+rx*Math.cos(t)*Math.cos(tilt)-ry*Math.sin(t)*Math.sin(tilt),cy+rx*Math.cos(t)*Math.sin(tilt)+ry*Math.sin(t)*Math.cos(tilt)];
+        const tj=t0+j*2.1, p0=pos(tj), xy=[]; for(let s=0;s<nS;s++){ const p=pos(tj+dir*TAU*s/nS); xy.push([p[0]-p0[0],p[1]-p0[1]]); }
+        P.push(dot(p0[0],p0[1],Math.max(2.5,hw*3),{a:.85,b:.85,lv:{n:nS,xy}})); }
+      break; }
+    case 'ruler':{
+      const by=B.y+B.h*.62, sp=Math.max(3,B.w/40), nt=Math.floor(B.w/sp);
+      P.push({t:'p',pts:[[B.x,by],[B.x+nt*sp,by]],sw:thin,trim:1,a:0,b:.5});
+      for(let i=0;i<=nt;i++){ const x=B.x+i*sp, h=i%10===0?B.h*.42:i%5===0?B.h*.28:B.h*.14, b=q16(i/nt*.8); P.push({t:'p',pts:[[x,by],[x,by-h]],sw:i%5===0?hw:thin,o:i%5===0?1:.6,a:b,b}); }
+      const ms=[]; let m=.3+rnd()*.4; for(let s=0;s<n;s++){ ms.push(m); if(s%6===5) m=.1+rnd()*.8; else m+=(ms[ms.length-1]-m)*.5; }
+      const sm=ms.map((v,i)=>{ const a=ms[(i-1+n)%n], c=ms[(i+1)%n]; return (a+2*v+c)/4; }), mxF=v=>B.x+v*nt*sp, th=Math.max(4,B.h*.16);
+      const tri=[[mxF(sm[0])-th*.6,B.y+B.h*.04],[mxF(sm[0])+th*.6,B.y+B.h*.04],[mxF(sm[0]),B.y+B.h*.04+th]];
+      P.push({t:'p',pts:tri,closed:true,f:1,a:.8,b:.8,lv:{n,xy:sm.map(v=>[mxF(v)-mxF(sm[0]),0])}});
+      const s0=Math.floor(nt*(.15+rnd()*.3)), s1=Math.min(nt,s0+3+Math.floor(rnd()*nt*.3)), bh=Math.max(1.5,hw*1.5);
+      P.push({t:'r',x:B.x+s0*sp,y:by+bh*1.5,w:(s1-s0)*sp,h:bh,f:1,o:.7,trimX:1,a:.5,b:.9});
+      break; }
+    case 'pills':{
+      const ph=clamp(B.h*.42,4,16), pw=ph*2.1, gap=Math.max(2,ph*.35), nP=clamp(Math.floor((B.w+gap)/(pw+gap)),3,16), shape=pickR(rnd,['pill','chev','diamond']), y=cy-ph/2;
+      const v0=Math.round(nP*(.3+rnd()*.5));
+      for(let i=0;i<nP;i++){ const x=B.x+i*(pw+gap), b=q16(i/nP*.8);
+        const pts=shape==='pill'?pillPts(x,y,pw,ph):shape==='chev'?[[x,y],[x+pw*.62,y],[x+pw,y+ph/2],[x+pw*.62,y+ph],[x,y+ph],[x+pw*.38,y+ph/2]]:[[x+pw/2,y],[x+pw,y+ph/2],[x+pw/2,y+ph],[x,y+ph/2]];
+        const o=[]; for(let s=0;s<n;s++){ const c=(v0+s)%(nP+3); o.push(i<Math.min(nP,c)?1:0); }
+        P.push({t:'p',pts,closed:true,sw:thin,o:.55,a:b,b},{t:'p',pts,closed:true,f:1,a:b,b,lv:{n,o}}); }
+      break; }
+    case 'matrix':{
+      const nd=clamp(Math.floor(B.w/(B.h/5.4*4.2)),2,6), u=Math.min(B.h/5.4,B.w/(nd*4.2)), ds=u*.72, w=nd*4*u-u, x0=B.ax==='r'?B.x+B.w-w:B.x, y0=cy-2.5*u;
+      const v0=Math.floor(rnd()*Math.pow(10,nd)), step=rnd()<.5?1+Math.floor(rnd()*7):0, vals=[]; for(let s=0;s<n;s++) vals.push(String(step?(v0+s*step)%Math.pow(10,nd):Math.floor(rnd()*Math.pow(10,nd))).padStart(nd,'0'));
+      for(let d=0;d<nd;d++) for(let r=0;r<5;r++) for(let c=0;c<3;c++){ const x=x0+(d*4+c)*u+u/2, y=y0+r*u+u/2, b=q16((d*3+c)/(nd*3)*.8);
+        P.push(dot(x,y,ds,{o:.14,a:0,b:0}));
+        const o=vals.map(v=>DOT_FONT[v[d]][r*3+c]==='1'?1:0); P.push(dot(x,y,ds,{a:b,b,lv:{n,o}})); }
+      break; }
+    case 'star':{
+      const r0=R*.13, m=5+Math.floor(rnd()*4), nS=m*2;
+      P.push(ring(cx,cy,r0,{sw:hw,a:0,b:.15}),dot(cx,cy,Math.max(2,hw*2),{a:0,b:0}));
+      for(let j=0;j<m;j++){ const a=TAU*j/m+(rnd()-.5)*.4-Math.PI/2, L=R*(.55+.45*rnd()), ex=cx+L*Math.cos(a), ey=cy+L*Math.sin(a), b0=q16(.12+j/m*.4), o=[];
+        for(let s=0;s<nS;s++) o.push(Math.floor(s/2)===j?1:.42);
+        P.push({t:'p',pts:[[cx+r0*Math.cos(a),cy+r0*Math.sin(a)],[ex,ey]],sw:thin,dash:rnd()<.3?[2,2]:null,trim:1,a:b0,b:q16(b0+.25),lv:{n:nS,o}});
+        if(rnd()<.6) P.push(ring(ex,ey,Math.max(1.5,R*.07),{sw:thin,a:q16(b0+.25),b:q16(b0+.25)})); else P.push(dot(ex,ey,Math.max(2,R*.1),{a:q16(b0+.25),b:q16(b0+.25)}));
+        if(rnd()<.35){ const a2=a+(rnd()<.5?.6:-.6), L2=R*.22, fx=ex+L2*Math.cos(a2), fy=ey+L2*Math.sin(a2); P.push({t:'p',pts:[[ex,ey],[fx,fy]],sw:thin,o:.6,a:q16(b0+.3),b:q16(b0+.35)},dot(fx,fy,Math.max(1.5,hw*1.4),{a:q16(b0+.35),b:q16(b0+.35)})); } }
+      break; }
+    case 'globe':{
+      P.push(ring(cx,cy,R,{sw:hw,trim:1,a:0,b:.5}));
+      P.push({t:'p',pts:[[cx-R,cy],[cx+R,cy]],sw:thin,o:.7,a:.3,b:.3});
+      [-.5,.5].forEach(k=>{ const yy=cy+R*k, rx=R*Math.sqrt(1-k*k); P.push({t:'p',pts:ellPts(cx,yy,rx,R*.1,0,circN(R)),closed:true,sw:thin,o:.5,trim:1,a:.3,b:.7}); });
+      const nm=3; for(let j=0;j<nm;j++){ const fr=[]; for(let s=0;s<n;s++){ const ph=j*Math.PI/nm+(Math.PI/nm)*s/n; fr.push(ellPts(cx,cy,Math.max(.5,R*Math.abs(Math.cos(ph))),R,0,circN(R))); }
+        P.push({t:'p',pts:fr[0],closed:true,sw:thin,o:.75,trim:1,a:q16(.4+j*.1),b:q16(.8+j*.05),lv:{n,pts:fr}}); }
+      break; }
+    case 'levels':{
+      const gap=Math.max(1,hw), nc=clamp(Math.floor((B.w+gap)/Math.max(4,hw*4+gap)),4,24), nr=clamp(Math.floor((B.h+gap)/Math.max(3,hw*2.4+gap)),3,10), cw=(B.w-gap*(nc-1))/nc, ch=(B.h-gap*(nr-1))/nr;
+      for(let c=0;c<nc;c++){ const ph=rnd(), k1=1+Math.floor(rnd()*3), base=.25+rnd()*.5, lv=[]; for(let s=0;s<n;s++) lv.push(clamp(Math.round(nr*(base*.6+.4*(.5+.5*Math.sin(TAU*(s/n*k1+ph)))+(rnd()-.5)*.15)),1,nr));
+        for(let r=0;r<nr;r++){ const x=B.x+c*(cw+gap), y=B.y+B.h-(r+1)*ch-r*gap, b=q16(c/nc*.6+r/nr*.3);
+          P.push({t:'r',x,y,w:cw,h:ch,f:1,o:.13,a:0,b:0}, {t:'r',x,y,w:cw,h:ch,f:1,a:b,b,lv:{n,o:lv.map(L=>r<L?(r===L-1?1:.8):0)}}); } }
+      break; }
+  }
+  return P;
+}
+function microItem(type,B,rnd,color){ const sw=Math.max(.5,+D.fill.graphW||1.5); return shapeItem('Micro · '+((MICROS.find(g=>g[0]===type)||[])[1]||type),microPrims(type,B,rnd,sw),color,{micro:type}); }
+/* a micrographic in a slot: round ones sit in a square at the slot's corner with a label and a reading beside them; wide ones take the slot's width */
+function microItems(kind,S,rnd,met,color){
+  const lh=met.lh, cw=met.cw, out=[], right=S.ax==='r', bottom=S.ay==='b';
+  if(MICRO_SQ[kind]){
+    const sz=Math.min(S.h,S.w,Math.max(lh*2.4,Math.min(S.w*.45,lh*7))); if(sz<lh*1.8) return [];
+    const y=bottom?S.y+S.h-sz:S.y, x=right?S.x+S.w-sz:S.x;
+    out.push(microItem(kind,{x,y,w:sz,h:sz,ax:right?'r':'l'},rnd,color));
+    if(S.w-sz-cw*1.5>cw*9){ const lab=pickR(rnd,MICRO_LABELS).replace('#',String(1+Math.floor(rnd()*9))), L=pickR(rnd,STAT_LABELS), to=L[1]+(L[2]-L[1])*rnd(), tx=right?x-cw*1.2:x+sz+cw*1.2, al=right?'r':'l', ty=y+Math.max(0,(sz-lh*2)/2);
+      out.push(textIt([lab],tx,ty,al,color,{type:true}));
+      out.push(textIt([(L[4]==='$'?'$':'')+fmtNum(to,L[3])+(L[4]==='$'?'':L[4])],tx,ty+lh,al,color,{count:{line:0,from:L[1],to,dec:L[3],pre:L[4]==='$'?'$':'',suf:L[4]==='$'?'':L[4]}})); }
+    return out; }
+  const gh=Math.min(S.h,Math.max(lh*2,lh*(S.h>lh*6?5:3.4))), gy=bottom?S.y+S.h-gh:S.y;
+  let B={x:S.x,y:gy,w:S.w,h:gh,ax:right?'r':'l'};
+  if(kind==='matrix'){ const h=Math.min(gh,lh*3.2); B={x:S.x,y:bottom?S.y+S.h-h:S.y,w:Math.min(S.w,h*4.4),h,ax:right?'r':'l'}; if(right) B.x=S.x+S.w-B.w; }
+  if(kind==='pills'){ const h=Math.min(gh,lh*1.6); B={x:S.x,y:bottom?S.y+S.h-h:S.y,w:S.w,h,ax:'l'}; }
+  out.push(microItem(kind,B,rnd,color));
+  return out; }
 /* ---- combos: icon + Aeonik Fono readouts, built in absolute coords */
 const COMBOS=[['stat','Stat: icon + number'],['badge','Status badge'],['iconrow','Icon row'],['labelgraph','Label + graph'],['frame','Viewfinder frame']];
 const STAT_LABELS=[['TPS',900,6000,0,''],['VALIDATORS',1200,2400,0,''],['FINALITY',0.4,0.95,2,'S'],['UPTIME',99,99.99,2,'%'],['BLOCK',70000000,71900000,0,''],['L1S',40,180,0,''],['TVL',0.5,6,2,'B'],['FEE',0.01,0.08,3,'$']];
@@ -658,16 +838,20 @@ function drawShapeItem(g,it,dx,dy,st,alpha){
   it.prims.forEach(p=>{
     let k=1; if(u<1){ k=p.b>p.a?Math.max(0,Math.min(1,(u-p.a)/(p.b-p.a))):(u>0&&u>=p.a?1:0); }
     if(k<=0) return;
-    g.globalAlpha=a0*(p.o==null?1:p.o);
+    let o=p.o==null?1:p.o, ox=0, oy=0, alt=null;
+    if(p.lv){ const n=p.lv.n, s=lk!=null?((lk%n)+n)%n:0; if(p.lv.o){ o*=p.lv.o[s]; if(o<=.003) return; } if(p.lv.xy){ ox=p.lv.xy[s][0]; oy=p.lv.xy[s][1]; } if(p.lv.pts) alt=p.lv.pts[s]; }
+    g.globalAlpha=a0*o;
     if(p.t==='r'){
-      let x=p.x,y=p.y,w=p.w,h=p.h; if(k<1&&p.grow){h=p.h*k;y=p.y+p.h-h;} if(k<1&&p.trimX){w=p.w*k;}
+      let x=p.x+ox,y=p.y+oy,w=p.w,h=p.h; if(k<1&&p.grow){h=p.h*k;y=p.y+oy+p.h-h;} if(k<1&&p.trimX){w=p.w*k;}
       if(p.f) g.fillRect(x+dx,y+dy,w,h); else {g.lineWidth=p.sw||1; g.strokeRect(x+dx,y+dy,w,h);}
       return;
     }
-    let pts=p.live&&lk!=null?livePts(p.live,lk):p.pts; if(p.trim&&k<1) pts=trimPts(pts,k);
+    let pts=alt||(p.live&&lk!=null?livePts(p.live,lk):p.pts);
+    if(p.sweep&&k<1){ const e=k*k*(3-2*k), sw=p.sweep, c=Math.cos(sw[2]*(1-e)), sn=Math.sin(sw[2]*(1-e)); pts=pts.map(q=>[sw[0]+(q[0]-sw[0])*c-(q[1]-sw[1])*sn,sw[1]+(q[0]-sw[0])*sn+(q[1]-sw[1])*c]); }
+    if(p.trim&&k<1) pts=trimPts(pts,k);
     if(pts.length<2) return;
-    g.beginPath(); pts.forEach((q,i)=>i?g.lineTo(q[0]+dx,q[1]+dy):g.moveTo(q[0]+dx,q[1]+dy)); if(p.closed) g.closePath();
-    if(p.f) g.fill(); else {g.lineWidth=p.sw||1; g.stroke();}
+    g.beginPath(); pts.forEach((q,i)=>i?g.lineTo(q[0]+dx+ox,q[1]+dy+oy):g.moveTo(q[0]+dx+ox,q[1]+dy+oy)); if(p.closed) g.closePath();
+    if(p.f) g.fill(); else {g.lineWidth=p.sw||1; if(p.dash) g.setLineDash(p.dash); g.stroke(); if(p.dash) g.setLineDash([]);}
   });
   g.restore();
 }
@@ -682,7 +866,7 @@ function shapeTiming(it,fps){
 function shapeAt(it,tf,fps){
   const A=it.A||D.fill.anim, el=(tf-it.t0)/fps; if(el<0) return null;
   const T=shapeTiming(it,fps); let u=1,a=1;
-  if(T.build) u=Math.min(1,el/T.on); else if(A.inMode==='fade') a=Math.min(1,el/Math.max(1e-3,T.on));
+  if(T.build){ u=Math.min(1,el/T.on); const st=+A.steps||0; if(st>1&&u<1) u=Math.floor(u*st)/st; } else if(A.inMode==='fade') a=Math.min(1,el/Math.max(1e-3,T.on));
   if(el>=T.off){ if(T.mode==='cut') return null; const w=(el-T.off)/Math.max(1e-3,T.outLen); if(w>=1) return null; if(T.mode==='typeoff'&&T.build) u=Math.min(u,1-w); else a*=1-w; }
   const live=A.live&&el>=T.on&&el<T.off, rate=+A.liveRate||6;
   if(live&&it.blink&&A.liveBlink!==false&&Math.floor((el-T.on)*rate)%2) a*=.2;
@@ -763,7 +947,8 @@ function fillItems(G,b,rect,isEcho){
   const mods=FILL_MODULES.map(m=>m[0]).filter(m=>F.mods[m]);
   const gOn=GRAPHS.map(g=>g[0]).filter(k=>F.graphs&&F.graphs[k]), cOn=COMBOS.map(c=>c[0]).filter(k=>F.combos&&F.combos[k]);
   const pOn=(F.mods.dots?['dots']:[]).concat(PATTERNS.map(q=>q[0]).filter(k=>k!=='dots'&&F.pats&&F.pats[k]));
-  if(!mods.length&&!gOn.length&&!cOn.length&&!pOn.length) return [];
+  const mOn=MICROS.map(m=>m[0]).filter(k=>F.micros&&F.micros[k]);
+  if(!mods.length&&!gOn.length&&!cOn.length&&!pOn.length&&!mOn.length) return [];
   const solid=!isEcho&&!GAPV&&!isOutline(b);
   const color=isEcho?(D.echo.stroke?D.echo.scolor:D.echo.color):solid?F.textColor:b.color;
   const inv=isEcho?(D.echo.fill?D.echo.color:D.look.bg):solid?b.color:(D.look.bg||'#1F1F1F');
@@ -789,6 +974,7 @@ function fillItems(G,b,rect,isEcho){
     const cats=[]; if(textMods.length) cats.push(['text',+MX.text||0]);
     if(hasText&&gOn.length&&S.w>=met.cw*8&&S.h>=met.lh*1.6) cats.push(['graph',+MX.graph||0]);
     if(hasText&&cOn.length&&S.w>=met.cw*9&&S.h>=met.lh*1.2) cats.push(['combo',+MX.combo||0]);
+    if(hasText&&mOn.length&&S.w>=met.cw*6&&S.h>=met.lh*1.8) cats.push(['micro',MX.micro==null?25:+MX.micro||0]);
     const cat=pickW(rnd,cats); if(!cat) return;
     let its=[];
     if(cat==='graph'){
@@ -797,6 +983,9 @@ function fillItems(G,b,rect,isEcho){
       its=[graphItem(gt,{x:S.x,y:gy,w:S.w,h:gh},rnd,color)];
     } else if(cat==='combo'){
       its=comboItems(pickR(rnd,cOn),S,rnd,met,color,inv);
+    } else if(cat==='micro'){
+      let mk=pickR(rnd,mOn); if(usedG['m:'+mk]&&mOn.length>1) mk=pickR(rnd,mOn); usedG['m:'+mk]=1;
+      its=microItems(mk,S,rnd,met,color);
     }
     if(cat==='text'||!its.length){
       if(!textMods.length) return;
@@ -947,7 +1136,7 @@ function fillTextAt(it,tf,fps){
   if(A.live&&el>=T.on&&el<T.off) L=liveLines(it,L,el,T,fps);
   let s=L.join('\n');
   let a=1;
-  if(T.typed){const n=Math.floor(el*(+A.cps||40)+1e-6);if(n<s.length)s=s.slice(0,n);}
+  if(T.typed){let n=Math.floor(el*(+A.cps||40)+1e-6);const st=+A.steps||0;if(st>1&&n<s.length){const ch=Math.max(1,Math.ceil(s.length/st));n=Math.floor(n/ch)*ch;}if(n<s.length)s=s.slice(0,n);}
   else if(A.inMode==='fade') a=Math.min(1,el/Math.max(1e-3,T.on));
   if(el>=T.off){
     if(T.mode==='cut') return null;
@@ -5262,27 +5451,27 @@ const LOOKS={
   network:{name:'Network',sub:'nodes + consensus',text:['validator','consensus','status','log','latency'],graph:['network','heat','wave'],combo:['iconrow','badge','frame'],pat:['hatch','dots'],mix:[40,35,25],density:'medium',iconPct:30,patternPct:40},
   minimal:{name:'Minimal',sub:'one thing each',text:['status','phrase','counter'],graph:['line','meter'],combo:['frame','stat'],pat:[],mix:[45,25,30],density:'light',iconPct:20,patternPct:0}
 };
-function catKeys(cat){return cat==='text'?TEXT_MODS.map(m=>m[0]):cat==='graph'?GRAPHS.map(g=>g[0]):cat==='combo'?COMBOS.map(c=>c[0]):cat==='pat'?PATTERNS.map(q=>q[0]):cat==='icons'?(D.fill.iconLib==='line'?ICON_KEYS:PX_KEYS):[];}
-function catGet(cat,k){const F=FS();return cat==='text'?!!F.mods[k]:cat==='graph'?!!F.graphs[k]:cat==='combo'?!!F.combos[k]:cat==='pat'?(k==='dots'?!!F.mods.dots:!!F.pats[k]):cat==='icons'?(FS().iconLib==='line'?(!F.iconSet||F.iconSet[k]!==false):(!F.pxSet||F.pxSet[k]!==false)):false;}
-function catSet(cat,k,v){const F=FS();if(cat==='text')F.mods[k]=v;else if(cat==='graph')F.graphs[k]=v;else if(cat==='combo')F.combos[k]=v;else if(cat==='pat'){if(k==='dots')F.mods.dots=v;else F.pats[k]=v;}
+function catKeys(cat){return cat==='text'?TEXT_MODS.map(m=>m[0]):cat==='graph'?GRAPHS.map(g=>g[0]):cat==='micro'?MICROS.map(g=>g[0]):cat==='combo'?COMBOS.map(c=>c[0]):cat==='pat'?PATTERNS.map(q=>q[0]):cat==='icons'?(D.fill.iconLib==='line'?ICON_KEYS:PX_KEYS):[];}
+function catGet(cat,k){const F=FS();return cat==='text'?!!F.mods[k]:cat==='graph'?!!F.graphs[k]:cat==='micro'?!!(F.micros&&F.micros[k]):cat==='combo'?!!F.combos[k]:cat==='pat'?(k==='dots'?!!F.mods.dots:!!F.pats[k]):cat==='icons'?(FS().iconLib==='line'?(!F.iconSet||F.iconSet[k]!==false):(!F.pxSet||F.pxSet[k]!==false)):false;}
+function catSet(cat,k,v){const F=FS();if(cat==='text')F.mods[k]=v;else if(cat==='graph')F.graphs[k]=v;else if(cat==='micro'){F.micros=F.micros||{};F.micros[k]=v;}else if(cat==='combo')F.combos[k]=v;else if(cat==='pat'){if(k==='dots')F.mods.dots=v;else F.pats[k]=v;}
   else if(cat==='icons'){if(F.iconLib==='line'){F.iconSet=F.iconSet||{};F.iconSet[k]=v;}else{F.pxSet=F.pxSet||{};F.pxSet[k]=v;}}}
 function rollCat(cat,r){
   const keys=catKeys(cat), R=r||Math.random, sh=keys.slice().sort(()=>R()-.5);
-  const n=cat==='text'?3+Math.floor(R()*6):cat==='graph'?2+Math.floor(R()*4):cat==='combo'?1+Math.floor(R()*3):cat==='pat'?(R()<.25?0:1+(R()<.3?1:0)):cat==='icons'?6+Math.floor(R()*12):keys.length;
+  const n=cat==='text'?3+Math.floor(R()*6):cat==='graph'?2+Math.floor(R()*4):cat==='micro'?(R()<.3?0:2+Math.floor(R()*4)):cat==='combo'?1+Math.floor(R()*3):cat==='pat'?(R()<.25?0:1+(R()<.3?1:0)):cat==='icons'?6+Math.floor(R()*12):keys.length;
   keys.forEach(k=>catSet(cat,k,sh.indexOf(k)<n));
   if(cat==='pat') FS().patternPct=n?Math.round(20+R()*45):FS().patternPct;
   if(cat==='icons'){FS().iconPct=Math.round(10+R()*55);FS().mods.icons=true;}
 }
 function rollAll(){
-  const R=Math.random, F=FS(); ['text','graph','combo','pat','icons'].forEach(c=>rollCat(c,R));
-  const m=[R(),R(),R()].map(v=>Math.round(10+v*60/5)*5); F.mix={text:m[0],graph:m[1],combo:m[2]};
+  const R=Math.random, F=FS(); ['text','graph','micro','combo','pat','icons'].forEach(c=>rollCat(c,R));
+  const m=[R(),R(),R(),R()].map(v=>Math.round(10+v*60/5)*5); F.mix={text:m[0],graph:m[1],combo:m[2],micro:m[3]};
   F.density=['light','medium','medium','busy'][Math.floor(R()*4)]; F.textPct=Math.round(55+R()*45/5)*5; setP('fill.seed',Math.floor(R()*99999));
   F.look='custom';
 }
 function applyLook(id){
   const L=LOOKS[id]; if(!L) return; const F=FS();
   ['text','graph','combo','pat'].forEach(c=>catKeys(c).forEach(k=>catSet(c,k,L[c].indexOf(k)>=0)));
-  F.mix={text:L.mix[0],graph:L.mix[1],combo:L.mix[2]}; F.density=L.density; F.iconPct=L.iconPct; F.patternPct=L.patternPct; F.mods.icons=true; F.look=id;
+  F.mix={text:L.mix[0],graph:L.mix[1],combo:L.mix[2],micro:F.mix&&F.mix.micro!=null?F.mix.micro:25}; F.density=L.density; F.iconPct=L.iconPct; F.patternPct=L.patternPct; F.mods.icons=true; F.look=id;
 }
 function buildModUI(){
   const ck=(key,label)=>`<label class="check"><input type="checkbox" data-bind="${key}"> ${label}</label>`;
@@ -5291,6 +5480,7 @@ function buildModUI(){
   set('#chipText',TEXT_MODS.map(m=>chipBtn('text:'+m[0],m[1])).join(''));
   set('#chipGraph',GRAPHS.map(g=>chipBtn('graph:'+g[0],g[1],`<path d="${GLYPH[g[0]]||''}"/>`)).join(''));
   set('#chipCombo',COMBOS.map(c=>chipBtn('combo:'+c[0],c[1])).join(''));
+  set('#chipMicro',MICROS.map(c=>chipBtn('micro:'+c[0],c[1])).join(''));
   set('#chipPat',PATTERNS.map(q=>chipBtn('pat:'+q[0],q[1])).join(''));
   set('#lookRow',Object.keys(LOOKS).map(k=>`<button data-look="${k}" title="${LOOKS[k].name}: ${LOOKS[k].sub}">${LOOKS[k].name}<small>${LOOKS[k].sub}</small></button>`).join(''));
   buildIconSet();
@@ -5307,7 +5497,7 @@ function syncIconSet(){
   $$('[data-cnt]').forEach(el=>{const c=el.dataset.cnt, ks=catKeys(c==='pat'?'pat':c); el.textContent=ks.filter(k=>catGet(c,k)).length+'/'+ks.length;});
   $$('#lookRow [data-look]').forEach(b=>b.classList.toggle('on',FS().look===b.dataset.look));
   const ln=$('#lookName'); if(ln) ln.textContent=LOOKS[FS().look]?LOOKS[FS().look].name:'custom';
-  const mb=$('#mixBar'); if(mb){const M=FS().mix||{}, t=(+M.text||0)+(+M.graph||0)+(+M.combo||0)||1; mb.innerHTML=[['text','var(--muted)'],['graph','var(--accent)'],['combo','#0061E2']].map(c=>`<i style="width:${(+M[c[0]]||0)/t*100}%;background:${c[1]}"></i>`).join('');}
+  const mb=$('#mixBar'); if(mb){const M=FS().mix||{}, t=(+M.text||0)+(+M.graph||0)+(+M.combo||0)+(catKeys('micro').some(k=>catGet('micro',k))?(+M.micro||0):0)||1; mb.innerHTML=[['text','var(--muted)'],['graph','var(--accent)'],['combo','#0061E2'],['micro','#3FC7B5']].map(c=>`<i style="width:${(+M[c[0]]||0)/t*100}%;background:${c[1]}"></i>`).join('');}
 }
 function syncPalettes(){
   $$('[data-pal]').forEach(el=>{el.innerHTML=swatchHTML(getP(el.dataset.pal),el.dataset.pal);});
@@ -8031,15 +8221,25 @@ async function init(){
    (with the Content tab's look, but its own density / size / seed / timing), file saving and the toast. */
 function studioAPI(){
   const looks=new Map();
+  /* the Studio's own content picks (o.ct) and animation (o.an) for a layer, over the Builder's Text HUD look (font, colours, icons) */
+  const TXT=FILL_MODULES.map(m=>m[0]).filter(k=>['dots','ring','logo','icons'].indexOf(k)<0);
+  const ownCt=(F,c,base)=>{ const K=c.kinds||{}, mods={};
+    if(K.text) TXT.forEach(k=>{ mods[k]=c.mods?!!c.mods[k]:!!(base.mods&&base.mods[k]); });
+    if(K.icon){ mods.icons=true; if(c.logo) mods.logo=true; }
+    if(K.pat&&c.pats&&c.pats.dots) mods.dots=true;
+    F.mods=mods; F.graphs=K.graph?Object.assign({},c.graphs):{}; F.micros=K.micro?Object.assign({},c.micros):{}; F.combos=K.combo?Object.assign({},c.combos):{}; F.pats=K.pat?Object.assign({},c.pats):{};
+    const W=c.mix||{}; F.mix={text:K.text?(W.text==null?40:+W.text):0,graph:K.graph?(W.graph==null?30:+W.graph):0,combo:K.combo?(W.combo==null?20:+W.combo):0,micro:K.micro?(W.micro==null?35:+W.micro):0};
+    F.textPct=100; F.iconPct=K.icon?(c.iconPct==null?35:+c.iconPct):0; F.patternPct=K.pat?(c.patPct==null?45:+c.patPct):0; if(c.iconLib) F.iconLib=c.iconLib; };
   const lookFor=o=>{ const k=JSON.stringify(o); let F=looks.get(k); if(F) return F;
     const gs=o.gap&&D.fill.gap&&D.fill.gap.style&&typeof D.fill.gap.style==='object'?D.fill.gap.style:null, base=gs?Object.assign({},D.fill,gs):D.fill;
     F=Object.assign({},base,{on:true,target:'all',per:{},outlinePct:0,skipText:false,seed:o.seed|0,density:o.density||base.density,size:o.size||base.size,textColor:o.textColor||base.textColor,
-      anim:Object.assign({},D.fill.anim,{anchor:'block',outMode:'typeoff',hold:99999,live:!!o.live})});
+      anim:Object.assign({},D.fill.anim,{anchor:'block',outMode:'typeoff',hold:99999,live:!!o.live},o.an||{})});
+    if(o.ct) ownCt(F,o.ct,base); if(o.an&&o.an.buildDur) F.buildDur=+o.an.buildDur;
     looks.set(k,F); if(looks.size>200) looks.clear(); return F; };
   const swap=(o,fn)=>{ const f0=D.fill, fps0=D.comp.fps, g0=GAPV, z0=ZK; D.fill=lookFor(o); D.comp.fps=o.fps||30; GAPV=!!o.gap; ZK=null;
     try{ return fn(); } finally{ D.fill=f0; D.comp.fps=fps0; GAPV=g0; ZK=z0; } };
   return {
-    inAE, PALETTE, BRAND,
+    inAE, PALETTE, BRAND, lists:{FILL_MODULES,TXT,GRAPHS,MICROS,COMBOS,PATTERNS}, dev:{microItem,graphItem,drawShapeItem,rng,MICRO_SQ},
     hudItems:(vb,rect,o)=>swap(o,()=>fillItems(null,Object.assign({num:false},vb),rect,false)),
     drawHud:(g,items,base,tf,alpha,tEnd,o)=>swap(o,()=>drawFillItems(g,items,0,0,base,tf,alpha,tEnd)),
     hudReset:()=>{ looks.clear(); fillCache.clear(); fontCW={}; },

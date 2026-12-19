@@ -43,6 +43,21 @@ const GSTYLES=[['lines','Lines'],['crosses','Crosses'],['dots','Dots'],['cells',
 const HLG={scan:1,ripple:1,wave:1,sparkle:1};      // grid animations that light up squares
 const SYMS=[['none','None'],['x','Mirror ↔'],['y','Mirror ↕'],['quad','Quad'],['rot','Rotate 180°']];
 const nameOf=(list,v)=>{ const o=list.find(x=>x[0]===v); return o?o[1]:String(v); };
+const IO_PATS=[['none','None'],['fade','Fade'],['flicker','Flicker']].concat(TRANS);         // a layer's in / out
+const SIO_PATS=[['cut','Cut'],['fade','Fade']].concat(TRANS);                                 // the scene's in / out
+const SIO_COLS=[['#121212','Black'],['#1F1F1F','Dark'],['#E6212F','Red'],['#EBF0FA','Light'],['clear','Clear']];
+const SPEEDS=[[.25,'¼×'],[.5,'½×'],[1,'1×'],[1.5,'1½×'],[2,'2×'],[3,'3×'],[4,'4×']];
+const EASE_O=[['io','Smooth'],['out','Out'],['in','In'],['lin','Linear'],['cut','Cut']];
+const LIST=API.lists||{FILL_MODULES:[],TXT:[],GRAPHS:[],MICROS:[],COMBOS:[],PATTERNS:[]};
+const CT_KINDS=[['text','Readouts','Key / values, logs, hashes, status lines, counters'],['graph','Graphs','Lines, bars, candles, waveforms, volume…'],['micro','Micrographics','Dials, scopes, radar, orbits, rulers, dot-matrix numbers…'],['combo','Stats & badges','Icon + big number, status badges, icon rows'],['icon','Icons','A pixel icon in open space'],['pat','Patterns','Dots, crosses, hatching in the space that’s left']];
+const onSet=(list,on)=>{ const o={}; list.forEach(x=>o[x[0]]=on.indexOf(x[0])>=0); return o; };
+const TXT_O=LIST.FILL_MODULES.filter(m=>LIST.TXT.indexOf(m[0])>=0);
+const CT_DEF={builder:false,kinds:{text:true,graph:true,micro:true,combo:true,icon:true,pat:false},
+  mods:onSet(TXT_O,['kv','status','hashes','block','log','counter','barcode','phrase','mempool','validator','latency','progress','consensus']),
+  graphs:onSet(LIST.GRAPHS,['line','area','bars','hist','candles','meter','network','wave']),
+  micros:onSet(LIST.MICROS,LIST.MICROS.map(m=>m[0]).filter(k=>k!=='globe')),
+  combos:onSet(LIST.COMBOS,['stat','badge','iconrow','labelgraph']),pats:onSet(LIST.PATTERNS,['dots','cross'])};
+const AN_DEF={inMode:'type',cps:69,buildDur:12,steps:0,stagger:4,delay:0,outMode:'typeoff',outDur:12,liveRate:6,count:true,scramble:true};
 
 /* ------------------------------------------------------------------ the look: canvas, squares and mirror for the scene, then a stack of layers (first = bottom) */
 const FILLS=[['solid','Solid'],['outline','Outline'],['corners','Corners'],['mix','Mix'],['none','None']];
@@ -51,15 +66,16 @@ const GRID_ANIMS=[['none','None'],['draw','Draw on'],['build','Build'],['scan','
 const PERG={pulse:1,flicker:1,blink:1,fade:1,twinkle:1};          // grid animations that act on each line / cross / dot / cell
 const LT={            // layer types and what each one holds (opacity, blend, time offset, mirror and squares are common)
   blocks:{name:'Blocks',c:'#E6212F',d:{walk:{pattern:'walk',bw:3,bh:1,mix:false,wMin:1,wMax:5,hMin:1,hMax:2,square:false,lines:1,dir:'ltr',cycle:'onoff',cycles:1,pace:36,order:'walk',appear:'wipe',exit:'wipe',exitOrder:'same',fill:'solid',color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false},
-    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,fx:'none',fxAmt:60,fxRate:3,fxSync:false}}},
+    hud:{on:true,density:'medium',size:9,color:'auto',live:true,seed:0,refresh:0,op:100,follow:true,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
   cubes:{name:'Cubes',c:'#FF7F7B',d:{cubes:{mode:'hop',count:14,size:2,scale:100,mix:false,style:'solid',motion:'smooth',speed:1,trail:0,tgap:1.5,spin:'none',depth:30,color:'red',fx:'none',fxAmt:60,fxRate:3,fxSync:false}}},
   grid:{name:'Grid',c:'#A2AFB2',d:{grid:{style:'lines',color:'#3B484B',lw:1,mark:18,dot:4,round:false,cell:22,every:1,anim:'none',speed:1,amt:100,str:70,sync:false,hl:'auto'}}},
-  text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false}}},
+  text:{name:'Text',c:'#ffb44d',d:{gap:{amount:4,density:'light',size:'m',color:'#E6212F',timing:'follow'},hud:{size:9,live:true,seed:0,refresh:0,op:100,fx:'none',fxAmt:60,fxRate:3,fxSync:false,ct:CT_DEF,an:AN_DEF}}},
   trans:{name:'Transition',c:'#3176D3',d:{trans:{pattern:'wipeR',place:'through',len:70,cell:1,appear:'pop',color:'red'}}}
 };
-const LCOM={on:true,lock:false,op:100,blend:'normal',offset:0,mirror:'scene',sqm:'scene',sq:{rows:14,gap:1,edge:'bleed'}};
+const LCOM={on:true,lock:false,op:100,blend:'normal',offset:0,speed:1,mirror:'scene',sqm:'scene',sq:{rows:14,gap:1,edge:'bleed'},keys:[],kback:true,io:{in:{p:'none',dur:.6,at:0,ap:'wipe',cell:1},out:{p:'none',dur:.6,at:0,ap:'wipe',cell:1}}};
 const SDEF={v:2,seed:7,
-  canvas:{size:'1920x1080',w:1920,h:1080,dur:6,fps:30,bg:'none'},
+  canvas:{size:'1920x1080',w:1920,h:1080,dur:6,fps:30,bg:'none',loops:1},
+  io:{in:{on:false,p:'wipeR',from:'#121212',dur:1},out:{on:false,p:'wipeR',to:'#121212',dur:1},cell:1,ap:'pop',stagger:0},
   sq:{by:'auto',rows:7,px:150,gap:1,edge:'bleed'},
   sym:{mode:'none'},
   lock:{sq:true,sym:false},      // scene parts Randomize leaves alone (square size: locked until you unlock it)
@@ -306,28 +322,33 @@ function cubePos(C,c,t,N,steps){
 }
 
 /* ------------------------------------------------------------------ transitions: chunks of the grid fill the frame in a pattern, then clear */
-function schedTrans(S,G,N){
-  const T=S.trans; if(!T.on) return null;
-  const mw=T.cell==='block'?clamp(Math.round(S.walk.bw)||1,1,24):clamp(Math.round(T.cell)||1,1,8), mh=T.cell==='block'?clamp(Math.round(S.walk.bh)||1,1,G.R):mw;
-  const pal=PALS[T.color]||PALS.red, ch=[], m=S.sym.mode, fx=!!SYMX[m], fy=!!SYMY[m]||m==='rot';
-  const c0=G.cA-mod(G.cA,mw);
+/* the grid cut into chunks (mw × mh squares), each with a delay d (0..1) for a pattern — used by transitions and by in / out */
+function chunkOrder(G,P,mw,mh,seed,m){
+  const ch=[], fx=!!SYMX[m], fy=!!SYMY[m]||m==='rot', c0=G.cA-mod(G.cA,mw);
   let i=0, j=0;
   for(let r=0;r<G.R;r+=mh,j++){ i=0; for(let c=c0;c<=G.cB;c+=mw,i++){ const q=cell(G,c,r,mw,Math.min(mh,G.R-r)); ch.push({q,i,j,c,r}); } }
-  const nI=i, nJ=j, P=T.pattern, sp=[];
+  const nI=i, nJ=j, sp=[];
   if(P==='spiral'){ let x0=0,y0=0,x1=nI-1,y1=nJ-1; while(x0<=x1&&y0<=y1){ for(let x=x0;x<=x1;x++) sp.push(x+','+y0); for(let y=y0+1;y<=y1;y++) sp.push(x1+','+y); if(y1>y0) for(let x=x1-1;x>=x0;x--) sp.push(x+','+y1); if(x1>x0) for(let y=y1-1;y>y0;y--) sp.push(x0+','+y); x0++;y0++;x1--;y1--; } }
   const spi={}; sp.forEach((k,n)=>spi[k]=n);
-  ch.forEach((o,n)=>{ let u=(o.q.x+o.q.w/2)/G.W, v=(o.q.y+o.q.h/2)/G.H; if(fx) u=1-Math.abs(2*u-1); if(fy) v=1-Math.abs(2*v-1);
-    const h1=hash(S.seed*3+o.i,o.j*17+1), ar=G.H/G.W; let d;
+  ch.forEach(o=>{ let u=(o.q.x+o.q.w/2)/G.W, v=(o.q.y+o.q.h/2)/G.H; if(fx) u=1-Math.abs(2*u-1); if(fy) v=1-Math.abs(2*v-1);
+    const h1=hash(seed*3+o.i,o.j*17+1), ar=G.H/G.W; let d;
     switch(P){ case 'wipeR': d=u; break; case 'wipeL': d=1-u; break; case 'wipeD': d=v; break; case 'wipeU': d=1-v; break;
       case 'diag': d=u+v*ar; break; case 'diag2': d=u+(1-v)*ar; break;
       case 'iris': d=Math.max(Math.abs(u-.5),Math.abs(v-.5)*ar); break; case 'edges': d=-Math.max(Math.abs(u-.5),Math.abs(v-.5)*ar); break;
       case 'split': d=Math.abs(u-.5); break; case 'clock': d=Math.atan2(v-.5,u-.5); break;
       case 'spiral': d=spi[o.i+','+o.j]||0; break; case 'snake': d=o.j*nI+(o.j%2?nI-1-o.i:o.i); break;
       case 'blinds': d=o.j%2?u:1-u; break; case 'checker': d=((o.i+o.j)%2)+h1*.9; break;
-      case 'rain': d=hash(S.seed+o.i,5)*.7+v*.5; break; case 'stairs': d=Math.floor(u*7)+(1-v)*.8; break;
+      case 'rain': d=hash(seed+o.i,5)*.7+v*.5; break; case 'stairs': d=Math.floor(u*7)+(1-v)*.8; break;
       case 'rows': d=o.j*.5+u*1.5; break; default: d=h1; }
-    o.d=d; o.col=pal[Math.floor(hash(S.seed+o.i*7,o.j)*pal.length)]; });
+    o.d=d; });
   let lo=Infinity, hi=-Infinity; ch.forEach(o=>{ lo=Math.min(lo,o.d); hi=Math.max(hi,o.d); }); ch.forEach(o=>o.d=hi>lo?(o.d-lo)/(hi-lo):0);
+  return ch; }
+const wipeDir=P=>{ const dy=P==='wipeU'?-1:P==='wipeD'||P==='rain'?1:0; return [dy?0:(P==='wipeL'?-1:1),dy]; };
+function schedTrans(S,G,N){
+  const T=S.trans; if(!T.on) return null;
+  const mw=T.cell==='block'?clamp(Math.round(S.walk.bw)||1,1,24):clamp(Math.round(T.cell)||1,1,8), mh=T.cell==='block'?clamp(Math.round(S.walk.bh)||1,1,G.R):mw;
+  const pal=PALS[T.color]||PALS.red, P=T.pattern, ch=chunkOrder(G,P,mw,mh,S.seed,S.sym.mode);
+  ch.forEach(o=>{ o.col=pal[Math.floor(hash(S.seed+o.i*7,o.j)*pal.length)]; });
   const len=N*clamp(+T.len||70,10,100)/100, half=len/2, hold=Math.min(len*.08,N*.04), ph=[];
   if(T.place==='through'){ const m0=N/2; ph.push(['cover',m0-half,m0-hold/2],['uncover',m0+hold/2,m0+half]); }
   else if(T.place==='reveal') ph.push(['uncover',0,half]);
@@ -337,28 +358,121 @@ function schedTrans(S,G,N){
   return {ch,ph,startCovered:ph[0][0]==='uncover',dx:diry?0:dirx,dy:diry};
 }
 
-/* ------------------------------------------------------------------ the model for a look (cached): one sub-model per layer */
-const MCACHE=new Map();
+/* ------------------------------------------------------------------ the model for a look (cached): one sub-model per layer, plus its changes over time,
+   its speed (a time remap) and its in / out. The timeline is the loop played canvas.loops times; changes repeat every loop. */
+const MCACHE=new Map(), CHC=new Map();
 const BLENDS={normal:'source-over',add:'lighter',screen:'screen',multiply:'multiply'};
+function buildLM(S,L,ctx){ const LS=layerS(S,L,ctx.firstB), LG=geo(LS), reg=region(LS,LG), N=ctx.N; let blocks=[], gaps=[], cubes=null, trans=null, wrap=true;
+  if(L.type==='blocks'){ blocks=schedBlocks(LS,LG,N,reg); wrap=LS.walk.cycle!=='onlyon'; }
+  else if(L.type==='text'){ const fB=ctx.firstB, tm=LS.gap.timing||'follow', fw=tm==='follow'&&fB?fB.walk:null, cyc=tm==='on'?'on':fw?fw.cycle:'flicker';
+    gaps=schedGaps(LS,LG,N,reg,ctx.bR,cyc,cyc==='onoff'?clamp(Math.round(fw.cycles)||1,1,8):1); wrap=cyc!=='onlyon'; }
+  else if(L.type==='cubes') cubes=schedCubes(LS,LG,N,reg);
+  else if(L.type==='trans') trans=schedTrans(LS,LG,N);
+  return {type:L.type,S:LS,G:LG,N,fps:ctx.fps,blocks,gaps,cubes,trans,wrap}; }
+/* changes over time. A change (key) holds only what it changes; values carry forward to the next change and, unless the layer says not to,
+   ease back to the start just before the loop ends, so it still loops. What only affects drawing (opacity, flicker, the grid's look, cube style…)
+   tweens; anything that changes the layout (pattern, size, seed, content…) crossfades or cuts between two layouts.
+   "Start again" restarts the layer's animation at the change. */
+const KNOKEY=/^(name|offset|io\.|lock|on$|kback)/;
+const KDRAW=/^(op|blend|speed|hud\.(op|fx|fxAmt|fxRate|fxSync|follow)|walk\.(fx|fxAmt|fxRate|fxSync)|grid\.[a-zA-Z]+|cubes\.(fx|fxAmt|fxRate|fxSync|style|depth|spin|trail|tgap|motion)|gap\.color)$/;
+const KSKIP={keys:1,id:1,name:1,lock:1,on:1,io:1,kback:1,type:1};
+const NOLERP=/(^grid\.speed|fxRate|^grid\.every)$/;      // rates and counts crossfade: tweening a rate would race the animation through its cycle
+const EASES={io:E.io,out:E.out,in:E.in,lin:u=>u,cut:u=>u};
+function leaves(o,pre,out){ for(const k in o){ if(!pre&&KSKIP[k]) continue; const v=o[k], p=pre+k; if(v&&typeof v==='object'&&!Array.isArray(v)) leaves(v,p+'.',out); else out[p]=v; } return out; }
+function leafDiff(a,b){ const A=leaves(a,'',{}), B=leaves(b,'',{}), out=[]; for(const p in Object.assign({},A,B)) if(JSON.stringify(A[p])!==JSON.stringify(B[p])) out.push(p); return out; }
+function structKey(L){ const A=leaves(L,'',{}), o={}; for(const p in A) if(!KDRAW.test(p)) o[p]=A[p]; return JSON.stringify(o); }
+const isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+const lerpHex=(a,b,k)=>{ const x=rgb(a), y=rgb(b); return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join(''); };
+const canLerp=(a,b)=>(typeof a==='number'&&typeof b==='number')||(isHex(a)&&isHex(b))||a===b;
+const sortedKeys=L=>(L.keys||[]).slice().sort((a,b)=>a.t-b.t);
+/* the full settings at each change, in time order: [{K, L}] */
+function keyStates(L){ const out=[]; let cur=L; sortedKeys(L).forEach(K=>{ cur=clone(cur); for(const p in K.set) if(!KNOKEY.test(p)) setP(cur,p,clone(K.set[p])); out.push({K,L:cur}); }); return out; }
+function prepKeys(o,N){ const L=o.L; o.sk0=structKey(L); o.st0={L,sk:o.sk0,toff:null}; o.vars=new Map([[o.sk0,o.M]]); o.ks=null;
+  const KS=keyStates(L); if(!KS.length) return;
+  const list=[], mk=(prev,st)=>{ st.diff=leafDiff(prev.L,st.L); st.lerp=st.diff.every(p=>KDRAW.test(p)&&!NOLERP.test(p)&&canLerp(getP(prev.L,p),getP(st.L,p))); return st; };
+  let prev=o.st0, toff=null;
+  KS.forEach(x=>{ const K=x.K, t=clamp(+K.t||0,0,.998), d=K.ease==='cut'?0:clamp(+K.d||0,0,1-t); if(K.fresh) toff=t*N;
+    const st=mk(prev,{L:x.L,sk:structKey(x.L),toff,K}); list.push({t,d,ease:K.ease||'io',prev,st}); prev=st; });
+  if(L.kback!==false){ const last=list[list.length-1], end=last.t+last.d, back=Math.min(Math.max(last.d,.06),1-end);
+    if(back>.001) list.push({t:1-back,d:back,ease:'io',prev,st:mk(prev,{L,sk:o.sk0,toff:null}),back:true}); }
+  o.ks=list; }
+function kState(o,u){ const ks=o.ks; if(!ks) return {A:o.st0}; let i=-1; for(let j=0;j<ks.length;j++){ if(ks[j].t<=u) i=j; else break; }
+  if(i<0) return {A:o.st0}; const e=ks[i];
+  if(e.d>0&&u<e.t+e.d) return {A:e.prev,B:e.st,k:(EASES[e.ease]||E.io)(clamp((u-e.t)/e.d,0,1)),e};
+  return {A:e.st}; }
+/* speed: the layer's own clock runs faster or slower (ramps between changes). On a looping layer the total is evened out to whole laps of the loop */
+function prepSpeed(o,N,TL){ const L=o.L, sp=u=>{ const s=kState(o,u), a=+s.A.L.speed||1; return s.B?a+((+s.B.L.speed||1)-a)*s.k:a; };
+  o.tau=null; o.laps=null; if((+L.speed||1)===1&&!(o.ks&&o.ks.some(e=>(+e.st.L.speed||1)!==1))) return;
+  const R=2, n=Math.round(TL*R), arr=new Float32Array(n+1); let acc=0;
+  for(let i=1;i<=n;i++){ acc+=Math.max(0,sp(mod((i-.5)/R,N)/N))/R; arr[i]=acc; }
+  if(o.M.wrap){ const laps=Math.max(1,Math.round(acc/N)), sc=acc>0?laps*N/acc:1; for(let i=0;i<=n;i++) arr[i]*=sc; o.laps=laps; o.lapsRaw=acc/N; }
+  o.tau=arr; o.tauR=R; }
+function tauAt(o,t){ if(!o.tau) return t; const R=o.tauR, a=o.tau, n=a.length-1, x=t*R; if(x<=0) return t; if(x>=n) return a[n]+(x-n)/R; const i=Math.floor(x); return a[i]+(a[i+1]-a[i])*(x-i); }
 function model(S0){
-  const k=JSON.stringify([S0.canvas,S0.sq,S0.sym,S0.layers.map(L=>[L.type,L.on,L.seed,L.op,L.blend,L.offset,L.mirror,L.sqm,L.sq,L.walk,L.hud,L.gap,L.cubes,L.grid,L.trans])]);
+  const k=JSON.stringify(S0,(kk,v)=>kk==='name'||kk==='lock'?undefined:v);
   let M=MCACHE.get(k); if(M) return M;
-  const S=clone(S0), G=geo(S), fps=clamp(Math.round(S.canvas.fps)||30,1,120), N=Math.max(2,Math.round(clamp(+S.canvas.dur||6,.2,600)*fps));
-  const firstB=S.layers.find(L=>L.type==='blocks'&&L.on), layers=S.layers.map(L=>({L,LS:layerS(S,L,firstB)})), bR=[];
-  layers.forEach(o=>{ if(o.L.type!=='blocks') return; const LS=o.LS, LG=geo(LS), blocks=schedBlocks(LS,LG,N,region(LS,LG));
-    o.M={S:LS,G:LG,N,fps,blocks,gaps:[],cubes:null,trans:null,wrap:LS.walk.cycle!=='onlyon'};
-    if(o.L.on){ const seen={}; blocks.forEach(e=>{ const kk=Math.round(e.q.x)+','+Math.round(e.q.y)+','+Math.round(e.q.w)+','+Math.round(e.q.h); if(!seen[kk]){ seen[kk]=1; bR.push(e.q); } }); } });
-  layers.forEach(o=>{ if(o.M) return; const L=o.L, LS=o.LS, LG=geo(LS), reg=region(LS,LG); let gaps=[], cubes=null, trans=null, wrap=true;
-    if(L.type==='text'){ const tm=LS.gap.timing||'follow', fw=tm==='follow'&&firstB?firstB.walk:null, cyc=tm==='on'?'on':fw?fw.cycle:'flicker';
-      gaps=schedGaps(LS,LG,N,reg,bR,cyc,cyc==='onoff'?clamp(Math.round(fw.cycles)||1,1,8):1); wrap=cyc!=='onlyon'; }
-    else if(L.type==='cubes') cubes=schedCubes(LS,LG,N,reg);
-    else if(L.type==='trans') trans=schedTrans(LS,LG,N);
-    o.M={S:LS,G:LG,N,fps,blocks:[],gaps,cubes,trans,wrap}; });
-  M={S,G,N,fps,layers};
+  const S=clone(S0), G=geo(S), fps=clamp(Math.round(S.canvas.fps)||30,1,120), N=Math.max(2,Math.round(clamp(+S.canvas.dur||6,.2,600)*fps)), loops=clamp(Math.round(+S.canvas.loops)||1,1,8);
+  const firstB=S.layers.find(L=>L.type==='blocks'&&L.on), ctx={firstB,bR:[],N,fps}, layers=S.layers.map(L=>({L}));
+  layers.forEach(o=>{ if(o.L.type!=='blocks') return; o.M=buildLM(S,o.L,ctx);
+    if(o.L.on){ const seen={}; o.M.blocks.forEach(e=>{ const kk=Math.round(e.q.x)+','+Math.round(e.q.y)+','+Math.round(e.q.w)+','+Math.round(e.q.h); if(!seen[kk]){ seen[kk]=1; ctx.bR.push(e.q); } }); } });
+  layers.forEach(o=>{ if(!o.M) o.M=buildLM(S,o.L,ctx); });
+  const vis=layers.filter(o=>o.L.on); vis.forEach((o,i)=>{ o.rank=i; o.rankTop=vis.length-1-i; });
+  layers.forEach(o=>{ prepKeys(o,N); prepSpeed(o,N,N*loops); });
+  M={S,G,N,fps,loops,TL:N*loops,layers,ctx};
   MCACHE.set(k,M); if(MCACHE.size>40) MCACHE.delete(MCACHE.keys().next().value); return M; }
+/* a drawable for one state of a layer: its layout (built once per distinct layout) with that state's drawing settings */
+function viewOf(M,o,st){ if(st.V) return st.V; let base=o.vars.get(st.sk);
+  if(!base){ base=buildLM(M.S,st.L,M.ctx); o.vars.set(st.sk,base); if(o.vars.size>16){ for(const kk of o.vars.keys()){ if(kk!==o.sk0){ o.vars.delete(kk); break; } } } }
+  st.V=st.L===o.L?base:Object.assign({},base,{S:layerS(M.S,st.L,M.ctx.firstB)}); return st.V; }
+function lerpView(M,o,A,B,k){ const Li=clone(A.L);
+  B.diff.forEach(p=>{ const a=getP(A.L,p), b=getP(B.L,p); setP(Li,p,typeof a==='number'&&typeof b==='number'?a+(b-a)*k:isHex(a)&&isHex(b)?lerpHex(a,b,k):(k<.5?a:b)); });
+  return Object.assign({},viewOf(M,o,A),{S:layerS(M.S,Li,M.ctx.firstB),Lx:Li}); }
+
+/* ------------------------------------------------------------------ in / out. Chunks of the grid reveal or hide (or a fade / flicker).
+   The scene's in starts from a solid colour (or clear) and its out ends on one; each layer can come in and go out on its own,
+   and "Layers one by one" staggers them, bottom first */
+function chunkSet(G,P,cellN,seed){ const k=[G.W,G.H,G.R,G.C,G.gut,P,cellN,seed].join('|'); let ch=CHC.get(k); if(ch) return ch;
+  ch=chunkOrder(G,P,cellN,cellN,seed,'none'); CHC.set(k,ch); if(CHC.size>60) CHC.delete(CHC.keys().next().value); return ch; }
+/* the rects drawn for progress p (0..1). reveal-*: what shows of the content; cover-*: what the solid still covers */
+function ioRects(ch,G,p,ap,dx,dy,mode){ const w=.4, out=[];
+  ch.forEach(o=>{ const f=clamp((p-o.d*(1-w))/w,0,1), q={x:o.q.x,y:o.q.y,w:o.q.w+G.gut,h:o.q.h+G.gut};
+    const v=mode==='reveal-in'||mode==='cover-out'?f:1-f, arriving=mode==='reveal-in'||mode==='cover-out';
+    if(v<=0) return; if(v>=1){ out.push(q); return; }
+    if(ap==='pop'){ if(v>=.5) out.push(q); return; }
+    if(ap==='fade'){ out.push({x:q.x,y:q.y,w:q.w,h:q.h,a:v}); return; }
+    if(ap==='scale'){ const s=arriving?E.out(v):E.in(v); out.push({x:q.x+q.w*(1-s)/2,y:q.y+q.h*(1-s)/2,w:q.w*s,h:q.h*s}); return; }
+    out.push(arriving?wipeRect(q,dx,dy,E.out(v),false):wipeRect(q,dx,dy,E.in(1-v),true)); });
+  return out; }
+const ioLen=(w,fps)=>Math.max(1,(+w.dur||.6)*fps);
+function layerIO(M,o,t){ const L=o.L, IO=L.io||{}, fps=M.fps, sc=M.S.io||{}, I=IO.in||{}, O=IO.out||{};
+  const st=sc.in&&sc.in.on?+sc.stagger||0:0, so=sc.out&&sc.out.on?+sc.stagger||0:0; let a=1, clip=null;
+  const run=(w,p,inn)=>{ const P=w.p;
+    if(P==='fade'){ a*=inn?E.io(p):1-E.io(p); return; }
+    if(P==='flicker'){ a*=hash((o.rank+1)*977+Math.floor(t/2),13)<(inn?p:1-p)?1:0; return; }
+    const [dx,dy]=wipeDir(P), ap=w.ap==='fade'||!w.ap?'pop':w.ap;
+    clip=ioRects(chunkSet(M.G,P,clamp(Math.round(+w.cell)||1,1,4),M.S.seed+(o.rank|0)*7),M.G,p,ap,dx,dy,inn?'reveal-in':'reveal-out'); };
+  const wi=I.p&&I.p!=='none'?I:st>0?{p:'fade',dur:.5}:null, wo=O.p&&O.p!=='none'?O:so>0?{p:'fade',dur:.5}:null;
+  if(wi){ const s0=((+I.at||0)+st*(o.rank|0))*fps, len=ioLen(wi,fps); if(t<s0) return {a:0}; if(t<s0+len) run(wi,(t-s0)/len,true); }
+  if(wo){ const e1=M.TL-((+O.at||0)+so*(o.rankTop|0))*fps, len=ioLen(wo,fps); if(t>=e1) return {a:0}; if(t>e1-len&&!clip) run(wo,(t-(e1-len))/len,false); }
+  return {a,clip}; }
+function sceneIO(M,t){ const sc=M.S.io||{}, fps=M.fps, G=M.G, r={};
+  const run=(w,p,inn)=>{ const P=w.p||'fade', col=inn?w.from:w.to, clr=col==='clear';
+    if(P==='cut') return;
+    if(P==='fade'){ const v=inn?E.io(p):1-E.io(p); if(clr) r.alpha=v; else { r.solid=col; r.solidA=1-v; } return; }
+    const [dx,dy]=wipeDir(P), ap=sc.ap||'pop', ch=chunkSet(G,P,clamp(Math.round(+sc.cell)||1,1,4),M.S.seed);
+    if(clr) r.clip=ioRects(ch,G,p,ap==='fade'?'pop':ap,dx,dy,inn?'reveal-in':'reveal-out');
+    else { r.cover=ioRects(ch,G,p,ap,dx,dy,inn?'cover-in':'cover-out'); r.color=col; } };
+  const I=sc.in, O=sc.out;
+  if(I&&I.on){ const len=Math.max(1,(+I.dur||1)*fps); if(t<len) run(I,t/len,true); }
+  if(O&&O.on&&!r.clip&&!r.cover&&r.alpha==null&&r.solid==null){ const len=Math.max(1,(+O.dur||1)*fps), s0=M.TL-len; if(t>=s0) run(O,(t-s0)/len,false); }
+  return r; }
 
 /* ------------------------------------------------------------------ drawing (g is in canvas pixels: 0..W, 0..H) */
-const hudO=(M,gap,color)=>({seed:M.S.seed%9973,density:gap?M.S.gap.density:M.S.hud.density,size:Math.round(clamp(+M.S.hud.size||9,4,40)*M.G.k*10)/10,textColor:color,fps:M.fps,live:!!M.S.hud.live,gap:!!gap});
+const hudO=(M,gap,color)=>{ const H=M.S.hud, an=Object.assign({},AN_DEF,H.an||{}), sec=M.N/M.fps;
+  an.liveRate=Math.round(Math.max(24,Math.round(sec*(+an.liveRate||6)/24)*24)/sec*1000)/1000;     // whole cycles of the live frames a loop, so it loops
+  delete an.delay; if(!(+an.steps>1)) delete an.steps;
+  return {seed:M.S.seed%9973,density:gap?M.S.gap.density:M.S.hud.density,size:Math.round(clamp(+M.S.hud.size||9,4,40)*M.G.k*10)/10,textColor:color,fps:M.fps,live:!!M.S.hud.live,gap:!!gap,
+    ct:H.ct&&!H.ct.builder?H.ct:null,an}; };
 const bgOf=S=>S.canvas.bg==='none'?'#1F1F1F':S.canvas.bg;
 function textCol(M,e){ const c=M.S.hud.color; if(c==='auto') return e.fill==='solid'?contrast(e.col):e.col; if(e.fill==='solid'&&Math.abs(lum(c)-lum(e.col))<.12) return contrast(e.col); return c; }
 /* where a thing sits across the frame (0..1), folded at the centre when the layer mirrors left / right — so a wave runs symmetrically */
@@ -377,15 +491,38 @@ function act(fx,amt,rate,id,t,N,px,sync){
     default: { const P=N/K, k=Math.floor(tt/P), c=(k+.15+.7*hash(sid,45+k))*P, w=P*.22; if(Math.abs(tt-c)>w/2) return 1;   // bursts
       const fi=Math.floor(tt/2); return hash(sid*131+fi,46)<.55?1-A*(.6+.4*hash(sid+fi,47)):1; }
   } }
+function drawM(g,m,tl){ try{ if(m.type==='grid') drawGrid(g,m,tl); else if(m.type==='text'){ if(m.gaps.length) drawGaps(g,m,tl); }
+  else if(m.type==='cubes'){ if(m.cubes) drawCubes(g,m,tl); } else if(m.type==='blocks') drawBlocks(g,m,tl); else if(m.trans) drawTrans(g,m,tl); }catch(e){ console.error(e); } }
+function paintLayer(g,M,o,t){ const L=o.L; if(!L.on||!o.M) return; const N=M.N, a0=g.globalAlpha;
+  const io=layerIO(M,o,t); if(io.a<=.002) return;
+  const s=kState(o,mod(t,N)/N), tA=tauAt(o,t), loop0=Math.floor(t/N)*N, off=(+L.offset||0)/100*N;
+  const ltOf=st=>st.toff==null?tA-off:tA-tauAt(o,loop0+st.toff);
+  g.save(); if(io.clip){ g.beginPath(); io.clip.forEach(r=>g.rect(r.x,r.y,Math.max(0,r.w),Math.max(0,r.h))); g.clip(); }
+  const one=(m,Ls,lt,w)=>{ const a=clamp(Ls.op==null?100:+Ls.op,0,100)/100*w*io.a; if(a<=.002) return; g.globalAlpha=a0*a; g.globalCompositeOperation=BLENDS[Ls.blend]||'source-over'; drawM(g,m,m.wrap?mod(lt,N):lt); };
+  if(!s.B) one(viewOf(M,o,s.A),s.A.L,ltOf(s.A),1);
+  else if(s.B.lerp&&s.A.toff===s.B.toff){ const m=lerpView(M,o,s.A,s.B,s.k); one(m,m.Lx,ltOf(s.A),1); }
+  else { one(viewOf(M,o,s.A),s.A.L,ltOf(s.A),1-s.k); one(viewOf(M,o,s.B),s.B.L,ltOf(s.B),s.k); }
+  g.restore(); g.globalAlpha=a0; }
 function paint(g,M,t){
-  const S=M.S, G=M.G, a0=g.globalAlpha;
+  const S=M.S, G=M.G, a0=g.globalAlpha, sc=sceneIO(M,t);
+  g.save();
+  if(sc.clip){ g.beginPath(); sc.clip.forEach(r=>g.rect(r.x,r.y,Math.max(0,r.w),Math.max(0,r.h))); g.clip(); }
+  if(sc.alpha!=null) g.globalAlpha=a0*sc.alpha;
   if(S.canvas.bg!=='none'){ g.fillStyle=S.canvas.bg; g.fillRect(0,0,G.W,G.H); }
-  M.layers.forEach(o=>{ const L=o.L, m=o.M; if(!L.on||!m) return;
-    const off=(+L.offset||0)/100*m.N, tl=m.wrap?mod(t-off,m.N):t-off, a=clamp(L.op==null?100:+L.op,0,100)/100; if(a<=.002) return;
-    g.globalAlpha=a0*a; g.globalCompositeOperation=BLENDS[L.blend]||'source-over';
-    try{ if(L.type==='grid') drawGrid(g,m,tl); else if(L.type==='text'){ if(m.gaps.length) drawGaps(g,m,tl); }
-      else if(L.type==='cubes'){ if(m.cubes) drawCubes(g,m,tl); } else if(L.type==='blocks') drawBlocks(g,m,tl); else if(m.trans) drawTrans(g,m,tl); }catch(e){ console.error(e); } });
-  g.globalAlpha=a0; g.globalCompositeOperation='source-over'; }
+  const a1=g.globalAlpha; M.layers.forEach(o=>{ g.globalAlpha=a1; paintLayer(g,M,o,t); });
+  g.restore(); g.globalAlpha=a0; g.globalCompositeOperation='source-over';
+  if(sc.solid&&sc.solidA>.002){ g.globalAlpha=a0*sc.solidA; g.fillStyle=sc.solid; g.fillRect(0,0,G.W,G.H); }
+  if(sc.cover){ g.fillStyle=sc.color; sc.cover.forEach(r=>{ g.globalAlpha=a0*(r.a==null?1:r.a); g.fillRect(r.x,r.y,r.w,r.h); }); }
+  g.globalAlpha=a0; }
+/* how busy a layer is over the timeline (0..1), for its row in the timeline */
+function activity(M,o){ if(o.act) return o.act; const n=180, out=new Float32Array(n), m=o.M, N=M.N, off=(+o.L.offset||0)/100*N; let mx=0;
+  for(let i=0;i<n;i++){ const t=(i+.5)/n*M.TL, l0=tauAt(o,t)-off, tl=m.wrap?mod(l0,N):l0, ks=m.wrap?[0,1,-1]:[0]; let v=0;
+    if(m.type==='blocks') m.blocks.forEach(e=>{ for(const k of ks){ const tt=tl+k*N; if(tt>=e.tOn&&tt<e.tOff+e.dOut){ v+=e.q.w*e.q.h; break; } } });
+    else if(m.type==='text') m.gaps.forEach(e=>{ for(const k of ks){ const tt=tl+k*N; if(tt>=e.tOn&&tt<e.tOff){ v+=1; break; } } });
+    else if(m.type==='trans'&&m.trans){ const T=m.trans; let c=T.startCovered?1:0; for(const p of T.ph){ if(tl>=p[1]&&tl<p[2]){ const k=(tl-p[1])/(p[2]-p[1]); c=p[0]==='cover'?k:1-k; break; } if(tl>=p[2]) c=p[0]==='cover'?1:0; } v=c; }
+    else v=1;
+    out[i]=v; mx=Math.max(mx,v); }
+  if(mx>0) for(let i=0;i<n;i++) out[i]/=mx; o.act=out; return out; }
 function drawGrid(g,M,t){
   const S=M.S, Gd=S.grid, G=M.G, N=M.N, u=t/N, sp=clamp(Math.round(+Gd.speed)||1,1,8), us=u*sp, a0=g.globalAlpha;
   const an=Gd.anim||'none', st=Gd.style||'lines', lw=Math.max(1,(+Gd.lw||1)*G.k), col=Gd.color||'#3B484B', hl=Gd.hl&&Gd.hl!=='auto'?Gd.hl:shade(col,.45), ev=clamp(Math.round(+Gd.every)||1,1,8);
@@ -452,9 +589,11 @@ function paintBlock(g,M,e,trace){
 /* HUD text for a block or a text area. Refresh swaps in new text every few seconds: the loop is cut into whole segments,
    each with its own text (the same segments every loop, so it stays seamless) */
 function hudDraw(g,M,e,tt,alpha,gap,col){ const S=M.S, H=S.hud, o=hudO(M,gap,col); let j=0, base=gap?e.tOn:e.tOn+e.dIn*.5, end=isFinite(e.tOff)?e.tOff:null;
-  const rf=+H.refresh||0;
+  const rf=+H.refresh||0, dl=Math.max(0,+(H.an&&H.an.delay)||0)*M.fps;
+  if(base<-1e8) base=-M.N*4096;            // always on: a whole number of loops back, so live graphics loop too
   if(rf>0){ const n=Math.max(1,Math.round(M.N/(rf*M.fps))), P=M.N/n, lt=mod(tt,M.N); j=Math.min(n-1,Math.floor(lt/P)); const s0=tt-(lt-j*P), s1=s0+P;
     if(n>1){ if(s0>base) base=s0; if(end==null||s1<end) end=s1; } }
+  base+=dl; if(tt<base) return;
   if(!e.it) e.it={}; let it=e.it[j];
   if(!it){ try{ it=API.hudItems({id:gap?900000+e.id*7:e.id,c:e.c,r:e.r,w:e.w,h:e.h,color:gap?col:(e.fill==='solid'?e.col:bgOf(S)),fillSeed:(S.seed%997)+(+H.seed||0)*1009+j*37},e.q,o); }catch(err){ it=[]; } e.it[j]=it; }
   if(it.length){ try{ API.drawHud(g,it,base,tt,alpha,end,o); }catch(err){ e.it[j]=[]; } } }
@@ -546,7 +685,7 @@ const RL={
     rfx(W,r,[['none',8],['flicker',1],['pulse',.7],['wave',.6],['bursts',.7],['fade',.4],['blink',.3]]);
     H.on=r()<.75; H.density=pickW(r,[['light',2],['medium',3],['busy',1.5]]); H.size=pick(r,[8,9,9,10,11]); H.color='auto'; H.live=r()<.7; H.op=100; H.follow=true;
     H.refresh=pickW(r,[[0,6],[1.5,.8],[2,1.2],[3,1]]); rfx(H,r,[['none',6],['flicker',1.5],['bursts',1.2],['pulse',.5],['blink',.4]]);
-    if(W.fill==='none'&&!H.on) W.fill='solid'; },
+    if(W.fill==='none'&&!H.on) W.fill='solid'; rct(H,r); },
   cubes(L,r){ const C=L.cubes;
     C.mode=pickW(r,[['hop',3],['stream',2.2],['rain',1],['blink',2],['orbit',1.3],['bounce',1.2],['drift',1.2],['swirl',1],['burst',1],['wave',1],['snake',1.2],['grow',1]]);
     C.count=C.mode==='orbit'?pick(r,[8,12,16]):C.mode==='snake'?pick(r,[12,20,30]):C.mode==='wave'?pick(r,[16,24,32]):Math.round(6+r()*26);
@@ -563,10 +702,16 @@ const RL={
     G.speed=pickW(r,[[1,5],[2,2],[3,.5]]); G.amt=pick(r,[30,50,70,100]); G.str=Math.round(45+r()*45); G.sync=G.anim==='pulse'?r()<.6:r()<.2; G.hl='auto'; },
   text(L,r){ const Gp=L.gap, H=L.hud; Gp.amount=2+Math.floor(r()*6); Gp.density=pick(r,['light','medium']); Gp.size=pickW(r,[['s',1],['m',3],['l',1]]);
     Gp.color=pickW(r,[['#E6212F',4],['#A2AFB2',2],['#EBF0FA',1]]); Gp.timing=pickW(r,[['follow',5],['blink',2],['on',1.2]]);
-    H.size=pick(r,[8,9,9,10]); H.live=r()<.7; H.refresh=Gp.timing==='on'?pick(r,[1.5,2,3]):pickW(r,[[0,5],[2,1],[3,1]]); rfx(H,r,[['none',5],['flicker',1.5],['bursts',1.5],['pulse',.6],['blink',.5]]); },
+    H.size=pick(r,[8,9,9,10]); H.live=r()<.7; H.refresh=Gp.timing==='on'?pick(r,[1.5,2,3]):pickW(r,[[0,5],[2,1],[3,1]]); rfx(H,r,[['none',5],['flicker',1.5],['bursts',1.5],['pulse',.6],['blink',.5]]); rct(H,r); },
   trans(L,r){ const T=L.trans; T.pattern=pick(r,TRANS)[0]; T.place=pickW(r,[['through',3],['both',1.5],['reveal',1],['cover',1]]); T.len=Math.round(40+r()*50);
     T.cell=pickW(r,[[1,4],[2,2],['block',1]]); T.appear=pickW(r,[['pop',3],['scale',2],['wipe',2],['fade',1]]); T.color=pickW(r,[['red',5],['reds',2],['brand',1.5],['dark',1],['white',1]]); }
 };
+/* content: which kinds show, a few of each, and how they animate on (the Builder's picks stay if the layer uses them) */
+function rct(H,r){ if(H.ct&&H.ct.builder) return; const c=clone(CT_DEF), some=(list,lo,hi)=>{ const ks=list.map(x=>x[0]).sort(()=>r()-.5), n=Math.min(ks.length,lo+Math.floor(r()*(hi-lo+1))); return onSet(list,ks.slice(0,n)); };
+  c.kinds={text:r()<.85,graph:r()<.7,micro:r()<.65,combo:r()<.45,icon:r()<.45,pat:r()<.18}; if(!c.kinds.text&&!c.kinds.graph&&!c.kinds.micro) c.kinds.text=true;
+  if(r()<.6) c.micros=some(LIST.MICROS,3,7); if(r()<.4) c.graphs=some(LIST.GRAPHS,3,6);
+  H.ct=c; const an=clone(AN_DEF); an.inMode=pickW(r,[['type',6],['fade',2],['cut',.7]]); an.steps=pickW(r,[[0,6],[3,1],[5,1],[8,.8]]); an.stagger=pick(r,[2,3,4,4,6,9]);
+  an.buildDur=pick(r,[8,10,12,12,16,22]); an.cps=pick(r,[45,69,69,90,130]); an.outMode=pickW(r,[['typeoff',5],['fade',2],['cut',1]]); an.liveRate=pick(r,[4,6,6,10]); H.an=an; }
 function randSq(s,r){ s.sq.by='rows'; s.sq.rows=pickW(r,[[5,1],[6,1.5],[7,3],[8,2],[9,1.5],[10,1],[12,.8],[14,.5]]); s.sq.gap=pickW(r,[[0,1.2],[1,5],[2,1],[4,.5]]); }
 function randSym(s,r){ s.sym.mode=pickW(r,[['none',7],['x',2.5],['y',1],['quad',1],['rot',1]]); }
 /* Randomize: same layers, new settings and layouts (locked layers stay). New mix: a new stack of layers (locked layers stay put).
@@ -605,10 +750,13 @@ const PRESETS=[
   ['Snake',{},[['grid',{grid:{style:'lines'}}],['cubes',{cubes:{mode:'snake',count:24,size:2,style:'solid',color:'red'}}]]],
   ['Mirror',{sym:{mode:'x'}},[['grid',{}],['blocks',{walk:{pattern:'zigzag',cycle:'onoff',fill:'solid',appear:'wipe',exit:'wipe'}}],['cubes',{cubes:{mode:'orbit',count:12,size:3,style:'solid'}}]]],
   ['Bars',{},[['grid',{}],['blocks',{walk:{pattern:'bars',cycle:'onoff',order:'walk',appear:'wipe',exit:'wipe',exitOrder:'reverse',fill:'solid',bw:1,bh:1,mix:false},hud:{density:'light'}}]]],
-  ['Transition',{},[['trans',{trans:{place:'through',len:85,cell:1,appear:'pop'}}]]]
+  ['Transition',{},[['trans',{trans:{place:'through',len:85,cell:1,appear:'pop'}}]]],
+  ['Intro / outro',{io:{in:{on:true,p:'wipeR',from:'#121212',dur:1.2},out:{on:true,p:'diag',to:'#121212',dur:1},ap:'pop',cell:1,stagger:.25}},[['grid',{grid:{style:'crosses',anim:'draw'}}],['text',{gap:{amount:5,timing:'on'}}],['blocks',{walk:{pattern:'walk',cycle:'onoff',fill:'solid'},hud:{on:true,density:'medium'}}]]],
+  ['Speed ramp',{},[['grid',{grid:{style:'lines',anim:'scan'},keys:[{id:'kg1',t:.4,d:.1,ease:'io',set:{'grid.speed':4,'op':100}}]}],['blocks',{walk:{pattern:'walk',cycle:'stream',cycles:2,fill:'solid'},keys:[{id:'kb1',t:.3,d:.15,ease:'io',set:{speed:3}},{id:'kb2',t:.55,d:.1,ease:'out',set:{speed:.5}}]}]]],
+  ['Build-up',{},[['grid',{grid:{style:'dots',anim:'none'},keys:[{id:'kg1',t:.45,d:.08,ease:'io',set:{'grid.anim':'sparkle','grid.color':'#A2AFB2'}}]}],['cubes',{cubes:{mode:'drift',count:10,size:2,style:'solid',color:'red'},keys:[{id:'kc1',t:.3,d:.15,ease:'io',set:{'cubes.count':48,'cubes.fx':'flicker','cubes.fxAmt':60}},{id:'kc2',t:.6,d:.05,ease:'cut',set:{'cubes.mode':'burst','cubes.size':3},fresh:true}]}]]]
 ];
 function applyPreset(i){ const P=PRESETS[i], s=clone(ST), sd=1+Math.floor(Math.random()*99999);
-  s.sym={mode:'none'}; merge(s,clone(P[1])); s.seed=sd;
+  s.sym={mode:'none'}; s.io=clone(SDEF.io); merge(s,clone(P[1])); s.seed=sd;
   s.layers=P[2].map((x,j)=>mkLayer(x[0],x[1],sd+j*101)); nameLayers(s.layers); LOPEN={}; setLook(s); makeVars(); }
 
 /* ------------------------------------------------------------------ state, history, saving */
@@ -621,7 +769,7 @@ function updHist(){ $('#stBack').disabled=HIST.i<=0; $('#stFwd').disabled=HIST.i
 function setLook(s){ ST=norm(s); changed({hist:'now',build:true}); }
 function changed(o){ o=o||{}; clearTimeout(saveT); saveT=setTimeout(()=>store.set('gb.studio',ST),300);
   if(o.hist==='now') pushHist(); else if(o.hist!==false){ clearTimeout(histT); histT=setTimeout(pushHist,450); }
-  const M=model(ST); if(T.t>=M.N) T.t=T.t%M.N; fit(); if(o.build) buildSide(); else syncSide(); updRecipe(); }
+  const M=model(ST); if(T.t>=M.TL) T.t=T.t%M.TL; fit(); if(o.build) buildSide(); else syncSide(); updRecipe(); xSeg('stLoops',M.loops); }
 
 /* ------------------------------------------------------------------ preview */
 const cv=$('#stCv'), stage=$('#stStage'), ctx=cv.getContext('2d'), VW={sc:1,ox:0,oy:0,dpr:1,cw:0,ch:0};
@@ -638,11 +786,125 @@ function draw(){ const M=model(ST), G=M.G, d=VW.dpr;
   ctx.save(); ctx.beginPath(); ctx.rect(fx,fy,fw,fh); ctx.clip(); ctx.setTransform(VW.sc*d,0,0,VW.sc*d,fx,fy);
   try{ paint(ctx,M,T.t); }catch(e){ console.error(e); }
   ctx.restore(); ctx.setTransform(1,0,0,1,0,0); ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=1; ctx.strokeRect(fx-.5,fy-.5,fw+1,fh+1);
-  const f=Math.floor(T.t); $('#stTc').textContent=(T.t/M.fps).toFixed(2)+'s · f'+f+' / '+M.N; const sb=$('#stScrub'); if(+sb.max!==M.N-1) sb.max=M.N-1; if(!T.scrubbing) sb.value=f;
-  $('#stSizeTag').textContent=G.W+' × '+G.H+' · '+M.fps+' fps · '+(M.N/M.fps).toFixed(1)+'s loop · '+Math.round(G.s)+' px squares'; }
-function tick(ts){ if(!T.playing) return; const M=model(ST); if(T.last) T.t=(T.t+(ts-T.last)/1000*M.fps)%M.N; T.last=ts; draw(); T.raf=requestAnimationFrame(tick); }
+  const f=Math.floor(T.t); $('#stTc').textContent=(T.t/M.fps).toFixed(2)+'s · f'+f+' / '+M.TL+(M.loops>1?' · loop '+(Math.floor(T.t/M.N)+1)+'/'+M.loops:'');
+  $('#stSizeTag').textContent=G.W+' × '+G.H+' · '+M.fps+' fps · '+(M.N/M.fps).toFixed(1)+'s loop'+(M.loops>1?' × '+M.loops:'')+' · '+Math.round(G.s)+' px squares';
+  tlDraw(); }
+function tick(ts){ if(!T.playing) return; const M=model(ST); if(T.last) T.t=(T.t+(ts-T.last)/1000*M.fps)%M.TL; T.last=ts; draw(); T.raf=requestAnimationFrame(tick); }
 function play(on){ if(on==null) on=!T.playing; T.playing=!!on&&isOn(); cancelAnimationFrame(T.raf); T.last=0; if(T.playing) T.raf=requestAnimationFrame(tick);
   $('#stIcoPlay').innerHTML=T.playing?'<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>':'<path d="M4 2.5v11l9-5.5z"/>'; }
+
+/* ------------------------------------------------------------------ timeline: a ruler, the scene's in / out, then a row per layer (top first) showing how busy it is,
+   its in / out, and its changes (◆, with the blend as a line). Click to scrub; click a ◆ to edit that change, drag it to move it, drag the end of its line
+   to blend longer; drag an in / out edge to make it longer; double-click a row to add a change there */
+const tlc=$('#stTlCv'), tlw=$('#stTlWrap'), TLV={w:0,h:0,LX:136,RH:20,TH:18,hits:[],drag:null,font:''};
+const KCOL='#F5A524';
+function keyTarget(){ return layerById(SELL)||ST.layers.slice().reverse().find(L=>LOPEN[L.id])||ST.layers[ST.layers.length-1]||null; }
+function ioSpan(M,o){ const L=o.L, IO=L.io||{}, fps=M.fps, sc=M.S.io||{}, I=IO.in||{}, O=IO.out||{}, r={};
+  const st=sc.in&&sc.in.on?+sc.stagger||0:0, so=sc.out&&sc.out.on?+sc.stagger||0:0;
+  const wi=I.p&&I.p!=='none'?I:st>0?{p:'fade',dur:.5}:null, wo=O.p&&O.p!=='none'?O:so>0?{p:'fade',dur:.5}:null;
+  if(wi){ const s0=((+I.at||0)+st*(o.rank|0))*fps; r.in=[s0,s0+ioLen(wi,fps),wi===I]; }
+  if(wo){ const e1=M.TL-((+O.at||0)+so*(o.rankTop|0))*fps; r.out=[e1-ioLen(wo,fps),e1,wo===O]; }
+  return r; }
+const tlX=(M,t)=>TLV.LX+(TLV.w-TLV.LX-12)*clamp(t/M.TL,0,1);
+const tlT=(M,x)=>clamp((x-TLV.LX)/Math.max(1,TLV.w-TLV.LX-12),0,1)*M.TL;
+const rgba=(h,a)=>'rgba('+rgb(h).join(',')+','+a+')';
+function clipText(g,s,w){ if(g.measureText(s).width<=w) return s; while(s.length>1&&g.measureText(s+'…').width>w) s=s.slice(0,-1); return s+'…'; }
+function dia(g,x,y,r,fill,sel){ g.beginPath(); g.moveTo(x,y-r); g.lineTo(x+r,y); g.lineTo(x,y+r); g.lineTo(x-r,y); g.closePath();
+  if(fill){ g.fillStyle=KCOL; g.fill(); } else { g.fillStyle='#161619'; g.fill(); g.strokeStyle=KCOL; g.lineWidth=1; g.stroke(); }
+  if(sel){ g.strokeStyle='#fff'; g.lineWidth=1.5; g.stroke(); } }
+function tlDraw(){ if(!isOn()||!tlc) return; const rc=tlw.getBoundingClientRect(); if(!rc.width) return;
+  const M=model(ST), d=window.devicePixelRatio||1, rows=ST.layers.slice().reverse(), RH=TLV.RH, TH=TLV.TH, H=TH+RH*(rows.length+1)+2, W=rc.width;
+  TLV.w=W; TLV.h=H; const cw=Math.round(W*d), ch=Math.round(H*d); if(tlc.width!==cw||tlc.height!==ch){ tlc.width=cw; tlc.height=ch; tlc.style.height=H+'px'; }
+  if(!TLV.font) TLV.font=getComputedStyle(document.body).fontFamily||'sans-serif';
+  const g=tlc.getContext('2d'), LX=TLV.LX, X=t=>tlX(M,t), hits=[], N=M.N, fps=M.fps, x1=W-12, F=TLV.font;
+  g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H); g.textBaseline='middle'; g.textAlign='left'; g.globalAlpha=1;
+  g.fillStyle='#161619'; g.fillRect(0,0,LX-4,H);
+  /* ruler: seconds, and where each loop starts */
+  g.fillStyle='#1c1c20'; g.fillRect(LX-4,0,W-LX+4,TH);
+  const sec=M.TL/fps, step=sec>90?15:sec>40?5:sec>16?2:1, pps=(x1-LX)/Math.max(.01,sec), sub=pps>90?4:pps>40?2:1;
+  g.font='9.5px '+F; g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=1; g.beginPath();
+  for(let i=0;i<=Math.floor(sec*sub+1e-6);i++){ const s=i/sub, x=Math.round(X(s*fps))+.5, maj=i%(step*sub)===0; g.moveTo(x,TH); g.lineTo(x,TH-(maj?7:3)); if(maj&&x<x1-16){ g.fillStyle='#8a8a94'; g.fillText(Math.round(s)+'s',x+3,TH/2-1); } }
+  g.stroke();
+  g.fillStyle='#6d6d76'; g.fillText(M.loops>1?'Loop × '+M.loops:'Time',10,TH/2);
+  /* the scene's in / out */
+  let y=TH; const sc=ST.io||{}, SI=sc.in||{}, SO=sc.out||{};
+  g.fillStyle='rgba(255,255,255,.025)'; g.fillRect(LX-4,y,W,RH);
+  g.font='11px '+F; g.fillStyle='#9a9aa3'; g.fillText('Scene in / out',10,y+RH/2);
+  hits.push({k:'label',lid:null,x1:LX-4,y0:y,y1:y+RH}); hits.push({k:'srow',y0:y,y1:y+RH});
+  const sBand=(w,inn)=>{ const len=Math.max(1,(+w.dur||1)*fps), xa=inn?X(0):X(M.TL-len), xb=inn?X(len):X(M.TL), col=inn?w.from:w.to, c=col==='clear'?'#9a9aa2':col;
+    const gr=g.createLinearGradient(xa,0,xb,0); gr.addColorStop(inn?0:1,rgba(c,.95)); gr.addColorStop(inn?1:0,rgba(c,.08)); g.fillStyle=gr; g.fillRect(xa,y+3,xb-xa,RH-6);
+    g.font='10px '+F; g.fillStyle=lum(c)>.55?'#121212':'#EBF0FA'; if(xb-xa>44) g.fillText(clipText(g,nameOf(SIO_PATS,w.p),xb-xa-8),inn?xa+4:xa+(xb-xa)*.35,y+RH/2);
+    const hx=inn?xb:xa; g.fillStyle='#e8e8ee'; g.fillRect(hx-1,y+4,2,RH-8); hits.push({k:'sio',w:inn?'in':'out',x:hx,y0:y,y1:y+RH}); };
+  if(SI.on) sBand(SI,true); if(SO.on) sBand(SO,false);
+  if(!SI.on&&!SO.on){ g.font='10.5px '+F; g.fillStyle='#55555c'; g.fillText('Loops seamlessly — double-click to add an in (left) or an out (right)',LX+4,y+RH/2); }
+  /* layers, top first */
+  rows.forEach((L,i)=>{ const y=TH+RH*(i+1), o=M.layers.find(q=>q.L.id===L.id), sel=SELL===L.id, dim=!L.on, mid=y+RH/2, base=dim?.38:1;
+    g.globalAlpha=1; g.fillStyle='rgba(255,255,255,.04)'; g.fillRect(0,y,W,1);
+    if(sel){ g.fillStyle='rgba(255,255,255,.06)'; g.fillRect(0,y,W,RH); g.fillStyle=LT[L.type].c; g.fillRect(0,y,2,RH); }
+    g.globalAlpha=base; g.fillStyle=LT[L.type].c; g.fillRect(10,mid-3.5,7,7);
+    const nk=(L.keys||[]).length; g.font=(sel?'600 ':'')+'11px '+F; g.fillStyle=sel?'#ececf1':'#b4b4bd'; g.fillText(clipText(g,L.name,LX-36-(nk?22:0)),22,mid);
+    if(nk){ g.font='10px '+F; g.fillStyle=KCOL; g.textAlign='right'; g.fillText('◆'+nk,LX-10,mid); g.textAlign='left'; }
+    hits.push({k:'label',lid:L.id,x1:LX-4,y0:y,y1:y+RH}); hits.push({k:'row',lid:L.id,y0:y,y1:y+RH});
+    if(!o||!o.M) return;
+    const a=activity(M,o), n=a.length, yb=y+RH-3, hh=RH-7;
+    g.beginPath(); g.moveTo(LX,yb); for(let j=0;j<n;j++) g.lineTo(LX+(x1-LX)*j/(n-1),yb-a[j]*hh); g.lineTo(x1,yb); g.closePath();
+    g.fillStyle=rgba(LT[L.type].c,.2); g.fill(); g.strokeStyle=rgba(LT[L.type].c,.5); g.lineWidth=1; g.stroke();
+    const sp=ioSpan(M,o); g.lineWidth=1.25;
+    if(sp.in){ const [s0,s1,own]=sp.in; g.fillStyle='rgba(12,12,14,.72)'; g.fillRect(LX,y+1,Math.max(0,X(s0)-LX),RH-1);
+      g.strokeStyle='rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X(s0),yb); g.lineTo(X(s1),y+3); g.stroke();
+      if(own){ g.fillStyle='#e8e8ee'; g.fillRect(X(s1)-1,y+4,2,RH-8); hits.push({k:'lio',w:'in',lid:L.id,x:X(s1),s0,y0:y,y1:y+RH}); } }
+    if(sp.out){ const [e0,e1,own]=sp.out; g.fillStyle='rgba(12,12,14,.72)'; g.fillRect(X(e1),y+1,Math.max(0,x1-X(e1)),RH-1);
+      g.strokeStyle='rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(X(e0),y+3); g.lineTo(X(e1),yb); g.stroke();
+      if(own){ g.fillStyle='#e8e8ee'; g.fillRect(X(e0)-1,y+4,2,RH-8); hits.push({k:'lio',w:'out',lid:L.id,x:X(e0),s0:e1,y0:y,y1:y+RH}); } }
+    const ks=sortedKeys(L), lp=Math.floor(T.t/N), back=o.ks&&o.ks.find(e=>e.back);
+    for(let l=0;l<M.loops;l++){ g.globalAlpha=base*(l===lp?1:.4);
+      if(back&&ks.length){ const xa=X(l*N+back.t*N), xb=X(l*N+N); g.strokeStyle=KCOL; g.lineWidth=1; g.setLineDash([2,3]); g.beginPath(); g.moveTo(xa,mid); g.lineTo(xb,mid); g.stroke(); g.setLineDash([]); dia(g,xa,mid,3.5,false,false); }
+      ks.forEach(K=>{ const on=SEL.kid===K.id, dd=K.ease==='cut'?0:+K.d||0, xa=X(l*N+K.t*N), xb=X(l*N+(K.t+dd)*N);
+        if(xb-xa>1){ g.strokeStyle=KCOL; g.lineWidth=on?2:1.5; g.beginPath(); g.moveTo(xa,mid); g.lineTo(xb,mid); g.moveTo(xb,mid-3.5); g.lineTo(xb,mid+3.5); g.stroke(); }
+        dia(g,xa,mid,on?6:4.5,true,on);
+        hits.push({k:'key',lid:L.id,kid:K.id,l,x:xa,y:mid}); if(xb-xa>3||on) hits.push({k:'kd',lid:L.id,kid:K.id,l,x:xb,y:mid}); }); }
+    g.globalAlpha=1; });
+  /* playhead */
+  const px=Math.round(X(T.t))+.5; g.globalAlpha=1; g.strokeStyle='#E6212F'; g.lineWidth=1.5; g.beginPath(); g.moveTo(px,0); g.lineTo(px,H); g.stroke();
+  g.fillStyle='#E6212F'; g.beginPath(); g.moveTo(px-4.5,0); g.lineTo(px+4.5,0); g.lineTo(px,6); g.closePath(); g.fill();
+  TLV.hits=hits; }
+function tlHit(x,y){ const hs=TLV.hits; let best=null, bd=1e9;
+  for(const h of hs){ if(h.k!=='key'&&h.k!=='kd') continue; const dx=Math.abs(x-h.x), dy=Math.abs(y-h.y); if(dx<=(h.k==='key'?7:5)&&dy<=8){ const v=dx+(h.k==='key'?0:2.5); if(v<bd){ bd=v; best=h; } } }
+  if(best) return best;
+  for(const h of hs) if((h.k==='lio'||h.k==='sio')&&Math.abs(x-h.x)<=5&&y>=h.y0&&y<h.y1) return h;
+  for(const h of hs) if(h.k==='label'&&x<h.x1&&y>=h.y0&&y<h.y1) return h;
+  if(y<TLV.TH) return {k:'ruler'};
+  for(const h of hs) if((h.k==='row'||h.k==='srow')&&y>=h.y0&&y<h.y1) return h;
+  return {k:'track'}; }
+const TLHINT={key:'◆ A change — click to edit it, drag to move it · Delete removes it',kd:'Drag: blend into this change over a longer or shorter time',lio:'Drag: a longer or shorter in / out for this layer',
+  sio:'Drag: a longer or shorter scene in / out',label:'Click to open this layer’s settings',row:'Click to scrub · double-click to add a change here (or press K)',
+  srow:'Double-click: add an in (left half) or an out (right half)',ruler:'Click or drag to scrub',track:'Click or drag to scrub'};
+function tlHint(h){ const el=$('#stTlHint'); if(el) el.textContent=h?TLHINT[h.k]||'':'Click to scrub · double-click a layer row to add a change ◆'; }
+function openSceneIO(){ GOPEN['S:io']=true; store.set('gb.studio.g',GOPEN); const el=$('[data-g="S:io"]'); if(el){ el.classList.remove('closed'); el.scrollIntoView({block:'nearest',behavior:'smooth'}); } }
+function tlEvents(){
+  const pos=e=>{ const r=tlc.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  tlc.addEventListener('pointerdown',e=>{ if(e.button!==0) return; const [x,y]=pos(e), M=model(ST), h=tlHit(x,y); try{ tlc.setPointerCapture(e.pointerId); }catch(_){}
+    if(h.k==='key'||h.k==='kd'){ const L=layerById(h.lid), K=L&&(L.keys||[]).find(k=>k.id===h.kid); if(!K) return; play(false);
+      if(h.k==='key') T.t=Math.min(M.TL-1,h.l*M.N+Math.round(K.t*M.N)); selKey(L,K,false); TLV.drag={k:h.k,L,K,l:h.l}; return; }
+    if(h.k==='lio'||h.k==='sio'){ TLV.drag=h; return; }
+    if(h.k==='label'){ if(h.lid) selLayer(h.lid,true); else openSceneIO(); return; }
+    if(h.lid&&SELL!==h.lid){ SELL=h.lid; syncSide(); }
+    play(false); T.t=Math.min(M.TL-1,Math.max(0,Math.round(tlT(M,x)))); TLV.drag={k:'scrub'}; draw(); });
+  tlc.addEventListener('pointermove',e=>{ const [x,y]=pos(e), M=model(ST), D=TLV.drag;
+    if(!D){ const h=tlHit(x,y); tlc.style.cursor=h.k==='key'?'grab':h.k==='kd'||h.k==='lio'||h.k==='sio'?'ew-resize':h.k==='label'?'pointer':'text'; tlHint(h); return; }
+    const t=tlT(M,x), N=M.N;
+    if(D.k==='scrub'){ T.t=Math.min(M.TL-1,Math.max(0,Math.round(t))); draw(); return; }
+    if(D.k==='key'){ const u=clamp(Math.round(t-D.l*N)/N,0,(N-1)/N); if(u!==D.K.t){ D.K.t=u; D.K.d=Math.min(+D.K.d||0,Math.max(0,1-u-1/N)); T.t=Math.min(M.TL-1,D.l*N+Math.round(u*N)); changed({hist:false}); } return; }
+    if(D.k==='kd'){ const dd=clamp(Math.round(t-D.l*N)/N-D.K.t,0,1-D.K.t); if(dd!==D.K.d){ D.K.d=dd; if(D.K.ease==='cut'&&dd>0) D.K.ease='io'; changed({hist:false}); } return; }
+    if(D.k==='lio'){ const L=layerById(D.lid); if(!L) return; const v=D.w==='in'?(t-D.s0)/M.fps:(D.s0-t)/M.fps; L.io[D.w].dur=clamp(Math.round(v*10)/10,.1,6); changed({hist:false}); return; }
+    if(D.k==='sio'){ const v=D.w==='in'?t/M.fps:(M.TL-t)/M.fps; ST.io[D.w].dur=clamp(Math.round(v*10)/10,.2,6); changed({hist:false}); } });
+  const up=()=>{ const D=TLV.drag; if(!D) return; TLV.drag=null; if(D.k!=='scrub') changed({hist:'now'}); };
+  tlc.addEventListener('pointerup',up); tlc.addEventListener('pointercancel',up);
+  tlc.addEventListener('pointerleave',()=>{ if(!TLV.drag) tlHint(null); });
+  tlc.addEventListener('dblclick',e=>{ const [x,y]=pos(e), M=model(ST), h=tlHit(x,y);
+    if(h.k==='srow'){ if(tlT(M,x)<M.TL/2) ST.io.in.on=true; else ST.io.out.on=true; changed({hist:'now'}); openSceneIO(); return; }
+    if(h.k==='row'&&h.lid) addKey(layerById(h.lid),(Math.round(tlT(M,x))%M.N)/M.N); });
+  tlHint(null); }
 
 /* ------------------------------------------------------------------ variations strip: three with the same layers, three new mixes */
 let VARS=[], hoverV=null;
@@ -686,7 +948,7 @@ const FXF=(o,allMore,name)=>{ const on=L=>getP(L,o+'.fx')!=='none';
     {p:o+'.fxRate',t:'Beats a loop',type:'seg',opts:FXR,show:on,more:allMore,tip:'How many times a loop it happens (whole numbers, so it still loops)'},
     {p:o+'.fxSync',t:'',type:'check',label:'All together (not each on its own)',show:on,more:true}]; };
 const COLS_TXT=[['#E6212F','Red'],['#A2AFB2','Slate'],['#EBF0FA','White'],['#3B484B','Steel'],['#121212','Black']];
-const LAYERG={t:'Layer',sum:L=>[L.op<100?L.op+'%':'',L.blend!=='normal'?nameOf(BLENDS_O,L.blend):'',L.mirror!=='scene'?nameOf(SYMS,L.mirror):'',L.sqm!=='scene'?'squares '+nameOf(SQM,L.sqm):'',+L.offset?'+'+L.offset+'%':''].filter(Boolean).join(' · '),f:[
+const LAYERG={t:'Layer',sum:L=>[L.op<100?L.op+'%':'',(+L.speed||1)!==1?nameOf(SPEEDS,+L.speed):'',L.blend!=='normal'?nameOf(BLENDS_O,L.blend):'',L.mirror!=='scene'?nameOf(SYMS,L.mirror):'',L.sqm!=='scene'?'squares '+nameOf(SQM,L.sqm):'',+L.offset?'+'+L.offset+'%':''].filter(Boolean).join(' · '),f:[
   {p:'op',t:'Opacity',type:'range',min:0,max:100,step:1,unit:'%'},
   {p:'blend',t:'Blend',type:'seg',opts:[['normal','Normal'],['add','Add'],['screen','Screen'],['multiply','Multiply']]},
   {p:'mirror',t:'Mirror',type:'select',opts:[['scene','Like the scene']].concat(SYMS),tip:'Mirror this layer its own way'},
@@ -695,9 +957,46 @@ const LAYERG={t:'Layer',sum:L=>[L.op<100?L.op+'%':'',L.blend!=='normal'?nameOf(B
   {p:'sq.gap',t:'Gap',type:'num',min:0,max:200,step:1,unit:'px',show:L=>L.sqm==='custom'},
   {p:'sq.edge',t:'Sides',type:'seg',opts:[['bleed','Bleed off'],['fit','Whole squares']],show:L=>L.sqm==='custom'},
   {info:'lsq',fn:L=>{ const G=geo(layerS(ST,L)); return G.R+' rows · '+Math.round(G.s)+' px squares'; },show:L=>L.sqm!=='scene'},
+  {p:'speed',t:'Speed',type:'seg',opts:SPEEDS,tip:'This layer’s own clock. Add changes to ramp it up or down. On a looping layer it’s evened out to whole laps, so it still loops'},
+  {info:'lspeed',fn:L=>{ const o=model(ST).layers.find(x=>x.L.id===L.id); return o&&o.laps?(Math.abs(o.lapsRaw-o.laps)>.02?'Evened out to '+o.laps+(o.laps>1?' laps':' lap')+' over the timeline (from '+(Math.round(o.lapsRaw*100)/100)+'), so it loops':o.laps+(o.laps>1?' laps':' lap')+' over the timeline'):''; },show:L=>(+L.speed||1)!==1||(L.keys||[]).some(k=>k.set&&k.set.speed!=null)},
   {p:'offset',t:'Time offset',type:'range',min:0,max:99,step:1,unit:'%',more:true,tip:'Starts this layer later in the loop (it still loops)'},
   {p:'name',t:'Name',type:'text',more:true}]};
 const BLENDS_O=[['normal','Normal'],['add','Add'],['screen','Screen'],['multiply','Multiply']];
+const isChunk=p=>p&&p!=='none'&&p!=='fade'&&p!=='flicker';
+const IOG={t:'In & out',sum:L=>{ const I=L.io.in, O=L.io.out; return [I.p!=='none'?'In: '+nameOf(IO_PATS,I.p):'',O.p!=='none'?'Out: '+nameOf(IO_PATS,O.p):''].filter(Boolean).join(' · ')||'None'; },f:[
+  {p:'io.in.p',t:'In',type:'select',opts:IO_PATS,tip:'How this layer comes in at the start of the timeline'},
+  {p:'io.in.dur',t:'In length',type:'range',min:.1,max:6,step:.1,unit:'s',show:L=>L.io.in.p!=='none'},
+  {p:'io.in.at',t:'In starts',type:'range',min:0,max:10,step:.1,unit:'s',show:L=>L.io.in.p!=='none',tip:'Wait this long before it comes in (stagger layers)'},
+  {p:'io.out.p',t:'Out',type:'select',opts:IO_PATS,tip:'How this layer goes out at the end of the timeline'},
+  {p:'io.out.dur',t:'Out length',type:'range',min:.1,max:6,step:.1,unit:'s',show:L=>L.io.out.p!=='none'},
+  {p:'io.out.at',t:'Out ends',type:'range',min:0,max:10,step:.1,unit:'s',show:L=>L.io.out.p!=='none',tip:'Gone this long before the end'},
+  {p:'io.in.ap',t:'Each square',type:'seg',opts:[['wipe','Wipe'],['pop','Pop'],['scale','Scale']],show:L=>isChunk(L.io.in.p)||isChunk(L.io.out.p),more:true},
+  {p:'io.in.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],show:L=>isChunk(L.io.in.p)||isChunk(L.io.out.p),more:true},
+  {note:'In and out happen once, at the start and end of the timeline (not every loop). Scene › In & out can start from a solid colour.',more:true}]};
+const ctOn=k=>L=>!!(L.hud.ct&&!L.hud.ct.builder&&L.hud.ct.kinds[k]);
+const ctSum=c=>!c?'':c.builder?'Builder look':CT_KINDS.filter(k=>c.kinds[k[0]]).map(k=>k[1]).join(' · ')||'Nothing';
+const CTG=(blocks)=>({t:'Content',show:blocks?L=>!!L.hud.on:null,sum:L=>ctSum(L.hud.ct),f:[
+  {p:'hud.ct.kinds',t:'',type:'chips',opts:CT_KINDS,show:L=>!L.hud.ct.builder,tip:'What can appear'},
+  {p:'hud.ct.micros',t:'Micro',type:'chips',opts:LIST.MICROS,show:ctOn('micro')},
+  {p:'hud.ct.graphs',t:'Graphs',type:'chips',opts:LIST.GRAPHS,show:ctOn('graph'),more:true},
+  {p:'hud.ct.mods',t:'Readouts',type:'chips',opts:TXT_O,show:ctOn('text'),more:true},
+  {p:'hud.ct.combos',t:'Stats',type:'chips',opts:LIST.COMBOS,show:ctOn('combo'),more:true},
+  {p:'hud.ct.pats',t:'Patterns',type:'chips',opts:LIST.PATTERNS,show:ctOn('pat'),more:true},
+  {p:'hud.seed',t:'Seed',type:'num',min:0,max:9972,step:1,unit:'',tip:'Which words, numbers and graphics — same places, new content (T is +1)'},
+  {p:'hud.ct.builder',t:'',type:'check',label:'Use the Builder’s Text HUD picks instead',more:true}]});
+const ANG={t:'Content animation',sum:L=>{ const A=L.hud.an; return [nameOf([['type','Type on'],['fade','Fade'],['cut','Cut']],A.inMode),+A.steps>1?A.steps+' steps':'',+A.delay?'+'+A.delay+'s':''].filter(Boolean).join(' · '); },f:[
+  {p:'hud.an.inMode',t:'Appear',type:'seg',opts:[['type','Type / build'],['fade','Fade'],['cut','Cut']],tip:'Type / build: text types on, graphs and graphics draw on'},
+  {p:'hud.an.cps',t:'Type speed',type:'range',min:10,max:240,step:1,unit:'/s',show:L=>L.hud.an.inMode==='type',tip:'Letters a second'},
+  {p:'hud.an.buildDur',t:'Draw time',type:'range',min:1,max:60,step:1,unit:' fr',show:L=>L.hud.an.inMode!=='cut',tip:'How long graphs and graphics take to draw on (or fade)'},
+  {p:'hud.an.steps',t:'Steps',type:'seg',opts:[[0,'Smooth'],[3,'3'],[5,'5'],[8,'8'],[12,'12']],show:L=>L.hud.an.inMode==='type',tip:'Builds and type-on jump in steps instead of running smoothly'},
+  {p:'hud.an.stagger',t:'Stagger',type:'range',min:0,max:30,step:1,unit:' fr',tip:'Frames between each item in a block'},
+  {p:'hud.an.delay',t:'Delay',type:'range',min:0,max:3,step:.1,unit:'s',tip:'Wait after the block lands (or the area appears)'},
+  {p:'hud.an.outMode',t:'Leave',type:'seg',opts:[['typeoff','Type off'],['fade','Fade'],['cut','Cut']]},
+  {p:'hud.live',t:'',type:'check',label:'Live: graphs scroll, dials and scopes move, numbers tick'},
+  {p:'hud.an.liveRate',t:'Live rate',type:'seg',opts:[[2,'2'],[4,'4'],[6,'6'],[10,'10'],[15,'15']],show:L=>!!L.hud.live,more:true,tip:'Updates a second (rounded so the loop still loops)'},
+  {p:'hud.an.outDur',t:'Leave time',type:'range',min:1,max:40,step:1,unit:' fr',show:L=>L.hud.an.outMode!=='cut',more:true},
+  {p:'hud.an.count',t:'',type:'check',label:'Numbers count up',more:true},
+  {p:'hud.an.scramble',t:'',type:'check',label:'Hashes scramble as they settle',more:true}]};
 const SG=[
   {k:'canvas',t:'Canvas',sum:S=>S.canvas.w+' × '+S.canvas.h+' · '+S.canvas.dur+'s'+(S.canvas.bg==='none'?' · clear':''),f:[
     {p:'canvas.size',t:'Size',type:'select',opts:SIZES},
@@ -714,6 +1013,20 @@ const SG=[
     {info:'sq',fn:S=>{ const G=geo(S); return G.R+' rows × '+(G.cF1-G.cF0+1)+' columns · '+(Math.round(G.s*10)/10)+' px squares'+(G.gut?' · '+G.gut+' px gaps':''); }},
     {p:'sq.edge',t:'Sides',type:'seg',opts:[['bleed','Bleed off'],['fit','Whole squares']],more:true,tip:'Bleed off: columns run off both sides. Whole squares: only whole squares show, centred'},
     {note:'Locked: Randomize leaves the square size alone. Each layer can also have its own (Layer › Squares).',more:true}]},
+  {k:'io',t:'In & out',sum:S=>[S.io.in.on?'In: '+nameOf(SIO_PATS,S.io.in.p)+(S.io.in.from==='clear'?'':' from '+nameOf(SIO_COLS,S.io.in.from).toLowerCase()):'',S.io.out.on?'Out: '+nameOf(SIO_PATS,S.io.out.p):'',+S.io.stagger&&(S.io.in.on||S.io.out.on)?'one by one':''].filter(Boolean).join(' · ')||'Loops',f:[
+    {p:'io.in.on',t:'',type:'check',label:'Start from a solid colour (an intro)'},
+    {p:'io.in.from',t:'From',type:'swatch',opts:SIO_COLS,show:S=>S.io.in.on,tip:'Clear: the look builds in from nothing'},
+    {p:'io.in.p',t:'In',type:'select',opts:SIO_PATS,show:S=>S.io.in.on},
+    {p:'io.in.dur',t:'In length',type:'range',min:.2,max:6,step:.1,unit:'s',show:S=>S.io.in.on},
+    {p:'io.out.on',t:'',type:'check',label:'End on a solid colour (an outro)'},
+    {p:'io.out.to',t:'To',type:'swatch',opts:SIO_COLS,show:S=>S.io.out.on},
+    {p:'io.out.p',t:'Out',type:'select',opts:SIO_PATS,show:S=>S.io.out.on},
+    {p:'io.out.dur',t:'Out length',type:'range',min:.2,max:6,step:.1,unit:'s',show:S=>S.io.out.on},
+    {p:'io.stagger',t:'Layers',type:'range',min:0,max:2,step:.05,unit:'s',show:S=>S.io.in.on||S.io.out.on,tip:'Layers come in one by one (bottom first) and go out top first, this far apart. Each layer’s own In & out settings are used if it has them; otherwise it fades'},
+    {p:'io.ap',t:'Each square',type:'seg',opts:[['pop','Pop'],['scale','Scale'],['wipe','Wipe'],['fade','Fade']],show:S=>S.io.in.on||S.io.out.on,more:true},
+    {p:'io.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3']],show:S=>S.io.in.on||S.io.out.on,more:true},
+    {p:'canvas.loops',t:'Plays',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×']],more:true,tip:'How many times the loop plays on the timeline (and in the export) — the in is at the start, the out at the end'},
+    {note:'With an in or out the file starts / ends on the colour, so it’s an intro or outro rather than a loop.',show:S=>S.io.in.on||S.io.out.on,more:true}]},
   {k:'sym',t:'Mirror',lock:'sym',dice:'sym',sum:S=>nameOf(SYMS,S.sym.mode),f:[
     {p:'sym.mode',t:'',type:'grid',opts:SYMS,cols:3},
     {note:'Made in one half (or quarter) and mirrored; text stays readable. Each layer can mirror its own way (Layer › Mirror).'}]}
@@ -748,10 +1061,9 @@ const LG={
       {p:'hud.size',t:'Text size',type:'range',min:6,max:24,step:1,unit:'px',more:true,tip:'At 1080 — scales with the canvas'},
       {p:'hud.color',t:'Colour',type:'seg',opts:[['auto','Auto'],['#EBF0FA','White'],['#121212','Black'],['#E6212F','Red'],['#A2AFB2','Slate']],more:true},
       {p:'hud.op',t:'Opacity',type:'range',min:5,max:100,step:1,unit:'%',more:true},
-      {p:'hud.live',t:'',type:'check',label:'Live: numbers tick, hashes scramble',more:true},
       {p:'hud.follow',t:'',type:'check',label:'Flickers with its block',more:true},
-      ...FXF('hud',true,'Text flicker'),
-      {note:'The HUD look (modules, graphs, font) comes from the Builder’s Content › Text HUD tab.',more:true}]},
+      ...FXF('hud',true,'Text flicker')]},
+    CTG(true),Object.assign({},ANG,{show:L=>!!L.hud.on}),IOG,
     LAYERG],
   cubes:[
     {t:'Cubes',sum:L=>nameOf(CUBE_MODES,L.cubes.mode)+' ×'+L.cubes.count,f:[
@@ -770,7 +1082,7 @@ const LG={
       {p:'cubes.trail',t:'Trail',type:'range',min:0,max:12,step:1,unit:'',tip:'Fading copies behind each cube'},
       {p:'cubes.tgap',t:'Trail gap',type:'range',min:.5,max:8,step:.5,unit:' fr',show:L=>L.cubes.trail>0,more:true,tip:'Frames between the copies'}]},
     {t:'Flicker & pulse',sum:L=>fxSum(L.cubes)||'Steady',f:FXF('cubes',false,'')},
-    LAYERG],
+    IOG,LAYERG],
   grid:[
     {t:'Grid',sum:L=>nameOf(GSTYLES,L.grid.style),f:[
       {p:'grid.style',t:'Style',type:'seg',opts:GSTYLES},
@@ -788,7 +1100,7 @@ const LG={
       {p:'grid.speed',t:'Speed',type:'seg',opts:[[1,'1×'],[2,'2×'],[3,'3×'],[4,'4×'],[6,'6×']],show:L=>!/^(none|draw|build)$/.test(L.grid.anim)},
       {p:'grid.sync',t:'',type:'check',label:'All together (not each on its own)',show:L=>!!PERG[L.grid.anim],more:true},
       {p:'grid.hl',t:'Light',type:'swatch',opts:[['auto','Auto (lighter grid colour)'],['#E6212F','Red'],['#EBF0FA','White'],['#A2AFB2','Slate'],['#0061E2','Blue']],show:L=>!!HLG[L.grid.anim],more:true}]},
-    LAYERG],
+    IOG,LAYERG],
   text:[
     {t:'Text between blocks',sum:L=>L.gap.amount+' areas',f:[
       {p:'gap.amount',t:'Areas',type:'range',min:1,max:16,step:1,unit:''},
@@ -798,10 +1110,10 @@ const LG={
       {p:'gap.color',t:'Colour',type:'swatch',opts:COLS_TXT},
       {p:'gap.density',t:'Amount',type:'seg',opts:[['light','Light'],['medium','Medium'],['busy','Busy']],more:true},
       {p:'gap.size',t:'Area size',type:'seg',opts:[['s','Small'],['m','Medium'],['l','Large']],more:true},
-      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,step:1,unit:'px',more:true},
-      {p:'hud.live',t:'',type:'check',label:'Live: numbers tick, hashes scramble',more:true}]},
+      {p:'hud.size',t:'Text size',type:'range',min:6,max:24,step:1,unit:'px',more:true}]},
+    CTG(false),ANG,
     {t:'Flicker & pulse',sum:L=>fxSum(L.hud)||'Steady',f:FXF('hud',false,'')},
-    LAYERG],
+    IOG,LAYERG],
   trans:[
     {t:'Transition',sum:L=>nameOf(TRANS,L.trans.pattern),f:[
       {p:'trans.pattern',t:'',type:'grid',opts:TRANS,cols:3},
@@ -810,7 +1122,7 @@ const LG={
       {p:'trans.color',t:'Colour',type:'pal',opts:PAL_OPTS},
       {p:'trans.cell',t:'Chunk',type:'seg',opts:[[1,'1 square'],[2,'2 × 2'],[3,'3 × 3'],['block','Block size']],more:true},
       {p:'trans.appear',t:'Each chunk',type:'seg',opts:[['pop','Pop'],['scale','Scale'],['wipe','Wipe'],['fade','Fade']],more:true}]},
-    LAYERG]
+    IOG,LAYERG]
 };
 const fmap=gs=>{ const m={}; gs.forEach(g=>g.f.forEach(f=>{ if(f.p) m[f.p]=f; if(f.pair) f.pair.forEach(p=>m[p]=f); })); return m; };
 const FS=fmap(SG), FL={}; Object.keys(LG).forEach(k=>FL[k]=fmap(LG[k]));
@@ -837,11 +1149,13 @@ function fieldHTML(f){
   else if(f.type==='range') c=`<div class="rv"><input type="range" data-p="${f.p}" min="${f.min}" max="${f.max}" step="${f.step}"><span class="rvv"></span></div>`;
   else if(f.type==='select') c=`<select class="msel" data-p="${f.p}">${f.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
   else if(f.type==='text') c=`<input class="st-txt" type="text" data-p="${f.p}" maxlength="40" spellcheck="false">`;
-  const stk=!f.t||f.type==='grid'||(f.type==='seg'&&(f.opts.length>4||f.opts.reduce((n,o)=>n+String(o[1]).length,0)>22));
+  else if(f.type==='chips') c=`<div class="st-chipset" data-pc="${f.p}" title="Click to turn on or off · Alt-click: only this one">${f.opts.map(o=>`<button data-k="${esc(o[0])}"${o[2]?` title="${esc(o[2])}"`:''}>${esc(o[1])}</button>`).join('')}</div>`;
+  const stk=!f.t||f.type==='grid'||f.type==='chips'||(f.type==='seg'&&(f.opts.length>4||f.opts.reduce((n,o)=>n+String(o[1]).length,0)>22));
   return `<div class="st-f${stk?' stk':''}" data-row="${key}">${f.t?`<span class="lbl"${tip}>${esc(f.t)}</span>`:''}${c}</div>`;
 }
 let GOPEN=store.get('gb.studio.g',{}), MORE=store.get('gb.studio.more',{});
-const GDEF={'blocks:0':1,'cubes:0':1,'grid:0':1,'text:0':1,'trans:0':1,'grid:1':1};      // groups open until you close them
+const GDEF={'blocks:Blocks':1,'cubes:Cubes':1,'grid:Grid':1,'text:Text between blocks':1,'trans:Transition':1,'grid:Animation':1,'blocks:Content':1,'text:Content':1};      // groups open until you close them
+const gkey=(type,g)=>type+':'+(g.k||g.t);
 function groupHTML(g,key){ const open=key in GOPEN?!!GOPEN[key]:!!GDEF[key], mo=!!MORE[key], main=g.f.filter(f=>!f.more), more=g.f.filter(f=>f.more);
   return `<div class="st-g${open?'':' closed'}" data-g="${key}"><div class="st-gh" data-gt="${key}"><span class="car">${CAR}</span><span class="tt">${esc(g.t)}</span><span class="gs" data-gs></span>`+
     (g.on?`<button class="st-sw" data-on="${g.on}" title="On / off"></button>`:'')+
@@ -850,12 +1164,12 @@ function groupHTML(g,key){ const open=key in GOPEN?!!GOPEN[key]:!!GDEF[key], mo=
     `</div><div class="st-gb">${main.map(fieldHTML).join('')}`+
     (more.length?`<button class="st-more${mo?' on':''}" data-more="${key}"><span>${mo?'Fewer options':'More options'}</span><b>${CAR}</b></button><div class="st-mb"${mo?'':' hidden'}>${more.map(fieldHTML).join('')}</div>`:'')+
     `</div></div>`; }
-const cardBody=L=>LG[L.type].map((g,gi)=>groupHTML(g,L.type+':'+gi)).join('');
+const cardBody=L=>`<div class="st-kbarw" data-kbar></div>`+LG[L.type].map(g=>groupHTML(g,gkey(L.type,g))).join('');
 function layerHTML(L){ const open=!!LOPEN[L.id];
   return `<div class="st-layer${open?' open':''}${L.on?'':' off'}" data-lid="${L.id}"><div class="st-lh" draggable="true" data-lopen title="Click to open or close · drag to reorder">`+
     `<button class="st-eye" data-eye title="Show / hide · Alt-click: show only this">${L.on?ICO.eye:ICO.eyeOff}</button>`+
     `<span class="st-dot" style="background:${LT[L.type].c}"></span><span class="car">${CAR}</span>`+
-    `<span class="st-lname"><b title="Double-click to rename">${esc(L.name)}</b><i>${esc(layerSum(L))}</i></span>`+
+    `<span class="st-lname"><b title="Double-click to rename">${esc(L.name)}</b><i>${esc(layerSum(L))}</i></span><span class="st-kc" data-kc hidden title="Changes over time — see the timeline"></span>`+
     `<button class="st-ib" data-ldice title="Randomize this layer’s settings">${ICO.dice}</button>`+
     `<button class="st-ib${L.lock?' on':''}" data-llock title="Lock: Randomize and New mix leave this layer alone">${ICO.lock}</button>`+
     `<button class="st-ib" data-lmenu title="Duplicate, move, delete…">${ICO.more}</button></div>`+
@@ -873,58 +1187,159 @@ function syncSide(){ const side=$('#stSide'); if(!side.firstChild) return;
   $$('.st-layer',side).forEach(card=>{ const L=ST.layers.find(x=>x.id===card.dataset.lid); if(L) syncCard(card,L); }); }
 function syncCard(card,L){ card.classList.toggle('off',!L.on); const eye=$('[data-eye]',card); if(eye.dataset.s!==String(L.on)){ eye.innerHTML=L.on?ICO.eye:ICO.eyeOff; eye.dataset.s=String(L.on); }
   $('[data-llock]',card).classList.toggle('on',!!L.lock);
-  const nm=$('.st-lname b',card); if(nm&&nm.contentEditable!=='true') nm.textContent=L.name; $('.st-lname i',card).textContent=layerSum(L);
-  if(card.classList.contains('open')) LG[L.type].forEach((g,gi)=>{ const el=$(`[data-g="${L.type}:${gi}"]`,card); if(el) syncGroup(el,g,L); }); }
-function syncGroup(el,g,o){
+  const K=keyOf(L), V=VIEW(L), nk=(L.keys||[]).length, kc=$('[data-kc]',card); kc.hidden=!nk; kc.textContent='◆ '+nk;
+  card.classList.toggle('kedit',!!K); card.classList.toggle('sel',SELL===L.id);
+  const nm=$('.st-lname b',card); if(nm&&nm.contentEditable!=='true') nm.textContent=L.name; $('.st-lname i',card).textContent=K?'Editing the change at '+fmtT(K.t*model(ST).N/model(ST).fps):layerSum(L);
+  if(card.classList.contains('open')){ syncKeyBar(card,L,K);
+    const mk={set:K?K.set||{}:null,any:K?null:anyKeyPaths(L)};
+    LG[L.type].forEach(g=>{ const el=$(`[data-g="${gkey(L.type,g)}"]`,card); if(el) syncGroup(el,g,V,mk); }); } }
+function anyKeyPaths(L){ const o={}; (L.keys||[]).forEach(K=>{ for(const p in K.set||{}) o[p]=1; }); return o; }
+const pathHit=(set,p)=>{ if(!set||!p) return false; if(p in set) return true; for(const k in set) if(k.indexOf(p+'.')===0) return true; return false; };
+function syncGroup(el,g,o,mk){
+  if(g.show){ const h=!g.show(o); if(el.hidden!==h) el.hidden=h; }
   if(g.on){ const on=!!getP(o,g.on); el.classList.toggle('off',!on); const sw=$('.st-gh .st-sw',el); if(sw) sw.classList.toggle('on',on); }
   if(g.lock){ const lk=$('[data-lock]',el); if(lk) lk.classList.toggle('on',!!ST.lock[g.lock]); }
   const gs=$('[data-gs]',el); if(gs) gs.textContent=g.sum?g.sum(o):'';
-  g.f.forEach(f=>syncField(el,f,o)); }
-function syncField(el,f,o){
+  let ks=false, ka=false; g.f.forEach(f=>{ const r=syncField(el,f,o,mk); if(r===1) ks=true; else if(r===2) ka=true; });
+  if(g.on&&mk){ if(pathHit(mk.set,g.on)) ks=true; else if(pathHit(mk.any,g.on)) ka=true; }
+  el.classList.toggle('kset',ks); el.classList.toggle('kany',!ks&&ka); }
+function syncField(el,f,o,mk){
   const key=f.p||(f.pair&&f.pair.join('|'))||(f.btn&&'btn:'+f.btn)||(f.info&&'info:'+f.info); if(!key) return;
-  if(f.show){ const row=el.querySelector(`[data-row="${key}"]`); if(row) row.hidden=!f.show(o,ST); }
+  const row=el.querySelector(`[data-row="${key}"]`);
+  if(f.show&&row) row.hidden=!f.show(o,ST);
   if(f.info){ const n=el.querySelector(`[data-info="${f.info}"]`); if(n&&!n.hidden) n.textContent=f.fn(o); return; }
   if(f.btn) return;
-  if(f.pair){ f.pair.forEach(p=>{ const inp=el.querySelector(`[data-p="${p}"]`); if(inp&&document.activeElement!==inp) inp.value=getP(o,p); }); return; }
+  let mr=0; if(mk&&row){ const ps=f.pair||[f.p]; mr=ps.some(p=>pathHit(mk.set,p))?1:ps.some(p=>pathHit(mk.any,p))?2:0; row.classList.toggle('kset',mr===1); row.classList.toggle('kany',mr===2); }
+  if(f.pair){ f.pair.forEach(p=>{ const inp=el.querySelector(`[data-p="${p}"]`); if(inp&&document.activeElement!==inp) inp.value=getP(o,p); }); return mr; }
   const v=getP(o,f.p);
+  if(f.type==='chips'){ const m=v||{}; $$(`[data-pc="${f.p}"] [data-k]`,el).forEach(b=>b.classList.toggle('on',!!m[b.dataset.k])); return mr; }
   if(f.type==='seg'||f.type==='grid'||f.type==='pal'||f.type==='swatch') $$(`[data-p="${f.p}"] [data-v]`,el).forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));
-  else { const inp=el.querySelector(`[data-p="${f.p}"]`); if(!inp||document.activeElement===inp) return; if(f.type==='check') inp.checked=!!v; else inp.value=v==null?'':v;
-    if(f.type==='range'){ const sp=inp.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtV(v,f); } } }
+  else { const inp=el.querySelector(`[data-p="${f.p}"]`); if(!inp||document.activeElement===inp) return mr; if(f.type==='check') inp.checked=!!v; else inp.value=v==null?'':v;
+    if(f.type==='range'){ const sp=inp.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtV(v,f); } }
+  return mr; }
 function typed(f,raw,cur){ if(!f) return raw; if(f.opts){ const o=f.opts.find(x=>String(x[0])===String(raw)); return o?o[0]:raw; }
   if(f.type==='num'||f.type==='range'||f.type==='pair'){ const n=+raw; return isFinite(n)&&String(raw).trim()!==''?clamp(n,f.min,f.max):cur; } return raw; }
-function setVal(o,p,v){ const sc=o===ST;
+/* a setting changes: on the layer itself, or — while one of its changes is picked — on that change (only what differs from before it is kept) */
+function setVal(o,p,v){ const sc=o===ST, K=sc?null:keyOf(o);
+  if(K&&!KNOKEY.test(p)){ editKey(o,K,x=>applyVal(x,p,v,false)); changed(); return; }
+  applyVal(o,p,v,sc);
+  if(!sc&&p==='walk.fill'&&v==='none'&&!o.hud.on) API.toast('No fill: turn on HUD text so the blocks show something','ok');
+  changed(); }
+function applyVal(o,p,v,sc){
   if(sc&&p==='sq.by'&&v!==ST.sq.by){ const G=geo(ST); ST.sq.rows=G.R; ST.sq.px=Math.round(G.s); }          // start from what shows now
   if(!sc&&p==='sqm'&&v==='custom'&&o.sqm!=='custom'){ const G=geo(layerS(ST,o)); o.sq={rows:G.R,gap:ST.sq.gap,edge:ST.sq.edge}; }
   if(!sc&&p==='walk.mix'&&v&&!o.walk.mix) mixFrom(o.walk);
   if(!sc&&p==='name'){ v=String(v).trim().slice(0,40); if(!v) v=o.name; }
   setP(o,p,v);
-  if(sc&&p==='canvas.size'&&v!=='custom'){ const m=String(v).split('x'); ST.canvas.w=+m[0]; ST.canvas.h=+m[1]; }
-  if(!sc&&p==='walk.fill'&&v==='none'&&!o.hud.on) API.toast('No fill: turn on HUD text so the blocks show something','ok');
-  changed(); }
+  if(sc&&p==='canvas.size'&&v!=='custom'){ const m=String(v).split('x'); ST.canvas.w=+m[0]; ST.canvas.h=+m[1]; } }
+function editKey(L,K,fn){ const KS=keyStates(L), i=KS.findIndex(x=>x.K===K); if(i<0) return; const prev=i>0?KS[i-1].L:L, cur=clone(KS[i].L), A=leaves(cur,'',{});
+  fn(cur); const B=leaves(cur,'',{}), P=leaves(prev,'',{}); if(!K.set) K.set={};
+  for(const p in B) if(JSON.stringify(A[p])!==JSON.stringify(B[p])&&!KNOKEY.test(p)) K.set[p]=clone(B[p]);
+  for(const p in K.set) if(JSON.stringify(P[p])===JSON.stringify(K.set[p])) delete K.set[p]; }
+const cur=(o,p)=>getP(o===ST?ST:VIEW(o),p);
+
+/* ------------------------------------------------------------------ changes over time. Pick a change (in the timeline or the layer's card) and the
+   card shows the layer as it is there; anything you set then happens at that change, and carries on to the next one */
+let SEL={lid:null,kid:null}, SELL=null;
+const newKid=()=>'k'+Date.now().toString(36).slice(-4)+Math.floor(Math.random()*46656).toString(36);
+const fmtT=sec=>(Math.round(sec*100)/100)+'s';
+function keyOf(L){ if(!L||!SEL.kid||SEL.lid!==L.id) return null; return (L.keys||[]).find(K=>K.id===SEL.kid)||null; }
+function VIEW(L){ const K=keyOf(L); if(!K) return L; const x=keyStates(L).find(st=>st.K===K); return x?x.L:L; }
+const layerById=id=>ST.layers.find(x=>x.id===id)||null;
+function selLayer(id,open){ SELL=id; const L=layerById(id); if(L&&open&&!LOPEN[id]){ LOPEN[id]=true; rebuildCard(L); }
+  if(open){ const card=$(`.st-layer[data-lid="${id}"]`); if(card) card.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  syncSide(); tlDraw(); }
+/* pick a change: the playhead jumps to it (in the loop it is in now) and the card shows it */
+function selKey(L,K,jump){ const was=SEL.lid; SEL={lid:L.id,kid:K?K.id:null}; SELL=L.id;
+  if(K&&jump!==false){ play(false); const M=model(ST); T.t=Math.min(M.TL-1,Math.floor(T.t/M.N)*M.N+Math.round(K.t*M.N)); }
+  if(was&&was!==L.id){ const W=layerById(was); if(W) rebuildCard(W); }
+  if(!LOPEN[L.id]){ LOPEN[L.id]=true; } rebuildCard(L);
+  const card=$(`.st-layer[data-lid="${L.id}"]`); if(card&&K) card.scrollIntoView({block:'nearest',behavior:'smooth'});
+  draw(); }
+function deselKey(){ if(!SEL.kid) return; const L=layerById(SEL.lid); SEL={lid:null,kid:null}; if(L) rebuildCard(L); draw(); }
+/* a change for a layer at the playhead (or a given time, 0..1 of the loop). One already there gets picked instead */
+function addKey(L,u){ if(!L){ API.toast('Pick a layer first — click its name in the timeline or its card'); return; }
+  const M=model(ST), N=M.N; if(u==null) u=(T.t%N)/N; const f=Math.round(u*N); u=clamp(f/N,0,(N-1)/N);
+  const near=(L.keys||[]).find(K=>Math.abs(Math.round(K.t*N)-f)<=1); if(near){ selKey(L,near); return; }
+  const K={id:newKid(),t:u,d:Math.min(Math.round(.5*M.fps)/N,Math.max(0,1-u-1/N)),ease:'io',fresh:false,set:{}};
+  if(!L.keys) L.keys=[]; L.keys.push(K); changed({hist:'now'}); selKey(L,K);
+  API.toast(`Change added at ${fmtT(f/M.fps)} — now set anything in ${L.name}: it changes there`,'ok'); }
+function delKey(L,K){ L.keys=(L.keys||[]).filter(x=>x!==K); if(SEL.kid===K.id) SEL.kid=null; changed({hist:'now'}); rebuildCard(L); }
+/* what a change sets, in words: "Blocks › Pattern: Zigzag" */
+function keyLabel(type,p){ if(p==='seed') return ['Layout','new']; for(const g of LG[type]) for(const f of g.f){
+    if(f.p===p||(f.pair&&f.pair.indexOf(p)>=0)){ const w=p.split('.').pop(), nm=f.t||f.label||{fx:'Effect',fxAmt:'Strength',fxRate:'Beats',anim:'Animation',mode:'Mode',style:'Style'}[w]||w.charAt(0).toUpperCase()+w.slice(1); return [g.t+' › '+nm,f]; }
+    if(f.p&&f.type==='chips'&&p.indexOf(f.p+'.')===0){ const k=p.slice(f.p.length+1), o=f.opts.find(x=>String(x[0])===k); return [g.t+(f.t?' › '+f.t:'')+' › '+(o?o[1]:k),{type:'onoff'}]; }
+    if(g.on===p) return [g.t,{type:'onoff'}]; }
+  return [p.replace(/\./g,' › '),null]; }
+function keyVal(f,v){ if(!f||typeof f==='string') return typeof v==='number'?String(Math.round(v*100)/100):String(v);
+  if(f.type==='onoff'||f.type==='check') return v?'on':'off'; if(f.opts) return nameOf(f.opts,v); if(f.type==='swatch') return String(v); return fmtV(v,f); }
+function keyBarHTML(L,K){ const M=model(ST), sec=M.N/M.fps, ks=sortedKeys(L);
+  if(!K) return `<div class="st-kbar"><div class="st-krow"><button class="btn st-kadd" data-kadd title="Add a change for this layer at the playhead (K), then set anything — it changes there">◆ Change at playhead</button>`+
+      ks.map(k=>`<button class="st-kchip" data-ksel="${k.id}" title="Edit this change">◆ ${fmtT(k.t*sec)}</button>`).join('')+`</div>`+
+      (ks.length?`<label class="check st-ck" title="Ease back to how it starts before the loop ends, so it still loops seamlessly"><input type="checkbox" data-kback${L.kback!==false?' checked':''}> Ease back to the start by the loop end</label>`:
+        `<div class="st-info note">Make it change over time: put the playhead somewhere, add a change, then set anything (speed, pattern, opacity, content…).</div>`)+`</div>`;
+  const i=ks.indexOf(K), set=K.set||{}, ps=Object.keys(set), hud=L.type==='text'||(L.type==='blocks'&&VIEW(L).hud.on), st=1/M.fps;
+  return `<div class="st-kbar edit" data-kid="${K.id}"><div class="st-kh"><span class="kd">◆</span><b>Change ${i+1} of ${ks.length}</b><span class="kt">at ${fmtT(K.t*sec)}</span><span class="spacer"></span>`+
+    `<button class="st-ib" data-kstep="-1" title="Previous change"${ks.length<2?' disabled':''}>‹</button><button class="st-ib" data-kstep="1" title="Next change"${ks.length<2?' disabled':''}>›</button>`+
+    `<button class="btn st-kdone" data-kdone title="Back to the layer’s starting settings (Esc)">Done</button></div>`+
+    `<div class="st-f"><span class="lbl">At</span><div class="rv"><input type="range" data-kf="t" min="0" max="${(M.N-1)/M.fps}" step="${st}" value="${K.t*sec}"><span class="rvv">${fmtT(K.t*sec)}</span></div></div>`+
+    `<div class="st-f"><span class="lbl" title="How long it takes to get there">Blend over</span><div class="rv"><input type="range" data-kf="d" min="0" max="${Math.max(st,sec)}" step="${st}" value="${(+K.d||0)*sec}"><span class="rvv">${K.ease==='cut'?'cut':fmtT((+K.d||0)*sec)}</span></div></div>`+
+    `<div class="st-f"><span class="lbl">Ease</span><div class="seg" data-kseg="ease">${EASE_O.map(o=>`<button data-v="${o[0]}"${(K.ease||'io')===o[0]?' class="on"':''}>${o[1]}</button>`).join('')}</div></div>`+
+    `<label class="check st-ck" title="The walk, cubes or grid animation starts again from the top here"><input type="checkbox" data-kf="fresh"${K.fresh?' checked':''}> Start its animation again here</label>`+
+    `<div class="st-krow"><button class="btn" data-kact="seed" title="A new layout from here on (a new seed)">New layout</button>${hud?'<button class="btn" data-kact="text" title="New words and numbers from here on">New text</button>':''}<span class="spacer"></span><button class="btn st-kdel" data-kact="del" title="Delete this change (Delete)">Delete</button></div>`+
+    `<div class="st-klist">${ps.length?ps.map(p=>{ const x=keyLabel(L.type,p); return `<div class="st-kli"><span>${esc(x[0])}</span><b>${esc(keyVal(x[1],set[p]))}</b><button data-kunset="${esc(p)}" title="Don’t change this here">✕</button></div>`; }).join(''):
+      '<div class="st-info note">Nothing changes here yet. Set anything below — it changes at this point, marked ◆.</div>'}</div></div>`; }
+function syncKeyBar(card,L,K){ const w=$('[data-kbar]',card); if(!w) return; const a=document.activeElement;
+  if(a&&w.contains(a)&&a.type==='range') return;                // dragging one of its sliders
+  const h=keyBarHTML(L,K); if(w.dataset.h!==h){ w.innerHTML=h; w.dataset.h=h; } }
 function ctxOf(el){ const card=el.closest('[data-lid]'); if(card){ const L=ST.layers.find(x=>x.id===card.dataset.lid); return L?{o:L,F:FL[L.type],card}:null; } return {o:ST,F:FS,card:null}; }
 let DRAG=null;
 function sideEvents(){ const side=$('#stSide');
   side.addEventListener('click',e=>{ const t=e.target; if(t.closest('[contenteditable="true"]')) return;
     const add=t.closest('[data-add]'); if(add){ popAdd(add); return; }
     const c=ctxOf(t); if(!c) return; const o=c.o;
-    if(c.card){ const L=o;
+    if(c.card){ const L=o; SELL=L.id;
+      const K=keyOf(L), kb=t.closest('[data-kbar]');
+      if(kb){
+        if(t.closest('[data-kadd]')){ addKey(L); return; }
+        const ks=t.closest('[data-ksel]'); if(ks){ const k=(L.keys||[]).find(x=>x.id===ks.dataset.ksel); if(k) selKey(L,k); return; }
+        if(t.closest('[data-kdone]')){ deselKey(); return; }
+        const st=t.closest('[data-kstep]'); if(st&&K){ const a=sortedKeys(L), j=mod(a.indexOf(K)+(+st.dataset.kstep),a.length); selKey(L,a[j]); return; }
+        const ka=t.closest('[data-kact]'); if(ka&&K){ const w=ka.dataset.kact;
+          if(w==='del'){ delKey(L,K); return; }
+          if(w==='seed') editKey(L,K,x=>x.seed=1+Math.floor(Math.random()*99999)); else if(w==='text') editKey(L,K,x=>x.hud.seed=((+x.hud.seed||0)+1)%9973);
+          changed({hist:'now'}); return; }
+        const un=t.closest('[data-kunset]'); if(un&&K){ delete K.set[un.dataset.kunset]; changed({hist:'now'}); return; }
+        const ke=t.closest('[data-kseg] [data-v]'); if(ke&&K){ K.ease=ke.dataset.v; if(K.ease!=='cut'&&!(+K.d>0)){ const M=model(ST); K.d=Math.min(Math.round(.5*M.fps)/M.N,Math.max(0,1-K.t-1/M.N)); } changed(); return; }
+        return; }
       if(t.closest('[data-eye]')){ if(e.altKey){ const solo=ST.layers.every(x=>x===L?x.on:!x.on); ST.layers.forEach(x=>x.on=solo?true:x===L); } else L.on=!L.on; changed(); return; }
       if(t.closest('[data-ldice]')){ setLook(randomize(ST,{layer:L.id})); return; }
       if(t.closest('[data-llock]')){ L.lock=!L.lock; changed({hist:false}); return; }
       const mb=t.closest('[data-lmenu]'); if(mb){ popLayer(mb,L); return; }
-      if(t.closest('[data-lopen]')&&!t.closest('button')){ LOPEN[L.id]=!LOPEN[L.id]; rebuildCard(L); return; } }
-    const sw=t.closest('.st-sw'); if(sw){ setVal(o,sw.dataset.on,!getP(o,sw.dataset.on)); return; }
+      if(t.closest('[data-lopen]')&&!t.closest('button')){ LOPEN[L.id]=!LOPEN[L.id]; rebuildCard(L); syncSide(); tlDraw(); return; } }
+    const sw=t.closest('.st-sw'); if(sw){ setVal(o,sw.dataset.on,!cur(o,sw.dataset.on)); return; }
+    const ck=t.closest('[data-pc] [data-k]'); if(ck){ const p=ck.parentElement.dataset.pc, k=ck.dataset.k, f=c.F[p], m=cur(o,p)||{};
+      if(e.altKey&&f){ const nv={}; f.opts.forEach(x=>nv[x[0]]=String(x[0])===k); setVal(o,p,nv); } else setVal(o,p+'.'+k,!m[k]); return; }
     const lk=t.closest('[data-lock]'); if(lk){ ST.lock[lk.dataset.lock]=!ST.lock[lk.dataset.lock]; changed({hist:false}); return; }
     const dc=t.closest('[data-dice]'); if(dc){ setLook(randomize(ST,{only:dc.dataset.dice})); return; }
     const mo=t.closest('[data-more]'); if(mo){ const k=mo.dataset.more; MORE[k]=!MORE[k]; store.set('gb.studio.more',MORE); mo.classList.toggle('on',MORE[k]); mo.firstElementChild.textContent=MORE[k]?'Fewer options':'More options'; mo.nextElementSibling.hidden=!MORE[k]; return; }
     const ac=t.closest('[data-act]'); if(ac){ if(ac.dataset.act==='newtext') newText(c.card?o:null); return; }
     const gh=t.closest('[data-gt]'); if(gh&&!t.closest('button')){ const k=gh.dataset.gt, g=gh.parentElement, cl=!g.classList.contains('closed'); g.classList.toggle('closed',cl); GOPEN[k]=!cl; store.set('gb.studio.g',GOPEN); return; }
-    const sb=t.closest('[data-p] [data-v]'); if(sb){ const p=sb.parentElement.dataset.p; setVal(o,p,typed(c.F[p],sb.dataset.v,getP(o,p))); return; }
-    const nb=t.closest('.num [data-d]'); if(nb){ const inp=$('input',nb.parentElement), p=inp.dataset.p, f=c.F[p]; setVal(o,p,typed(f,(+inp.value||0)+(+nb.dataset.d)*(f.step||1),getP(o,p))); return; } });
-  side.addEventListener('input',e=>{ const t=e.target; if(!t.dataset||!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p];
-    if(f&&f.type==='range'){ setVal(c.o,p,typed(f,t.value,getP(c.o,p))); const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtV(getP(c.o,p),f); } });
-  side.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p]; if(!f||f.type==='range') return;
-    setVal(c.o,p,f.type==='check'?t.checked:typed(f,t.value,getP(c.o,p))); if(f.type==='num'||f.type==='pair') t.value=getP(c.o,p); });
+    const sb=t.closest('[data-p] [data-v]'); if(sb){ const p=sb.parentElement.dataset.p; setVal(o,p,typed(c.F[p],sb.dataset.v,cur(o,p))); return; }
+    const nb=t.closest('.num [data-d]'); if(nb){ const inp=$('input',nb.parentElement), p=inp.dataset.p, f=c.F[p]; setVal(o,p,typed(f,(+inp.value||0)+(+nb.dataset.d)*(f.step||1),cur(o,p))); return; } });
+  side.addEventListener('input',e=>{ const t=e.target; if(!t.dataset) return;
+    if(t.dataset.kf&&t.type==='range'){ const c=ctxOf(t), L=c&&c.o, K=L&&keyOf(L); if(!K) return; const M=model(ST), N=M.N, sec=N/M.fps, v=+t.value;
+      if(t.dataset.kf==='t'){ K.t=clamp(Math.round(v*M.fps)/N,0,(N-1)/N); K.d=Math.min(+K.d||0,Math.max(0,1-K.t-1/N)); T.t=Math.min(M.TL-1,Math.floor(T.t/N)*N+Math.round(K.t*N)); play(false); }
+      else { K.d=clamp(Math.round(v*M.fps)/N,0,1-K.t); if(K.ease==='cut'&&K.d>0) K.ease='io'; }
+      const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtT((t.dataset.kf==='t'?K.t:K.d)*sec); changed(); return; }
+    if(!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p];
+    if(f&&f.type==='range'){ setVal(c.o,p,typed(f,t.value,cur(c.o,p))); const sp=t.parentElement.querySelector('.rvv'); if(sp) sp.textContent=fmtV(cur(c.o,p),f); } });
+  side.addEventListener('change',e=>{ const t=e.target; if(!t.dataset) return;
+    if(t.dataset.kf||t.dataset.kback!=null){ const c=ctxOf(t), L=c&&c.o; if(!L||!c.card) return; const K=keyOf(L);
+      if(t.dataset.kback!=null) L.kback=t.checked; else if(t.dataset.kf==='fresh'&&K) K.fresh=t.checked;
+      changed({hist:'now'}); if(t.type==='range'){ t.blur(); syncSide(); } return; }
+    if(!t.dataset.p) return; const c=ctxOf(t); if(!c) return; const p=t.dataset.p, f=c.F[p]; if(!f||f.type==='range') return;
+    setVal(c.o,p,f.type==='check'?t.checked:typed(f,t.value,cur(c.o,p))); if(f.type==='num'||f.type==='pair') t.value=cur(c.o,p); });
   side.addEventListener('dblclick',e=>{ const b=e.target.closest('.st-lname b'); if(!b) return; const c=ctxOf(b); if(!c||!c.card) return; e.preventDefault();
     b.contentEditable='true'; b.focus(); try{ document.getSelection().selectAllChildren(b); }catch(x){}
     const fin=ok=>{ b.removeEventListener('blur',onBlur); b.removeEventListener('keydown',onKey); b.contentEditable='false';
@@ -978,14 +1393,16 @@ const XP=Object.assign({fmt:'mov',size:'1',loops:'1'},store.get('gb.studio.exp',
 function xSeg(id,v){ $$('#'+id+' [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v))); }
 function xInfo(){ const M=model(ST), k=+XP.size, mp4=XP.fmt==='mp4', W=mp4?Math.max(2,Math.round(M.G.W*k/2)*2):Math.round(M.G.W*k), H=mp4?Math.max(2,Math.round(M.G.H*k/2)*2):Math.round(M.G.H*k);
   $('#stxLoopsF').hidden=XP.fmt==='png';
-  const fr=M.N*(+XP.loops||1), clear=ST.canvas.bg==='none';
+  const fr=M.TL, clear=ST.canvas.bg==='none', sio=ST.io||{};
   let t=`<b>${W} × ${H}</b> px`+(XP.fmt==='png'?` · frame ${Math.floor(T.t)}`:` · ${fr} frames · ${(fr/M.fps).toFixed(1)}s at ${M.fps} fps`);
   if(XP.fmt==='mp4'&&clear) t+='<br>The background is clear — MP4 has no transparency, so it comes out black. Use MOV with alpha to overlay it.';
   if(XP.fmt==='mov'&&clear) t+='<br>Transparent background: drop it over footage in After Effects or Premiere.';
   if(ST.layers.some(L=>L.on&&L.type==='blocks'&&L.walk.cycle==='onlyon')&&XP.fmt!=='png') t+='<br><span style="color:#F5A524">“On, stay” walks on and holds — it isn’t a loop.</span>';
+  if(XP.fmt!=='png'&&((sio.in&&sio.in.on)||(sio.out&&sio.out.on)||ST.layers.some(L=>L.on&&L.io&&(L.io.in.p!=='none'||L.io.out.p!=='none')))) t+='<br>It has an in / out, so it plays once as an intro or outro (not a seamless loop).';
+  else if(XP.fmt!=='png'&&M.loops>1) t+=`<br>The loop plays ${M.loops} times.`;
   if(XP.fmt==='mp4'&&typeof VideoEncoder==='undefined') t+='<br><span style="color:#F5A524">This browser / After Effects version can’t encode MP4 — use MOV with alpha, or the web app in Chrome.</span>';
   $('#stxInfo').innerHTML=t; $('#stxGo').disabled=XP.fmt==='mp4'&&typeof VideoEncoder==='undefined'; }
-function xOpen(){ play(false); xSeg('stxFmt',XP.fmt); xSeg('stxSize',XP.size); xSeg('stxLoops',XP.loops); $('#stxBar').hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; xInfo(); $('#stExpModal').hidden=false; }
+function xOpen(){ play(false); xSeg('stxFmt',XP.fmt); xSeg('stxSize',XP.size); xSeg('stxLoops',model(ST).loops); $('#stxBar').hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; xInfo(); $('#stExpModal').hidden=false; }
 const XS={busy:false,cancel:false};
 const xBytes=d=>d instanceof ArrayBuffer?new Uint8Array(d.slice(0)):new Uint8Array(d.buffer,d.byteOffset||0,d.byteLength).slice();
 async function xRun(){
@@ -993,11 +1410,11 @@ async function xRun(){
   const W=mp4?Math.max(2,Math.round(G.W*k/2)*2):Math.max(1,Math.round(G.W*k)), H=mp4?Math.max(2,Math.round(G.H*k/2)*2):Math.max(1,Math.round(G.H*k));
   const vis=ST.layers.filter(L=>L.on), fb=vis.find(L=>L.type==='blocks'), slug='studio-'+(fb?fb.walk.pattern:vis.some(L=>L.type==='cubes')?'cubes':vis.some(L=>L.type==='trans')?'transition':'grid')+'-s'+ST.seed+'-'+W+'x'+H, name=API.projFile(slug,fmt);
   const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
-  const frame=f=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(W/G.W,0,0,H/G.H,0,0); paint(g,M,f%M.N);
+  const frame=f=>{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.setTransform(W/G.W,0,0,H/G.H,0,0); paint(g,M,f%M.TL);
     if(mp4&&ST.canvas.bg==='none'){ g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='destination-over'; g.fillStyle='#000'; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; } };
   if(fmt==='png'){ frame(Math.floor(T.t)); const bytes=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer());
     const sink=await API.expSink(name); if(!sink) return; sink.write(bytes); await sink.close(); $('#stExpModal').hidden=true; API.toast(`${API.inAE?'Saved':'Exported'} ${name}`,'ok'); return; }
-  const N=M.N*clamp(+XP.loops||1,1,8), sink=await API.expSink(name); if(!sink) return;
+  const N=M.TL, sink=await API.expSink(name); if(!sink) return;
   const bar=$('#stxBar'), info=$('#stxInfo'), prog=(i,txt)=>{ bar.firstElementChild.style.width=Math.round(100*i/N)+'%'; info.textContent=txt||`Frame ${i} of ${N}`; };
   XS.busy=true; XS.cancel=false; bar.hidden=false; $('#stxGo').hidden=true; $('#stxCancel').textContent='Stop';
   let enc=null, err=null;
@@ -1019,7 +1436,9 @@ async function xRun(){
   finally{ try{ enc&&enc.state!=='closed'&&enc.close(); }catch(x){} XS.busy=false; $('#stxBar').hidden=true; $('#stxGo').hidden=false; $('#stxCancel').textContent='Cancel'; }
 }
 $('#stExpModal').addEventListener('click',e=>{ const M=$('#stExpModal'), sb=e.target.closest('.seg [data-v]');
-  if(sb&&!XS.busy){ const id=sb.parentElement.id, key={stxFmt:'fmt',stxSize:'size',stxLoops:'loops'}[id]; if(key){ XP[key]=sb.dataset.v; store.set('gb.studio.exp',XP); xSeg(id,sb.dataset.v); xInfo(); } return; }
+  if(sb&&!XS.busy){ const id=sb.parentElement.id;
+    if(id==='stxLoops'){ setVal(ST,'canvas.loops',+sb.dataset.v); xSeg(id,sb.dataset.v); xInfo(); return; }
+    const key={stxFmt:'fmt',stxSize:'size'}[id]; if(key){ XP[key]=sb.dataset.v; store.set('gb.studio.exp',XP); xSeg(id,sb.dataset.v); xInfo(); } return; }
   const b=e.target.closest('[data-sx]'); if(e.target===M&&!XS.busy){ M.hidden=true; return; } if(!b) return;
   if(b.dataset.sx==='cancel'){ if(XS.busy){ XS.cancel=true; return; } M.hidden=true; return; }
   if(b.dataset.sx==='go'&&!XS.busy) xRun(); });
@@ -1036,11 +1455,12 @@ const doShuffle=()=>{ const s=clone(ST); s.seed=1+Math.floor(Math.random()*99999
 /* new HUD words and numbers, same layout: one layer, or every visible layer with text (T) */
 function newText(L){ const ls=L?[L]:ST.layers.filter(x=>x.on&&((x.type==='blocks'&&x.hud.on)||x.type==='text'));
   if(!ls.length){ API.toast('No HUD text showing — turn on HUD text in a Blocks layer, or add a Text layer'); return; }
-  ls.forEach(x=>x.hud.seed=((+x.hud.seed||0)+1)%9973); changed({hist:'now'}); }
+  ls.forEach(x=>{ const K=keyOf(x); if(K) editKey(x,K,y=>y.hud.seed=((+y.hud.seed||0)+1)%9973); else x.hud.seed=((+x.hud.seed||0)+1)%9973; }); changed({hist:'now'}); }
 $('#stRand').onclick=doRand; $('#stMix').onclick=doMix; $('#stShuffle').onclick=doShuffle; $('#stBack').onclick=()=>goHist(-1); $('#stFwd').onclick=()=>goHist(1);
 $('#stExport').onclick=xOpen; $('#stPlay').onclick=()=>play();
 $('#stChecker').onchange=()=>draw();
-const sb=$('#stScrub'); sb.addEventListener('input',()=>{ T.scrubbing=true; play(false); T.t=+sb.value; draw(); }); sb.addEventListener('change',()=>{ T.scrubbing=false; });
+$('#stLoops').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) setVal(ST,'canvas.loops',+b.dataset.v); });
+$('#stAddKey').onclick=()=>addKey(keyTarget());
 $('#stSaveLook').onclick=()=>{ const n='Look '+(LOOKS.length+1); LOOKS.push({name:n,S:clone(ST)}); store.set('gb.studio.looks',LOOKS); renderChips(); API.toast(`Saved “${n}” — it’s in the chips at the top`,'ok'); };
 $('#stPresets').addEventListener('click',e=>{ const d=e.target.closest('[data-del]'); if(d){ e.stopPropagation(); LOOKS.splice(+d.dataset.del,1); store.set('gb.studio.looks',LOOKS); renderChips(); return; }
   const p=e.target.closest('[data-pre]'); if(p){ applyPreset(+p.dataset.pre); return; } const l=e.target.closest('[data-look]'); if(l){ const L=LOOKS[+l.dataset.look]; if(L){ LOPEN={}; setLook(L.S); } } });
@@ -1053,16 +1473,18 @@ document.addEventListener('keydown',e=>{ if(!isOn()) return; const t=e.target, m
   const typing=t&&t.matches&&(t.matches('input:not([type=checkbox]):not([type=range]),textarea,select')||t.isContentEditable); if(typing) return;
   if(mod&&kl==='z'){ e.preventDefault(); goHist(e.shiftKey?1:-1); return; } if(mod&&kl==='y'){ e.preventDefault(); goHist(1); return; } if(mod||e.altKey) return;
   if(k===' '){ e.preventDefault(); if(t&&t.tagName==='BUTTON') t.blur(); play(); } else if(kl==='r') doRand(); else if(kl==='m') doMix(); else if(kl==='s') doShuffle(); else if(kl==='t') newText(null);
-  else if(kl==='e') xOpen(); else if(kl==='v') makeVars();
-  else if(k==='ArrowLeft'||k==='ArrowRight'){ e.preventDefault(); play(false); const M=model(ST); T.t=mod2(Math.floor(T.t)+(k==='ArrowLeft'?-1:1)*(e.shiftKey?10:1),M.N); draw(); }
+  else if(kl==='e') xOpen(); else if(kl==='v') makeVars(); else if(kl==='k') addKey(keyTarget());
+  else if((k==='Delete'||k==='Backspace')&&SEL.kid){ e.preventDefault(); const L=layerById(SEL.lid), K=keyOf(L); if(K) delKey(L,K); }
+  else if(k==='Escape'&&SEL.kid){ e.preventDefault(); deselKey(); }
+  else if(k==='ArrowLeft'||k==='ArrowRight'){ e.preventDefault(); play(false); const M=model(ST); T.t=mod2(Math.floor(T.t)+(k==='ArrowLeft'?-1:1)*(e.shiftKey?10:1),M.TL); draw(); }
   else if(k==='Home'){ play(false); T.t=0; draw(); } });
 const mod2=(v,m)=>((v%m)+m)%m;
 
 /* ------------------------------------------------------------------ start */
-buildSide(); sideEvents(); renderChips(); updRecipe(); pushHist();
+buildSide(); sideEvents(); tlEvents(); renderChips(); updRecipe(); pushHist();
 if(window.ResizeObserver) new ResizeObserver(()=>{ if(isOn()) fit(); }).observe(stage); else window.addEventListener('resize',()=>{ if(isOn()) fit(); });
 const fontsIn=()=>{ API.hudReset(); MCACHE.clear(); if(isOn()){ draw(); VARS.forEach(v=>drawThumb(v)); } };   /* text is measured with the real font once it arrives */
 try{ if(document.fonts){ if(document.fonts.ready) document.fonts.ready.then(fontsIn); if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',fontsIn); } }catch(e){}
 if(store.get('gb.mode','builder')==='studio') setMode('studio');
-window.__gbStudioT={model,paint,geo,randomize,get S(){ return ST; },setLook,RL,PRESETS,recipe,norm,mkLayer,act,layerS,applyPreset,newText,layerAct,addLayer};   /* for tests */
+window.__gbStudioT={API,model,paint,geo,randomize,get S(){ return ST; },setLook,RL,PRESETS,recipe,norm,mkLayer,act,layerS,applyPreset,newText,layerAct,addLayer,addKey,selKey,deselKey,keyStates,kState,tauAt,layerIO,sceneIO,T,get SEL(){ return SEL; },setVal,tlDraw,TLV,activity};   /* for tests */
 };
